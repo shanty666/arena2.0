@@ -1,0 +1,95 @@
+body{background:var(--paper)}
+body #game{width:100%;max-width:none!important;margin:0;box-shadow:none;padding-bottom:8px}
+.sky{height:clamp(84px,11.8vh,158px);background-size:100% 100%,100% auto;background-position:center,center 6%}
+.sky h1{font-size:clamp(27px,4.2vh,55px);transform:rotate(-3deg)}
+.sky h1:after{display:none}
+#fight{padding:4px}
+#fight.in-round>h2,#fight.in-round #locationTabs,body:has(#fight.in-round:not(.hidden)) #folio{display:none}
+#fight .battle-grid{gap:4px;align-items:stretch}
+#fight .center-col{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:4px}
+#centerCol{display:contents}
+.duelName,.roundLine,#fight h3{color:#762314;font:bold clamp(18px,2.4vh,30px) Georgia}
+.roundLine{display:flex;justify-content:space-around;align-items:center;font-size:clamp(16px,2vh,23px);border-block:1px solid var(--rim);margin:3px 0;padding:3px}
+#game #turnTimer{font:inherit;margin:0}
+.targets{width:100%;border-collapse:collapse;table-layout:fixed;font:clamp(16px,1.9vh,23px) Georgia}
+.targets :is(th,td){border:1px solid #977144;padding:0;text-align:center}
+.targets th:first-child{width:40%}
+.targets thead th{background:#e8cfa58f;color:var(--red);padding:4px 0}
+.targets tbody th{text-align:left;padding-left:9%;font-weight:normal;text-transform:capitalize}
+#game #fight .targets button{display:grid;place-items:center;position:relative;width:100%;padding:0!important;height:clamp(28px,3.55vh,48px);background:transparent!important;box-shadow:none;border:0!important;color:var(--ink)!important}
+.targets button:before{content:"";position:absolute;width:15px;height:15px;background:#fff9e9;border:1px solid #563d23;box-shadow:inset 1px 1px 3px #71461f4d}
+.targets .aim:before{border-radius:100%}
+.targets button[aria-pressed=true]:empty:after{content:"✓";position:absolute;font:bold 19px/1 Georgia;color:#0f4e47}
+.targets .aim[aria-pressed=true]:empty:after{content:"";background:#83271a;border-radius:100%;width:11px;height:11px}
+.targets button:not(:empty):before{display:none}
+.targets td:has([aria-pressed=true]),.targets td:hover{background:#e2c28375}
+#skillPanel:not(.hidden){order:4;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 2% 2px;padding-top:5px;border-top:3px double var(--rim)}
+#game #fight button.move{display:grid;justify-items:center;align-content:center;gap:1px;font:bold clamp(11px,1vw,15px) Georgia;padding:3px;background:#f6e1ba!important;color:#532916!important;opacity:1}
+#game #fight button.move span{font-size:clamp(18px,2.6vh,36px)}
+#game #fight button.move:enabled{background:#185751!important;color:white!important}
+#game #fight button.move[aria-pressed=true]{background:#892915!important}
+#game #fight #fightBtn{width:68%;font:bold clamp(17px,2.3vh,26px) Georgia;padding:6px;background:linear-gradient(#fff5d6,#d7b17b)!important;color:var(--red)!important;border:3px double #85542c!important;letter-spacing:0;text-transform:none;margin:1px auto}
+#fight h3{font-size:clamp(17px,2vh,23px);margin:3px}
+#fight .log{height:clamp(80px,11.8vh,200px);padding:5px 10px;line-height:1.35;display:block;overflow:auto}
+.figure{display:block;width:100%;aspect-ratio:1;background:url(fighters.webp) no-repeat;background-size:300% 200%;mix-blend-mode:multiply}
+@media(min-width:801px){
+#game:has(#fight:not(.hidden)){padding:0 6px 4px;--rail:clamp(44px,min(5.5vw,7.4vh),95px)}
+#game:has(#fight:not(.hidden)) .sky{margin-inline:-6px}
+#game:has(#fight:not(.hidden)) #folio{margin-inline:-6px}
+#game:has(#fight:not(.hidden)) .tabs{margin:4px 0;grid-template-columns:repeat(9,minmax(0,1fr))}
+#game:has(#fight:not(.hidden)) .tab{font-size:clamp(13px,1.4vw,22px);padding:6px 1px}
+#fight .battle-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#fight .fighter-side{position:relative;display:flex;flex-direction:column;justify-content:space-evenly;padding:4px;cursor:pointer;min-height:clamp(334px,47vh,720px);background:transparent!important}
+#fight #pSide{padding-left:calc(var(--rail) + 10px)}
+#fight #eSide{padding-right:calc(var(--rail) + 10px)}
+#fight .doll{display:contents}
+#fight .doll .aux,#fight .hp-num,#fight .side-stats span{display:none}
+#fight .doll .avatar{width:min(100%,32vh);margin:auto}
+#fight .doll .edge{position:absolute;height:calc(16.666% - 4px);top:calc((var(--i) - 1)*16.666% + 2px);width:var(--rail);background:#f8eaca;border:3px double #a17d51;border-radius:0}
+#fight .edge[style*="grid-row:1"]{--i:1}
+#fight .edge[style*="grid-row:2"]{--i:2}
+#fight .edge[style*="grid-row:3"]{--i:3}
+#fight .edge[style*="grid-row:4"]{--i:4}
+#fight .edge[style*="grid-row:5"]{--i:5}
+#fight .edge[style*="grid-row:6"]{--i:6}
+#pSide .edge{left:4px}
+#eSide .edge{right:4px}
+#fight .slot .gear{width:100%;max-height:100%;max-width:7vh}
+#fight .hpbar{width:82%;margin:2px auto;border-radius:1px}
+#fight .side-header{font-size:clamp(17px,2.4vh,31px);margin:0}
+#fight .side-stats{font: bold clamp(13px,1.6vh,18px)/1.1 Georgia;text-align:left;width:max-content;max-width:100%;margin:0 auto}
+#fight .side-stats b{float:right;margin-left:20px}
+body:has(.dock) #chatFloatingBtn{display:none}
+#game #chatOverlay.dock{display:block;position:static;background:none;backdrop-filter:none;margin-top:4px}
+#game #chatOverlay.dock .chat-window-mobile{position:static;max-width:none!important;height:clamp(166px,calc(26vh - 45px),380px)!important;max-height:none!important;margin:0;padding:2px;border-radius:0;box-shadow:none}
+.dock .chat-close-mobile{display:none}
+.dock .chat-header-mobile,.dock .online-header-mini{justify-content:center;padding:1px;border:0}
+.dock .chat-tabs-mobile{padding:0}
+.dock .chat-tab{padding:2px 10px;font-size:14px}
+.dock .chat-input-row-mobile,.dock .chat-messages-mobile,.dock .online-player-row{padding:2px 7px}
+.dock #chatInput,.dock .mobile-send-btn{padding:4px 8px!important}
+.dock .chat-title{font: bold 17px Georgia}
+.dock .online-list-scrollable{overflow:auto}
+}
+@media(max-width:800px){
+#game .sky{background-size:100% 100%,100% 490px}
+#game .doll .avatar{width:100%}
+#game #fight .doll{width:100px;height:100px!important}
+#fight .targets button{min-height:36px}
+#game #fight button.move{font-size:12px}
+#fight .side-header{overflow-wrap:anywhere}
+}
+@media(min-width:801px){
+#game:has(#fight.in-round:not(.hidden)) .sky{height:clamp(62px,10vh,158px)}
+#fight .log{height:clamp(60px,10vh,200px)}
+#game #chatOverlay.dock .chat-window-mobile{height:clamp(133px,calc(34vh - 125px),400px)!important}
+#fight .avatar{mix-blend-mode:multiply}
+}
+@media(min-width:801px) and (max-height:850px){
+#game:has(#fight.in-round:not(.hidden)) .sky{height:8vh}
+#game:has(#fight:not(.hidden)) .tab{padding:3px 1px}
+#fight .log{height:8vh}
+#game #fight #fightBtn{padding:3px}
+#skillPanel:not(.hidden){margin:2px;padding-top:2px}
+}
+.sky{background-repeat:no-repeat}

@@ -78,7 +78,7 @@
     }
 }
 </style>
-<link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css">
 </head>
 <body>
 <script>
@@ -145,7 +145,7 @@
         <div class="side-stats" id="eStats"></div>
       </div>
     </div>
-    <h3>Журнал боя</h3><div class="log" id="log"></div>
+    <h3>❧ Журнал боя ☙</h3><div class="log" id="log"></div>
   </div>
 
     <div id="quests" class="panel hidden">
@@ -1013,7 +1013,7 @@ function updateTurnTimer() {
   if (!enemy) { el.textContent = ""; return; }
   var rem = Math.max(0, turnDeadline - Date.now());
   var m = Math.floor(rem / 60000), s = Math.floor((rem % 60000) / 1000);
-  el.textContent = "⏳ до пропуска хода: " + m + ":" + two(s);
+  el.textContent = two(m) + ":" + two(s);
   el.className = "turn-timer" + (rem < 30000 ? " warn" : "");
 }
 function timeoutSkip() {
@@ -1278,6 +1278,7 @@ function switchTab(tab) {
   if (!player) return;
   document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === tab); });
   currentTab = tab;
+  syncDock();
   if (location.hash !== "#"+tab) history.replaceState(null,"","#"+tab);
   updateFolio();
   document.querySelectorAll("#game > .panel").forEach(function(p) { p.classList.add("hidden"); });
@@ -1594,7 +1595,11 @@ return "common";
 }
 var html = "<div class='doll'>";
 html += "<div class='avatar' style='grid-column:2;grid-row:2/5;" + (dim ? "opacity:.3;" : "") + "'>";
-html += dim ? "<span class='waiting'>?</span>" : portrait(avatarUrl);
+var col=[0,2,1,0,0,2,1,2,1,0,0,0][avatarUrl] || 0;
+var female=avatarUrl>=4 && avatarUrl<8;
+var mirror=(who==="player")!==female;
+html += dim ? "<span class='waiting'>?</span>" : (avatarUrl===10||avatarUrl===11 ? portrait(avatarUrl) :
+  "<span class='figure' style='background-position:"+col*50+"% "+(female?0:100)+"%;transform:scaleX("+(mirror?-1:1)+")'></span>");
 html += "</div>";
 /* Кнопка "Вещи" — на телефоне она видна, на компе скрыта через CSS */
 if (who === "player") {
@@ -1602,11 +1607,14 @@ html += "<button type='button' class='doll-equip-btn' onclick='event.stopPropaga
 } else if (who === "enemy") {
 html += "<button type='button' class='doll-equip-btn' onclick='event.stopPropagation();showEnemyCard()'>🎒 Вещи</button>";
 }
+// Six outward-facing equipment slots. The full loadout stays in the character card.
+var edge=["head","chest","weapon","shield","legs","ring1"];
 for (var s in pos) {
 var inst = equipMap && equipMap[s];
 var item = inst ? getTemplate(inst.id) : null;
 var broken = inst && inst.dur !== undefined && inst.dur <= 0;
-var cls = "slot";
+var cls = "slot " + (edge.includes(s)?"edge":"aux");
+if(edge.includes(s)) pos[s]=[edge.indexOf(s)+1,1];
 if (item) cls += " filled " + qualityClass(item);
 if (broken) cls += " broken";
 var title = item
@@ -1682,28 +1690,23 @@ function switchLocation(id) {
 }
 function renderCenter() {
   var c = document.getElementById("centerCol");
+  document.getElementById("fight").classList.toggle("in-round",!!enemy);
   if (!enemy) {
     c.innerHTML = "<div class='turn-indicator'>АРЕНА ОЖИДАЕТ</div><div class='turn-timer'>Найди противника или вызови соперника на дуэль</div>";
     return;
   }
   var mz = maxBlockZones();
   var ma = maxAttackZones();
-  var atkHtml = ZONES.map(function(z) {
-    var active = attackZones.indexOf(z) >= 0;
-    return "<button type='button' class='zone-btn" + (active ? " active" : "") + "' onclick='pickAttack(\"" + z + "\")'>" + (ma === 2 && active ? (attackZones.indexOf(z)+1)+". " : "") + "в " + z + "</button>";
+  var rows=ZONES.map(function(z,i){
+    var order=attackZones.indexOf(z), blocked=blockZones.includes(z);
+    return '<tr><th scope="row">'+z+'</th><td><button type="button" class="aim" aria-label="Удар в зону '+z+'" aria-pressed="'+(order>=0)+'" onclick="pickAttack(ZONES['+i+'])">'+(ma>1 && order>=0?order+1:'')+'</button></td>'+
+      '<td><button type="button" class="guard" aria-label="Блок зоны '+z+'" aria-pressed="'+blocked+'" onclick="toggleBlockZone(ZONES['+i+'])"></button></td></tr>';
   }).join("");
-  var blkHtml = ZONES.map(function(z) {
-    var active = blockZones.indexOf(z) >= 0;
-    return "<button type='button' class='zone-btn" + (active ? " active" : "") + "' onclick='toggleBlockZone(\"" + z + "\")'>" + z + "</button>";
-  }).join("");
-  c.innerHTML =
-    "<div class='turn-indicator'>Раунд " + (battleRounds+1) + " · Ваш ход</div>" +
-    "<div class='turn-timer' id='turnTimer'>⏳ --:--</div>" +
-    "<div id='skillPanel' class='hidden'></div>" +
-    "<div class='cols-2'>" +
-    "<div><div class='zone-title'>⚔ " + (ma === 2 ? "1. Правая · 2. Левая" : "Удар") + "</div><div class='zone-btns'>" + atkHtml + "</div></div>" +
-    "<div><div class='zone-title'>🛡 Защита (" + mz + " из 5)</div><div class='zone-btns'>" + blkHtml + "</div></div>" +
-    "</div>";
+  c.innerHTML='<div class="duelName">❧ &nbsp; Дуэль &nbsp; ☙</div>'+
+    '<div class="roundLine"><b>Раунд '+(battleRounds+1)+'</b><b id="turnTimer" title="До пропуска хода"></b></div>'+
+    '<table class="targets"><thead><tr><th>Часть тела</th><th>Удар '+attackZones.length+'/'+ma+'</th><th>Блок '+blockZones.length+'/'+mz+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    (ma===2?'<small>1 — правая рука · 2 — левая</small>':'')+
+    '<div id="skillPanel"></div>';
   renderSkillPanel();
   updateTurnTimer();
   updateFightBtn();
@@ -1801,16 +1804,13 @@ function renderSkillPanel() {
   var buildNames = { crit: "🗡️ Крит", dodge: "🏃 Ловкач", tank: "🛡️ Танк" };
   var sel = skillState.selectedSkill;
   var chargeHint = build === "crit" ? "Заряд: попадание +1, крит +1" : (build === "dodge" ? "Заряд: попадание +1, уворот +1" : "Заряд: попадание +1, блок +1");
-  var html = "<div style='background:#fff4da;border:1px solid #be965c;padding:8px;border-radius:4px;'><div style='color:#862d19;font-weight:bold;margin-bottom:6px;font-size:13px;'>⚡ Навыки (" + buildNames[build] + ")" + (sel !== null ? " — <span style='color:#16604d'>выбран</span>" : "") + "</div>";
-  for (var i = 0; i < 3; i++) {
-    var sk = skills[i];
-    var charge = skillState.charges[i], target = skillState.targets[i];
-    var ready = charge >= target, isSelected = (sel === i);
-    var isInstant = (build === "crit" && i === 2) || (build === "tank" && (i === 1 || i === 2));
-    html += "<div class='ability'><span><b>"+sk.name+"</b> · "+sk.desc+(isInstant?" вместо удара":"")+"</span>"+
-      (ready && (sel===null || isSelected) ? "<button onclick='usePlayerSkill("+i+")'>"+(isSelected?"Отмена":"Выбрать")+"</button>" : "<b>"+charge+"/"+target+"</b>")+"</div>";
+  var html = "";
+  for (var i=0;i<skills.length;i++) {
+    var sk=skills[i], picked=sel===i;
+    var instant=(build==="crit"&&i===2)||(build==="tank"&&i!==0);
+    var info=sk.desc+(instant?" · вместо удара":"")+" · "+chargeHint;
+    html+='<button type="button" class="move" title="'+esc(info)+'" aria-pressed="'+picked+'" onclick="usePlayerSkill('+i+')" '+(canUseSkill(i)&&(sel===null||picked)?'':'disabled')+'><span>'+sk.icon+'</span>'+sk.name+'<b>'+skillState.charges[i]+'/'+skillState.targets[i]+'</b></button>';
   }
-  html += "<small>"+chargeHint+"</small></div>";
   panel.innerHTML = html;
 }
 
@@ -3711,6 +3711,26 @@ function switchChatTab(tab) {
   chatRenderMinibar();
 }
 
+function docked() {
+  return currentTab==="fight" && !!player && window.innerWidth>800;
+}
+function syncDock(){
+  var box=document.getElementById("chatOverlay");
+  if(!box)return;
+  var on=docked();
+  if(on){
+    document.getElementById("fight").appendChild(box);
+    box.classList.add("dock");
+    box.classList.remove("hidden");
+    CHAT_OPEN=true;
+    switchChatTab(CHAT_ACTIVE_TAB);
+    renderChatOnlineList();
+  } else if(box.classList.contains("dock")){
+    document.body.appendChild(box);
+    box.classList.remove("dock");
+    closeChatForce();
+  }
+}
 function openChat() {
   if(!player)return;
   CHAT_OPEN = true;
@@ -3735,6 +3755,7 @@ function closeChat(e) {
 }
 
 function closeChatForce() {
+  if(docked())return;
   CHAT_OPEN = false;
   document.getElementById("chatOverlay").classList.add("hidden");
 }
@@ -4006,4 +4027,8 @@ setInterval(function() {
     <div id="equipListContent"></div>
   </div>
 </div>
+<script>
+syncDock();
+window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
+</script>
 </body></html>
