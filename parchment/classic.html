@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=9"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=10"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -104,17 +104,17 @@
 <button class="house smith" onclick="switchTab('forge')"><span>Кузница</span></button>
 <button class="house bazaar" onclick="switchTab('shop')"><span>Торговые ряды</span></button>
 </div></div></div><div id="home" class="panel">
-    <h2>Паспорт героя</h2><div id="portrait"></div>
-    <div id="homeInfo"></div>
+    <h2>Паспорт игрока</h2><div id="portrait"></div>
+    <div id="dossier"><div id="homeInfo"></div><div id="resetSection"></div><div id="workshopSection"></div></div>
     <div id="dailyRewardSection"></div>
     <div id="pointsSection"></div>
     <div id="workSection"></div>
     <div id="combatStatsSection"></div>
     <div id="potionSection"></div>
-    <div id="workshopSection"></div>
+
     <div id="healSection"></div>
     <div id="fatigueSection"></div>
-    <div id="resetSection"></div>
+
     <div class="action-buttons" id="homeButtons"></div>
   </div>
 
@@ -1069,6 +1069,7 @@ setInterval(function() {
 }, 1000);
 
 function pushHistory(result) {
+  window.recordRun?.(result==="win");
   if (!player.battleHistory) player.battleHistory = [];
   player.battleHistory.unshift({
     ts: Date.now(),
@@ -1448,6 +1449,7 @@ function closeEquipListForce() {
   document.getElementById("equipListOverlay").classList.add("hidden");
 }
 function showEnemyCard() {
+  if(enemy&&isDuel)return openVisitor(enemy.name);
   if (!enemy) return;
   var age = ENEMY_AGES[enemy.name] || 25;
   var gender = ENEMY_GENDERS[enemy.name] || "М";
@@ -1589,8 +1591,8 @@ function durColor(cur, max) {
   return "dur-ok";
 }
 function fighterName(f) {
-  if (f === player) return "<b style='color:#862d19'>" + esc(player.name) + "</b>";
-  return "<b style='color:#205678'>" + esc(f.name) + "</b>";
+  if (f === player) return "<b data-nick='"+esc(player.name)+"' style='color:#862d19'>" + esc(player.name) + "</b>";
+  return "<b "+(isDuel?"data-nick='"+esc(f.name)+"'":"")+" style='color:#205678'>" + esc(f.name) + "</b>";
 }
 
 /* === БОЕВОЙ ЭКРАН === */
@@ -1850,7 +1852,7 @@ function renderHome() {
   var buildNames = { crit: "🗡️ Крит", dodge: "🏃 Ловкач", tank: "🛡️ Танк" };
   var html = "<div class='hero-name'>" + esc(player.name) + " <small> · " + buildNames[getPlayerBuild()] + "</small></div>" +
     "<p>"+lvlText+"</p><div class='xpbar'><div style='width:"+xpPct+"%'></div></div>"+
-    "<p>Здоровье <b>"+player.hp+" / "+player.maxHp+"</b> · Побед "+player.wins+" · Поражений "+player.losses+"</p>"+
+    "<p>Здоровье <b>"+player.hp+" / "+player.maxHp+"</b></p>"+
     "<div class='attributes'>"+STAT_KEYS.map(function(k){return "<span>"+STAT_NAMES[k]+" <b>"+player[k]+"</b></span>";}).join("")+"</div>"+
     "<div class='quick'><button onclick='switchTab(&quot;fight&quot;)'>Выйти на арену</button> <button onclick='switchTab(&quot;shop&quot;)'>В магазин</button></div>";
   document.getElementById("homeInfo").innerHTML = html;
@@ -3379,7 +3381,7 @@ function renderLeaderboard() {
     html += "<div class='leaderboard-row" + (p.isMe ? " me" : "") + "'>" +
       "<div>" +
         "<span class='leaderboard-rank'>" + medal + "</span> " +
-        "<b>" + esc(p.name) + "</b>" +
+        "<b data-nick='"+esc(p.name)+"'>" + esc(p.name) + "</b>" +
         "<div class='lb-pvp-sub'>Ур. " + p.level + " · " + wr + "% побед</div>" +
       "</div>" +
       "<div style='text-align:right;'>" +
@@ -4073,4 +4075,4 @@ setInterval(function() {
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="town.js?v=court"></script><script src="side.js?v=9"></script><script src="life.js?v=9"></script></body></html>
+<script src="town.js?v=court"></script><script src="side.js?v=10"></script><script src="life.js?v=10"></script></body></html>

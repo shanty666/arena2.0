@@ -135,7 +135,10 @@ function render(){
  let h=title(labels[t]);
  if(t==='city')h=hero();
  else if(listNames[t]) h+=inspect(t);
- else if(t==='home')h+=stats()+link('fight','На арену')+link('bag','Рюкзак');
+ else if(t==='home'){
+ const grid=id('combatStatsSection').querySelector('.combat-stats-grid');
+ h+=(grid?grid.outerHTML:'')+title('Статистика')+row('Победы',player.wins)+row('Поражения',player.losses)+row('Побед подряд',player.run||0)+row('Лучшая серия',player.bestRun||0)+link('fight','На арену')+link('bag','Рюкзак')
+ }
  else if(t==='quests')h+=quests()+link('leaderboard','Рейтинг игроков');
  else if(t==='leaderboard')h+=row('Рейтинг',player.pvpRating||0)+row('Победы',player.pvpWins||0)+row('Поражения',player.pvpLosses||0)+title('Активные задания')+quests();
  else if(t==='online')h+='<input id="findPlayer" placeholder="Имя игрока" aria-label="Имя игрока"><p id="found"></p>'+link('leaderboard','Рейтинг');

@@ -85,3 +85,65 @@
 .mural{bottom:auto;aspect-ratio:2;width:min(61%,77vh);min-height:100%}
 .seller{z-index:1;width:min(21%,25vh)}
 @media(max-width:720px){.mural{width:100%}.seller{width:36%}.words{width:63%}}
+#game{--ink:#782316;--edge:#b28554}
+#game .panel h2,#game .panel h3,#popup h3{color:var(--ink,#782316);font-family:Georgia,serif;text-shadow:0 1px #fff4ce}
+#game :is(#shop,#forge,#inv,#equip,#quests) .item,#game .leaderboard-row,#honours,#dossier>div:not(:empty),#popup .visitor aside{background:linear-gradient(115deg,#fff5dfed,#f8e6bfcc);border:1px solid #ba925c;box-shadow:inset 0 0 13px #994f1512}
+#game .item:hover,#game .leaderboard-row:hover{outline:1px solid #995623;background-color:#ffedc4}
+#game .item .gear,#game #fight .gear{box-shadow:0 0 0 2px #f7ddb3,0 0 0 3px #ab7442}
+#game .panorama,#game .battle-grid,#square{outline:1px solid #865326;outline-offset:-3px}
+#game #home #portrait{grid-row:2;grid-column:1;align-self:start;padding:5px;background:#fae8c5}
+#dossier{grid-column:2;grid-row:2;min-width:0}
+#dossier>div{margin-bottom:5px;padding:8px}
+#dossier .reset-panel{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:0;margin:0;border:none;background:none}
+#dossier .reset-panel h3,#dossier .reset-info{display:none}
+#dossier .reset-cost{margin:0}
+#dossier #workshopSection{max-height:clamp(170px,26vh,360px);overflow:auto}
+#home #honours{grid-column:1/-1;grid-row:3;padding:6px}
+#honours button,#actions button{margin:3px}
+#home #portrait .identity,.identity{display:flex;align-items:center;justify-content:center;gap:9px;font:bold 19px Georgia;color:#742313}
+.identity small{display:block;color:#805535;font-size:15px}
+#home .fitting,#popup .fitting{display:flex;justify-content:space-between;width:100%;max-width:440px;align-items:center;background:linear-gradient(90deg,#4d210f85,transparent 23% 77%,#4d210f85),url(heroes.webp) center/cover;position:relative;isolation:isolate;overflow:hidden;border:2px ridge #c19a60}
+.fitting:before{content:'';position:absolute;inset:0;background:#684123da;backdrop-filter:blur(8px);z-index:-2}
+.fitting:after{content:'';position:absolute;inset:0;margin:auto;aspect-ratio:338/463;height:100%;z-index:-1;background:url(heroes.webp) calc(.3% + var(--kit)*49.7%) calc(.1% + var(--sex)*43.55%)/303% 332%;mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent)}
+.fitting>div{width:14%;padding:0 2px}
+.fitting .pin,.fitting .pin.blank{opacity:1;background:#ffeaccca;border:2px ridge #ffd59b;box-shadow:0 1px 5px #271702;border-radius:4px;aspect-ratio:1}
+.fitting .pin.blank .gear{opacity:.33}
+.fitting .pin .gear{display:block;height:100%!important}
+.cameo,.insignia{display:inline-block;background-image:url(heroes.webp);vertical-align:middle}
+.cameo{width:54px;height:54px;border:2px ridge #c78d4f;background-size:1024% 1536%;background-position:calc(13% + var(--kit)*37%) calc(.15% + var(--sex)*32.5%)}
+.insignia{width:46px;height:56px;background-size:624% 780%;background-position:calc(.35% + var(--ix)*19.87%) calc(73.5% + var(--iy)*21.6%);mix-blend-mode:multiply}
+.decorations{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.decoration{display:grid;justify-items:center;min-width:84px;font:bold 12px Georgia;color:#762919}
+.decoration.dim{filter:sepia(1);opacity:.48}
+.decoration:last-child .insignia{filter:contrast(1.2) saturate(1.5)}
+#popup:has(.visitor){width:min(850px,95vw);max-width:95vw}
+#popup .visitor{display:grid;grid-template-columns:55% 1fr;gap:10px;align-items:center}
+#popup .visitor aside{padding:10px;overflow-wrap:anywhere}
+#popup .visitor aside>.insignia{width:100px;height:120px}
+#bioForm label{display:inline-block;margin:5px}
+#bioForm label:has(input[maxlength]){display:flex;justify-content:space-between}
+[data-nick]{cursor:pointer;text-decoration:underline;text-decoration-color:#9c724685}
+#detail .combat-stats-grid{display:grid;grid-template-columns:1fr auto;text-align:left;background:none;padding:6px}
+#detail .combat-stats-grid span{font-size:13px;border-bottom:1px solid #c3975966;padding:5px 0}
+#detail .cs-val{text-align:right;font-weight:bold}
+@media(min-width:1100px){#game #home #combatStatsSection{display:none}}
+@media(max-width:750px){
+#game #home:not(.hidden),#popup .visitor{display:block}
+#game #home>*{margin-bottom:8px}
+.decoration{min-width:70px}
+}
+#game #home #dossier #homeInfo{height:auto}
+#home #dailyRewardSection{grid-row:auto}
+#game #home #dossier #homeInfo .attributes{grid-template-columns:repeat(2,1fr);gap:10px;padding-block:12px}
+#game #home #dossier #homeInfo .xpbar{margin-left:0}
+#game #home #dossier .hero-name{font-size:20px}
+#game #home #dossier #workshopSection:empty,#game #home #dossier #resetSection:empty{display:none}
+#game #home #combatStatsSection{display:none}
+@media(min-width:1900px){
+#home .fitting{max-width:min(54vh,640px)}
+#game #dossier #workshopSection{max-height:34vh}
+#game #dossier #homeInfo{padding:24px}
+#game #dossier #homeInfo .attributes{font-size:18px}
+#home .decoration{min-width:120px;font-size:15px}
+#home .decoration .insignia{width:63px;height:76px}
+}

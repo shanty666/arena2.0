@@ -103,49 +103,84 @@ window.workbench=slot=>{
  $('bench').innerHTML=html
 };
 window.anvil=(ok,str)=>{tell((ok?'Успех · ':'Неудача · ')+str,ok);if(!quiet)$('smithy').animate([{filter:ok?'brightness(2)':'sepia(1)'},{filter:'none'}],700)};
-function mannequin(eq){
- const item=k=>eq[k]&&getTemplate(eq[k].id);
- const tone=k=>['#904333','#3c5a64','#8a6337','#3a5443','#43445d'][Array.from(eq[k]?.id||'').reduce((n,c)=>n+c.charCodeAt(0),0)%5];
- const f=player.gender==='Ж',hair=f?'#b87130':'#492f22';
- function hand(k){
-  const t=item(k);if(!t)return '';
-  if(t.slot==='shield')return '<path d="M37 145Q77 122 115 147L109 216Q91 255 74 260Q45 240 40 213Z" fill="'+tone(k)+'" stroke="#cfac65" stroke-width="6"/><path d="M74 144V240M43 180H110" stroke="#ddba6c" stroke-width="9"/><circle cx="74" cy="180" r="13" fill="url(#metal)"/>';
-  const type=t.type;
-  return '<g transform="translate(49 192) rotate(-13)"><path d="M0 25V-99" stroke="#503429" stroke-width="9"/>'+
-   (type==='axes'?'<path fill="url(#metal)" d="M-5-111L-32-127Q-43-103-36-71L-5-93H19L15-117Z"/>':type==='clubs'?'<path fill="url(#metal)" d="M-8-126L-20-106L-11-80H10L21-106L9-126Z"/><path d="M0-125V-81" stroke="#e8cd85" stroke-width="5"/>':'<g transform="scale(1 '+(type==='knives'?'.62':'1')+')"><path d="M-8-18L-6-128L0-150L7-128L8-18Z" fill="url(#metal)"/><path d="M-21-19H21" stroke="#ca9849" stroke-width="8"/></g>')+'<circle cy="25" r="6" fill="#e1ae5e"/></g>'
- }
- const half=(mirror)=>'<g transform="'+(mirror?'translate(280 0) scale(-1 1)':'')+'"><path fill="#4a372b" d="M94 202L133 212L121 281L107 348L72 347L86 266Z"/><path fill="'+(item('legs')?tone('legs'):'#63422e')+'" d="M78 310H117L110 353L116 369Q77 379 51 366L60 355L78 346Z"/>'+
- (item('greaves')?'<path fill="url(#metal)" d="M79 263L102 251L124 269L115 329L76 332Z"/><path d="M81 280L119 278M80 316L115 314" stroke="#b48b50" stroke-width="5"/>':'')+
- '<path fill="url(#linen)" d="M99 100L77 102L52 145L39 189L62 196L87 160L106 137Z"/>'+
- (item('bracers')?'<path fill="url(#metal)" d="M51 143L81 156L64 187L39 174Z"/>':'')+
- '<ellipse cx="49" cy="193" rx="14" ry="17" fill="'+(item('wrists')?'#5c3827':'#d69866')+'"/>'+hand(mirror?'shield':'weapon')+'</g>';
- return '<svg class="mannequin" viewBox="0 0 280 390" role="img" aria-label="Герой в текущем снаряжении">'+
- '<defs><linearGradient id="metal"><stop stop-color="#394046"/><stop offset=".32" stop-color="#efebd8"/><stop offset=".62" stop-color="#90999c"/><stop offset="1" stop-color="#3b424d"/></linearGradient><linearGradient id="linen"><stop stop-color="#7b5136"/><stop offset=".4" stop-color="#dbb071"/><stop offset="1" stop-color="#91633d"/></linearGradient><pattern id="links" width="7" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="3" fill="none" stroke="#332722" stroke-opacity=".5"/></pattern></defs>'+
- '<ellipse cx="140" cy="368" rx="105" ry="13" fill="#50342144"/><g stroke="#402a20" stroke-width="2.2" stroke-linejoin="round"><path fill="#822e23" d="M81 98Q133 66 191 92L246 334Q143 301 29 344Z"/>'+
- '<path fill="'+hair+'" d="M112 58Q104 19 141 21Q176 26 168 69L181 '+(f?126:82)+'H97Z"/><path fill="#e7ac78" d="M129 67V99H153V66Z"/>'+
- '<path fill="#edb582" d="M118 43Q140 24 162 44L160 69Q141 93 122 70Z"/><path d="M123 52L134 54M146 54L156 52M140 55L137 63L142 64M134 70Q140 72 146 70" fill="none"/><path d="M119 60L113 38Q132 5 163 34L166 61L151 38L120 49Z" fill="'+hair+'"/>'+
- (item('head')?'<path fill="url(#metal)" d="M109 51Q111 23 140 10Q170 22 171 51L164 80L157 60V49H123V61L114 79Z"/><path d="M110 46Q140 38 170 46M140 12V59" stroke="#cc9d4c" stroke-width="5" fill="none"/>':'')+
- '<path d="M89 102L127 86L141 101L152 86L194 102L177 183L202 249L82 248L101 182Z" fill="url(#linen)"/>'+half(false)+
- '<path d="M87 105L128 88L141 104L155 88L193 105L175 181L197 243Q140 259 83 243L105 181Z" fill="'+(item('chest')?tone('chest'):'url(#linen)')+'"/>'+
- (item('chest')?'<path fill="url(#links)" d="M88 103H192L175 180L197 243H83L105 180Z"/><path fill="url(#metal)" d="M84 139L70 122Q77 87 111 99L122 125ZM161 125L171 99Q204 87 211 122L197 138Z"/><path d="M105 115L141 139L176 115L172 170L140 185L109 170Z" fill="url(#metal)"/>':'')+
- '<path d="M96 98L176 183" stroke="#683e23" stroke-width="11"/>'+
- (item('amulet')?'<path fill="none" stroke="#fdd67d" d="M117 93L141 132L163 93"/><circle cx="141" cy="132" r="8" fill="#b33522" stroke="#fad171"/>':'')+
- (item('belt')?'<path fill="#553326" d="M101 178H178L181 196H98Z"/><rect x="129" y="176" width="22" height="22" fill="#c69347"/>':'')+half(true)+'</g></svg>'
+const hashName=name=>Array.from(name).reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,0);
+const emblem=i=>'<i aria-hidden="true" class="insignia" style="--ix:'+i%6+';--iy:'+(i>=6?1:0)+'"></i>';
+function look(eq,sex){
+ const n=eq.chest&&eq.shield?2:eq.weapon||eq.chest?1:0;
+ return '--kit:'+n+';--sex:'+(sex==='Ж'?1:0)
 }
-function fitting(eq){
+function fitting(eq,sex=player.gender){
  const icons=SLOTS.map(k=>{
   const t=eq[k]&&getTemplate(eq[k].id);
   return '<span class="pin '+(t?'':'blank')+'" title="'+esc(t?.name||SLOT_NAMES[k])+'">'+gearImage(t||{slot:k})+'</span>'
  });
- return '<div class="fitting"><div>'+icons.slice(0,7).join('')+'</div>'+mannequin(eq)+'<div>'+icons.slice(7).join('')+'</div></div>'
+ return '<div class="fitting" style="'+look(eq,sex)+'"><div>'+icons.slice(0,7).join('')+'</div><div>'+icons.slice(7).join('')+'</div></div>'
+}
+const medals=[
+ ['Первая кровь',1,0],['Воин',10,1],['Ветеран',100,2],['Легенда',1000,3],['Бессмертный',10000,4],
+ ['Непобедимый',10,5,true],['Несокрушимый',25,5,true]
+];
+function record(p){
+ if(p.bestRun==null){
+  p.bestRun=p.run=0;
+  for(const e of [...(p.battleHistory||[])].reverse()){
+   p.run=e.result==='win'?p.run+1:0;p.bestRun=Math.max(p.run,p.bestRun)
+  }
+ }
+ p.badgeDates??={};
+}
+const value=(p,m)=>(m[3]?p.bestRun:p.wins)||0;
+const won=(p,m)=>value(p,m)>=m[1];
+window.recordRun=win=>{
+ record(player);
+ const before=medals.map(m=>won(player,m));
+ player.run=win?player.run+1:0;player.bestRun=Math.max(player.bestRun,player.run);
+ const after={...player,wins:player.wins+Number(win)};
+ medals.forEach((m,i)=>{if(!before[i]&&won(after,m))player.badgeDates[i]=Date.now()})
+};
+function awards(p,own){
+ let keys=medals.map((_,i)=>i);
+ if(!own)keys=keys.filter(i=>won(p,medals[i]));
+ const fav=p.favourites||[];
+ keys.sort((a,b)=>Number(fav.includes(b))-Number(fav.includes(a)));
+ return '<h3>Достижения</h3><div class="decorations">'+keys.map(i=>{
+  const m=medals[i],ok=won(p,m),date=p.badgeDates?.[i];
+  const tip=m[0]+' · '+Math.min(value(p,m),m[1])+' / '+m[1]+(m[3]?' побед подряд':' побед')+(date?' · '+new Date(date).toLocaleDateString('ru'):'');
+  return '<span class="decoration '+(ok?'':'dim')+'" title="'+tip+'">'+emblem(m[2])+(fav.includes(i)?'★ ':'')+(i===0||m[3]?m[0]:m[1]+' побед')+'</span>'
+ }).join('')+'</div>'
+}
+function identity(p){
+ const rank=medals[p.rankId];
+ const title=rank&&won(p,rank)?rank[0]:medals.filter(m=>won(p,m)).at(-1)?.[0]||'Новобранец';
+ return '<div class="identity"><i class="cameo" style="'+look(p.equipment,p.gender)+'"></i>'+emblem(6+(p.arms??hashName(p.name)%3))+'<div>'+esc(p.name)+' ['+p.level+']<small>'+title+'</small></div></div>'
+}
+window.editHero=()=>{
+ const p=player;
+ pop('Мой паспорт','<form id="bioForm">'+['Имя','Город','Девиз'].map((l,i)=>'<label>'+l+' <input maxlength="55" name="bio'+i+'" value="'+esc(p.bio?.[i]||'')+'"></label>').join('')+
+ '<label>Титул <select name="rank"><option value="-1">Автоматически</option>'+medals.map((m,i)=>won(p,m)?'<option value="'+i+'" '+(i===p.rankId?'selected':'')+'>'+m[0]+'</option>':'').join('')+'</select></label>'+
+ '<p>Герб</p>'+[0,1,2].map(i=>'<label><input type="radio" name="arms" value="'+i+'" '+((p.arms??hashName(p.name)%3)===i?'checked':'')+'>'+emblem(i+6)+'</label>').join('')+
+ '<p>Избранные награды · до трёх</p>'+medals.map((m,i)=>won(p,m)?'<label><input type="checkbox" name="medal" value="'+i+'" '+(p.favourites?.includes(i)?'checked':'')+'>'+m[0]+'</label>':'').join('')+
+ '<p>Имя, город и девиз видны в открытом паспорте. Поля можно оставить пустыми.</p><button>Сохранить</button></form>');
+ $('bioForm').onsubmit=e=>{
+  e.preventDefault();const d=new FormData(e.target),f=d.getAll('medal').map(Number);
+  if(f.length>3)return alert('Выбери не более трёх наград');
+  p.favourites=f;p.arms=+d.get('arms');p.rankId=+d.get('rank');p.bio=[0,1,2].map(i=>d.get('bio'+i).trim());
+  save();passport();publicCard(p)
+ }
+};
+function publicCard(p){
+ pop('Паспорт игрока',identity(p)+'<div class="visitor">'+fitting(p.equipment,p.gender)+'<aside><h3>О герое</h3>'+
+ ['Имя','Город','Девиз'].map((l,i)=>p.bio?.[i]?'<p>'+l+' · '+esc(p.bio[i])+'</p>':'').join('')+
+ '<p>Клан · '+['Соколы','Стражи','Рыси'][hashName(p.name)%3]+' (демо)</p>'+emblem(9)+'<p>Характеристики скрыты</p><div id="actions"></div></aside></div>'+awards(p,false))
 }
 window.passport=()=>{
- const awards=[[player.wins>=1,'Первая победа'],[player.wins>=10,'Десять побед'],[player.pvpWins>0,'Дуэлянт'],[player.level>=5,'Ветеран'],[(player.questsClaimed||[]).length>0,'Поручение замка']];
- const h=Array.from(player.name).reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,0);
- $('portrait').innerHTML='<div class="identity">'+portrait(getPlayerAvatar())+'<div>'+crest(player.name)+esc(player.name)+' · '+['Соколы','Стражи','Рыси'][h%3]+' · '+['Свет','Равновесие','Тьма'][Math.floor(h/3)%3]+'<small>Клан и склонность · демо</small></div></div>'+fitting(player.equipment)+btn('Открыть рюкзак',"switchTab('bag')");
- $('honours').innerHTML='<h3>Достижения</h3>'+awards.map(([ok,label])=>'<span class="seal '+(ok?'earned':'')+'">'+(ok?'✦ ':'◇ ')+label+'</span>').join('')+'<p>Занятие · '+({short:'Подмастерье · 4 ч',medium:'Ремесленник · 6 ч',long:'Мастер · 8 ч'}[player.workShift]||'Свободен')+'</p>'+btn('История боёв','showHistory()')+btn('Подробнее','showPlayerCard()')
+ record(player);
+ $('portrait').innerHTML=identity(player)+fitting(player.equipment)+btn('Открыть рюкзак',"switchTab('bag')");
+ $('honours').innerHTML=awards(player,true)+btn('История боёв','showHistory()')+btn('Изменить паспорт','editHero()')+btn('Как видят другие','publicSelf()')
 };
-$('homeInfo').insertAdjacentHTML('afterend','<section id="honours"></section>');
+window.publicSelf=()=>publicCard(player);
+window.openVisitor=profile;
+$('dossier').insertAdjacentHTML('afterend','<section id="honours"></section>');
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-try]');if(!t)return;
  const d=getTemplate(t.dataset.try);if(!d)return;
@@ -179,10 +214,17 @@ window.contacts=()=>{
  pop('Друзья',list('friends')+'<h3>Игнорирую</h3>'+list('ignored'))
 };
 function profile(name){
- if(!player||name===player.name||name==='Система')return;
+ if(!player||name==='Система')return;if(name===player.name)return publicSelf();
  const popup=$('popup'), friend=player.friends?.includes(name), muted=player.ignored?.includes(name);
- const target=loadOnlineList()?.list.find(p=>p.name===name);
- pop(name,'<p>'+crest(name)+' '+(target?'Уровень '+target.level+' · ':'')+'Бот</p><div id="actions"></div>');
+ const target=FAKE_PVP_LEADERS.find(p=>p.name===name)||loadOnlineList()?.list.find(p=>p.name===name);
+ const seed=hashName(name),level=target?.level??(seed%6+1),equipment={};
+ for(const slot of SLOTS){
+  if(!['weapon','chest','shield'].includes(slot)&&seed%(slot.length+3)>level)continue;
+  const items=SHOP_TABLE.filter(t=>t.slot===slot&&!t.twoHand&&(t.req?.level||0)<=level);
+  if(items.length&&level)equipment[slot]={id:items[seed%items.length].id}
+ }
+ const wins=target?.pvpWins??level*14+seed%10;
+ publicCard({name,level,gender:target?.gender||ENEMY_GENDERS[name],equipment,wins,bestRun:Math.min(wins,seed%14),bio:['','', ['Честь дороже золота','Щит хранит товарища','Победа любит смелых'][seed%3]]});
  function action(text,fn){
   const button=document.createElement('button');button.textContent=text;button.onclick=()=>{popup.close();fn()};$('actions').append(button)
  }
