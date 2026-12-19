@@ -23,7 +23,7 @@ function renderShopLevelTabs(cat) {
   var html = "";
   levelList.forEach(function(lvl) {
     var active = currentShopLevel === lvl;
-    html += "<div class='level-tab" + (active ? " active" : "") + "' onclick='switchShopLevel(" + lvl + ")'>" + lvl + " ур.</div>";
+    html += "<button type='button' aria-pressed='" + active + "' class='level-tab" + (active ? " active" : "") + "' onclick='switchShopLevel(" + lvl + ")'>" + lvl + " ур.</button>";
   });
   box.innerHTML = html;
 }

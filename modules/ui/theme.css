@@ -1,0 +1,110 @@
+@import url("type.css");
+/* Shared controls. The map, aim grid and battle state buttons have their own interaction rules. */
+:root {
+ --heading:"PT Serif",Georgia,serif;
+ --copy:Verdana,Arial,sans-serif;
+ --ink19:#392317;
+ --edge19:#976336;
+ --type19:clamp(14px, .92vw, 17px);
+ --title19:clamp(19px, 1.3vw, 25px);
+ --aged:url(../../grain.svg),linear-gradient(112deg,#f9e5bf,#fff6e3 38%,#f7e5c7);
+ --vellum:linear-gradient(180deg,#fff8de,#f4dfb6 55%,#e9c88d);
+ --relief:inset 0 0 0 1px #ffedba,inset 0 0 0 2px #c38d47,inset 0 -3px 4px #4d1f0840,0 1px 2px #3e210b33;
+ --panel-shadow:inset 0 0 0 1px #fff3d3,inset 0 0 18px #aa681622;
+ --teal:linear-gradient(#32726a,#15504e 50%,#0a3436);
+}
+#game[data-view] :is(#crown strong,#folio,#clock,.panel h2,.panel h3,#rail h3,.identity,.item b,.quest-title,.shop-category-title),body dialog,.modal-card h3{font-family:var(--heading)}
+#game[data-view] #crown{background:var(--aged);border-color:#92582e;box-shadow:var(--panel-shadow)}
+#game[data-view] #crown strong{font-style:normal;letter-spacing:-.02em;color:var(--wine)}
+#game #folio,#clock,.xp-table,.lb-rating,.meta{font-variant-numeric:tabular-nums}
+#game[data-view] :is(.panel:not(#fight) h2,.pack h3),body .modal-card h3,body #game dialog>h3{
+ display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;
+ font:bold var(--title19)/1.2 var(--heading);color:var(--wine);margin:6px 0 12px}
+#game[data-view] .pack h3{font-size:clamp(16px,1.1vw,21px)}
+:is(#game[data-view] .panel:not(#fight) h2,#game[data-view] .pack h3,body .modal-card h3,body #game dialog>h3):not(:empty)::before,
+:is(#game[data-view] .panel:not(#fight) h2,#game[data-view] .pack h3,body .modal-card h3,body #game dialog>h3):not(:empty)::after{
+ content:"";height:20px;flex:1;max-width:230px;border:0;background:url(flourish.svg) right center no-repeat,linear-gradient(90deg,transparent,#ae783e) left center/calc(100% - 70px) 1px no-repeat}
+:is(#game[data-view] .panel:not(#fight) h2,#game[data-view] .pack h3,body .modal-card h3,body #game dialog>h3)::after{transform:scaleX(-1)}
+.sigil,.goods-icon{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.45em;pointer-events:none;display:inline-block}
+.goods-icon{background:url(../../kit.webp) 0 0/400% 400%;mix-blend-mode:multiply;width:1.35em;height:1.35em;vertical-align:-.33em}
+.active .goods-icon{mix-blend-mode:normal;border-radius:4px;box-shadow:0 0 0 1px #e6b968}
+#game[data-view] .tabs{gap:3px;border:0}
+#game[data-view] .tabs button.tab,#game #shop :is(.shop-tab,.level-tab),#game #quests .quest-tab,
+#game #chatOverlay .chat-tab,body #game #crown button:not(#leave),body #game #crown #leave,.ui-tab{
+ color:#592411!important;background:var(--vellum)!important;border:1px solid var(--edge19)!important;border-radius:4px;
+ box-shadow:var(--relief)!important;font-family:var(--heading)!important;text-shadow:0 1px #fff3d0!important;cursor:pointer}
+#game[data-view] .tabs button.tab{font-size:clamp(14px,1vw,18px)!important;line-height:1.3!important}
+#game #shop .shop-tab,#game #quests .quest-tab{text-align:center;font-size:var(--type19);padding:6px 4px}
+#game[data-view] .tabs button.tab.active,#game #shop :is(.shop-tab,.level-tab).active,#game #quests .quest-tab.active,
+#game #chatOverlay .chat-tab.active,.ui-tab[aria-pressed=true]{
+ color:#fff1ce!important;background:var(--gold-red)!important;border-color:#642612!important;text-shadow:0 1px 2px #390405!important}
+#game .tabs .active .sigil,.quest-tab.active .sigil{color:#ffdc88}
+#game[data-view] :is(.tab,.shop-tab,.level-tab,.quest-tab,.chat-tab):not(.active):hover{filter:brightness(1.05);outline:1px solid #995a23;outline-offset:-3px}
+#game[data-view] :is(#home,#bag,#shop,#forge,#quests,#online,#leaderboard,#detail) button:not(.dismiss,.house,.slot,.stat-btn,.pen,.level-tab),
+body #game dialog button:not(.dismiss),body .modal-card button:not(.modal-close,.stat-btn,[onclick^=selectAvatar]),#game #chatOverlay .mobile-send-btn,body .ui-button{
+ font-family:var(--heading)!important;font-weight:bold;line-height:1.24;border:1px solid #553310!important;border-radius:5px!important;
+ background:var(--teal)!important;color:#fff4d6!important;text-shadow:0 1px 2px #182019!important;box-shadow:var(--relief)!important;
+ min-height:30px;padding:5px 11px;margin:2px;max-width:100%;white-space:normal}
+body #game[data-view] :is(#shop,#forge,#bag,#quests) button:is([onclick^=buy],[onclick^=equip],[onclick^=claim],[onclick^=tryUpgrade]),
+body #game #prefs form button,body .modal-card #createBtn,body .ui-button[data-tone=confirm]{background:var(--gold-green)!important}
+body #game[data-view] #bag button[onclick^=sell],body .ui-button[data-tone=danger]{background:var(--gold-red)!important}
+body #game :is(#shop,#forge,#bag,#home,#quests) button:disabled,body .ui-button:disabled{filter:grayscale(.85);opacity:.65;cursor:not-allowed}
+:is(button,[role=button],input,select,textarea,a,summary):focus-visible{outline:3px solid #146194!important;outline-offset:2px}
+:where(button,.ui-tab):enabled:active{filter:brightness(.88)}
+#game[data-view] :is(#rail,#bag .pack>section,#dossier>div:not(:empty),#honours,#forgeMaterials,.quest:not(.done,.claimed)),.ui-frame{
+ background:var(--aged)!important;border:3px double var(--edge19)!important;border-radius:4px!important;box-shadow:var(--panel-shadow)}
+#game[data-view] #rail h3{color:var(--wine);background:linear-gradient(90deg,transparent,#e7bf814d,transparent);border-bottom:3px double #b18450}
+#game[data-view] :is(#shop,#forge,#bag) .item:not(.chosen,.wornPick,.vacant),#game[data-view] :is(.online-row,.leaderboard-row):not(.me){
+ border-color:#c8a572;background:linear-gradient(115deg,#fff7e7ec,#f7e7caeb);border-radius:4px}
+#game[data-view] :is(.item,.quest,.leaderboard-row,.online-row) .meta{font:13px/1.45 var(--copy);color:#67452e}
+body #game dialog,body .modal-overlay .modal-card,.ui-dialog{
+ background:var(--aged);color:var(--ink19);border:4px double #75451c;border-radius:8px;
+ box-shadow:inset 0 0 0 2px #ffe2a2,inset 0 0 28px #985c1744,0 12px 45px #25120870;
+ max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+body #game dialog::backdrop,body .modal-overlay{background:#25171099;backdrop-filter:blur(2px)}
+body #game dialog .dismiss,body .modal-card .modal-close{font:bold 20px/1 var(--heading);width:32px;height:32px;padding:0!important;box-shadow:var(--relief)!important;color:var(--ivory)!important;background:var(--gold-red)!important;border-radius:5px}
+body #game #prefs{width:min(440px,94vw);padding:18px 22px}
+body #game #prefs label{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-bottom:1px solid #c39b6759;padding:8px 0;margin:0;font:15px/1.35 var(--heading)}
+#prefs label :is(select,input[type=range]){margin-left:auto}
+#prefs output{min-width:45px;text-align:right;font-weight:bold;color:var(--wine)}
+#prefs p{font:13px/1.5 var(--copy);margin:12px 0}
+#prefs form button{width:100%;min-height:36px}
+body :is(input:not([type=checkbox],[type=radio],[type=range],[type=button]),select,textarea){background:#fffaec;color:#361e10;border:1px solid #946437;border-radius:3px;box-shadow:inset 0 1px 4px #53310626;font-family:var(--copy);max-width:100%}
+:where(input,select){accent-color:#7c2116}
+body .modal-card .xp-table,.ui-table{border-collapse:collapse;font:14px/1.4 var(--copy);width:100%;color:#351e0c}
+body :is(.modal-card .xp-table,.ui-table) :is(td,th){border:1px solid #c5a475;padding:6px;text-align:center}
+body :is(.modal-card .xp-table,.ui-table) th{background:var(--gold-blue);color:var(--ivory);font:bold 15px var(--heading)}
+body :is(.modal-card .xp-table,.ui-table) tr:nth-child(even):not(.current-row) td{background:#e8c99555}
+body :is(.modal-card .xp-table,.ui-table) .current-row td{background:#ffe5a7;border-block:2px solid #b37930;color:#641610}
+@media(max-width:750px){
+ #game[data-view] .tabs button.tab{font-size:13px!important;min-height:36px}
+ #game #shop .shop-tab,#game #quests .quest-tab{font-size:13px;padding:7px 1px;min-height:37px}
+ .sigil,.goods-icon{margin-right:3px}
+ #game #shop .goods-icon{display:block;margin:0 auto 2px;width:23px;height:23px}
+ body #game #prefs{padding:10px 14px}
+ body #game #prefs label{font-size:14px}
+ body .modal-overlay .modal-card{max-width:96vw!important}
+ body :is(.modal-card .xp-table,.ui-table) :is(td,th){font-size:12px;padding:4px 2px}
+}
+body #game #prefs label:has(input[type=range]){display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+#prefs label input[type=range]{grid-area:2/1/3/3;width:100%;margin:1px 0}
+#prefs label output{grid-area:1/2}
+body #avatarBlock button[aria-pressed=true]{background:var(--gold-red)!important;box-shadow:var(--relief)!important}
+body #avatarBlock button{padding:4px}
+#game #shop button.level-tab{width:auto;margin:0;min-height:30px;font-size:14px;padding:4px 9px}
+body #chatOverlay button.chat-tab{width:auto;margin:0;font:700 14px var(--heading);padding:4px 12px}
+body #chatOverlay:not(.dock) button.chat-tab{color:#592411!important;background:var(--vellum)!important;box-shadow:var(--relief)!important}
+body #chatOverlay:not(.dock) button.chat-tab.active{color:var(--ivory)!important;background:var(--gold-red)!important}
+@media(max-width:750px){
+ body #chatOverlay button.chat-tab{font-size:13px;padding:6px;min-height:36px}
+ #game #shop .shop-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #game #shop .shop-tab{display:flex;align-items:center;justify-content:center;line-height:1.15;overflow-wrap:anywhere;font-size:clamp(12px,3.2vw,14px);padding:4px 1px;min-height:38px}
+ #game #shop .goods-icon{display:inline-block;width:18px;height:18px;flex:none;margin:0 3px 0 0}
+ #game #shop button.level-tab{padding:4px 6px;min-height:36px}
+ #game #shop .words button{font-size:12px;padding:4px 7px}
+}
+.modal-card:has(>.modal-close)>h3{padding-inline:26px}
+@media(max-width:500px){
+ body .modal-overlay .modal-card:has(>.modal-close)>h3{padding-inline:25px;font-size:17px}
+ body .modal-overlay .modal-card:has(>.modal-close)>h3::before,body .modal-overlay .modal-card:has(>.modal-close)>h3::after{display:none}
+}

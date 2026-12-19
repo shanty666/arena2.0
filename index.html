@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=15"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=17"><link rel="stylesheet" href="modules/ui/components.css"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=15"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=17"><link rel="stylesheet" href="modules/ui/components.css"><link rel="stylesheet" href="modules/ui/theme.css"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -90,12 +90,12 @@
       console.log("Запуск вне Telegram — пропускаем инициализацию TG API");
   }
 </script>
-<dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
+<dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button aria-label="Закрыть" class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
 <header id="crown"><strong>♜ Когда есть время</strong><span id="matchTitle"></span><div id="folio"></div><time id="clock"></time><button onclick="document.getElementById('prefs').showModal()"><span class="prefsText">⚙ Настройки</span></button><button id="leave">Выход</button></header>
 <dialog id="prefs"><h3>Настройки игры</h3><label><input id="beep15" type="checkbox"> Сигнал за 5 секунд до пропуска</label><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
 <dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
 <dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
-<div class="tabs"><button class="tab" data-tab="city">Город</button><button class="tab" data-tab="home">Персонаж</button><button class="tab" data-tab="bag">Рюкзак</button></div>
+<div class="tabs"><button class="tab" data-tab="city"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 21V4h3v3h3V4h2v6h4V4h2v3h3V4h3v17h-7v-5a3 3 0 0 0-6 0v5Z"/></svg>Город</button><button class="tab" data-tab="home"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3 12 1l9 2v8q0 7-9 12-9-5-9-12Zm9 2-1.6 4-4.4.4 3.4 3-1 4.4 3.6-2.4 3.6 2.4-1-4.4 3.4-3-4.4-.4Z"/></svg>Персонаж</button><button class="tab" data-tab="bag"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 5a4 4 0 0 1 8 0h1q4 0 4 5v10q0 2-2 2H5q-2 0-2-2V10q0-5 4-5Zm2 0h4a2 2 0 0 0-4 0ZM5 9v2l6 2v2h2v-2l6-2V9l-7 2Z"/></svg>Рюкзак</button></div>
 <aside id="rail"><button id="railClose">Закрыть</button><section id="detail"></section></aside><button id="railOpen">Сводка</button><div id="city" class="panel hidden"><div id="pan"><div id="square"><canvas id="weather"></canvas>
 <button id="gates" class="house" onclick="arena13.gates()"><span>Городские ворота</span></button><button class="house arena" onclick="switchTab('fight')"><span>Арена <small id="arenaN"></small></span></button>
 <button class="house palace" onclick="switchTab('quests')"><span>Замок</span></button>
@@ -152,10 +152,10 @@
     <h2>Квесты</h2>
 
     <div class="quest-tabs">
-      <div class="quest-tab active" data-quest-tab="daily" onclick="switchQuestTab('daily')">📅 Ежедневные</div>
-      <div class="quest-tab" data-quest-tab="main" onclick="switchQuestTab('main')">🏆 Основные</div>
-      <div class="quest-tab" data-quest-tab="location" onclick="switchQuestTab('location')">🗺️ Локации</div>
-      <div class="quest-tab" data-quest-tab="done" onclick="switchQuestTab('done')">✅ Выполненные</div>
+      <div class="quest-tab active" data-quest-tab="daily" onclick="switchQuestTab('daily')"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 5h3V2h2v3h8V2h2v3h3v17H3Zm2 5v10h14V10Zm2 2h3v3H7Zm5 0h3v3h-3Z"/></svg>Ежедневные</div>
+      <div class="quest-tab" data-quest-tab="main" onclick="switchQuestTab('main')"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 2h14v2h4q0 9-7 9l-3 2v4h5v3H6v-3h5v-4l-3-2Q1 13 1 4h4Zm0 4H3q0 4 3 5Zm14 0-1 5q3-1 3-5Z"/></svg>Основные</div>
+      <div class="quest-tab" data-quest-tab="location" onclick="switchQuestTab('location')"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Zm8 0v12l4 2V7Z"/></svg>Локации</div>
+      <div class="quest-tab" data-quest-tab="done" onclick="switchQuestTab('done')"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 1 2 5v6q0 7 10 12 10-5 10-12V5Zm-2 15-5-5 2-2 3 3 7-7 2 2Z"/></svg>Выполненные</div>
     </div>
 
     <div id="questTab_daily" class="quest-subpanel">
@@ -203,23 +203,23 @@
     <div id="merchant" class="panorama"></div>
     <p>Монеты: <b id="shopMoney">0</b></p>
     <div class="shop-tabs">
-      <div class="shop-tab active" data-shop-tab="weapons">Всё оружие</div><div class="shop-tab" data-shop-tab="potions">🧪 Зелья</div>
-      <div class="shop-tab" data-shop-tab="knives">🗡 Ножи</div>
-      <div class="shop-tab" data-shop-tab="swords">⚔ Мечи</div>
-      <div class="shop-tab" data-shop-tab="axes">🪓 Топоры</div>
-      <div class="shop-tab" data-shop-tab="clubs">🔨 Дубины</div>
-      <div class="shop-tab" data-shop-tab="helmet">🪖 Шлемы</div>
-      <div class="shop-tab" data-shop-tab="shield">🛡 Щиты</div>
-      <div class="shop-tab" data-shop-tab="wrists">🥊 Рукавицы</div>
-      <div class="shop-tab" data-shop-tab="bracers">🥊 Наручи</div>
-      <div class="shop-tab" data-shop-tab="chest">🛡 Нагрудники</div>
-      <div class="shop-tab" data-shop-tab="belt">🪢 Пояса</div>
-      <div class="shop-tab" data-shop-tab="legs">👢 Обувь</div>
-      <div class="shop-tab" data-shop-tab="greaves">🦿 Поножи</div>
-      <div class="shop-tab" data-shop-tab="earrings">👂 Серьги</div>
-      <div class="shop-tab" data-shop-tab="amulets">📿 Амулеты</div>
-      <div class="shop-tab" data-shop-tab="rings">💍 Кольца</div>
-      <div class="shop-tab" data-shop-tab="scrolls">📜 Свитки</div>
+      <div class="shop-tab active" data-shop-tab="weapons"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 0.000%"></i>Всё оружие</div><div class="shop-tab" data-shop-tab="potions"><i aria-hidden="true" class="goods-icon" style="background-position:66.667% 100.000%"></i>Зелья</div>
+      <div class="shop-tab" data-shop-tab="knives"><i aria-hidden="true" class="goods-icon" style="background-position:0.000% 0.000%"></i>Ножи</div>
+      <div class="shop-tab" data-shop-tab="swords"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 0.000%"></i>Мечи</div>
+      <div class="shop-tab" data-shop-tab="axes"><i aria-hidden="true" class="goods-icon" style="background-position:66.667% 0.000%"></i>Топоры</div>
+      <div class="shop-tab" data-shop-tab="clubs"><i aria-hidden="true" class="goods-icon" style="background-position:100.000% 0.000%"></i>Дубины</div>
+      <div class="shop-tab" data-shop-tab="helmet"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 33.333%"></i>Шлемы</div>
+      <div class="shop-tab" data-shop-tab="shield"><i aria-hidden="true" class="goods-icon" style="background-position:0.000% 33.333%"></i>Щиты</div>
+      <div class="shop-tab" data-shop-tab="wrists"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 66.667%"></i>Рукавицы</div>
+      <div class="shop-tab" data-shop-tab="bracers"><i aria-hidden="true" class="goods-icon" style="background-position:66.667% 66.667%"></i>Наручи</div>
+      <div class="shop-tab" data-shop-tab="chest"><i aria-hidden="true" class="goods-icon" style="background-position:66.667% 33.333%"></i>Нагрудники</div>
+      <div class="shop-tab" data-shop-tab="belt"><i aria-hidden="true" class="goods-icon" style="background-position:100.000% 33.333%"></i>Пояса</div>
+      <div class="shop-tab" data-shop-tab="legs"><i aria-hidden="true" class="goods-icon" style="background-position:0.000% 66.667%"></i>Обувь</div>
+      <div class="shop-tab" data-shop-tab="greaves"><i aria-hidden="true" class="goods-icon" style="background-position:100.000% 66.667%"></i>Поножи</div>
+      <div class="shop-tab" data-shop-tab="earrings"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 100.000%"></i>Серьги</div>
+      <div class="shop-tab" data-shop-tab="amulets"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 100.000%"></i>Амулеты</div>
+      <div class="shop-tab" data-shop-tab="rings"><i aria-hidden="true" class="goods-icon" style="background-position:0.000% 100.000%"></i>Кольца</div>
+      <div class="shop-tab" data-shop-tab="scrolls"><i aria-hidden="true" class="goods-icon" style="background-position:100.000% 100.000%"></i>Свитки</div>
     </div>
     <div class="level-tabs" id="shopLevelTabs"></div>
     <div class="shop-panel"><div id="shopContent"></div></div>
@@ -243,7 +243,7 @@
 
 <div id="modalOverlay" class="modal-overlay hidden" onclick="closeModal(event)">
   <div class="modal-card" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeModalForce()">&times;</button>
+    <button aria-label="Закрыть" class="modal-close" onclick="closeModalForce()">&times;</button>
     <div class="modal-avatar"><div id="modalAvatar"></div></div>
     <h3 id="modalName"></h3>
     <div id="modalStats"></div>
@@ -252,7 +252,7 @@
 </div>
 <div id="resetOverlay" class="modal-overlay hidden" onclick="closeResetModal(event)">
   <div class="modal-card" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeResetModalForce()">&times;</button>
+    <button aria-label="Закрыть" class="modal-close" onclick="closeResetModalForce()">&times;</button>
     <h3>Сброс характеристик</h3>
     <p style="color:#725333;font-size:13px;margin-bottom:14px;">Распредели заново все очки.</p>
     <div id="resetDistributeBlock"></div>
@@ -265,15 +265,15 @@
 </div>
 <div id="xpTableOverlay" class="modal-overlay hidden" onclick="closeXpTable(event)">
   <div class="modal-card" style="max-width:620px;" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeXpTableForce()">&times;</button>
-    <h3>📜 Таблица опыта и апов</h3>
-    <p style="color:#725333;font-size:12px;text-align:center;margin:0 0 10px;">Пороги опыта + награды за апы (как в БК). Жёлтая строка — твой текущий ап.</p>
+    <button aria-label="Закрыть" class="modal-close" onclick="closeXpTableForce()">&times;</button>
+    <h3>Опыт и награды</h3>
+    <p style="color:#725333;font-size:12px;text-align:center;margin:0 0 10px;">Жёлтым выделена текущая ступень уровня.</p>
     <div id="xpTableContent"></div>
   </div>
 </div>
 <div id="historyOverlay" class="modal-overlay hidden" onclick="closeHistory(event)">
   <div class="modal-card" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeHistoryForce()">&times;</button>
+    <button aria-label="Закрыть" class="modal-close" onclick="closeHistoryForce()">&times;</button>
     <h3>📜 История боёв</h3>
     <p style="color:#725333;font-size:12px;text-align:center;margin:0 0 10px;">Последние 50 боёв. Нажми на бой, чтобы раскрыть подробности.</p>
     <div id="historyContent"></div>
@@ -281,7 +281,7 @@
 </div>
 <div id="createOverlay" class="modal-overlay hidden" onclick="closeCreateModal(event)">
   <div class="modal-card" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeCreateModalForce()">&times;</button>
+    <button aria-label="Закрыть" class="modal-close" onclick="closeCreateModalForce()">&times;</button>
     <div class="brand">Когда есть время</div><h3>Создание бойца</h3>
     <button id="sample" onclick="sampleHero()">Играть за Ладу · 5 уровень</button>
     <p style="color:#205678;font-size:13px;margin-bottom:12px;">Отдельное тестовое сохранение</p>
@@ -313,7 +313,7 @@
 <script src="modules/combat/view.js?v=17"></script>
 <script src="modules/home.js"></script>
 <script src="modules/quests.js"></script>
-<script src="modules/shop.js"></script>
+<script src="modules/shop.js?v=19"></script>
 <script src="modules/inventory.js"></script>
 <script src="modules/combat/opponents.js"></script>
 <script src="modules/combat/match.js"></script>
@@ -321,7 +321,7 @@
 <script src="modules/combat/results.js"></script>
 <script src="modules/ranking.js"></script>
 <script src="modules/community.js"></script>
-<script src="modules/chat.js?v=17"></script>
+<script src="modules/chat.js?v=19"></script>
 <!-- Плавающая кнопка чата -->
 <div id="chatFloatingBtn" class="chat-floating-btn" role="button" aria-label="Чат" onclick="toggleChatWindow()">
   <span class="chat-float-icon">💬</span>
@@ -376,7 +376,7 @@
   <!-- Новое окно для просмотра экипировки -->
 <div id="equipListOverlay" class="modal-overlay hidden" onclick="closeEquipList(event)">
   <div class="modal-card" style="max-width:500px;" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeEquipListForce()">&times;</button>
+    <button aria-label="Закрыть" class="modal-close" onclick="closeEquipListForce()">&times;</button>
     <h3>🎒 Экипировка бойца</h3>
     <!-- Сюда JavaScript будет вставлять список вещей -->
     <div id="equipListContent"></div>

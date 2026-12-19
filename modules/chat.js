@@ -27,10 +27,10 @@ function chatRenderTabs() {
   tabs.forEach(function(t) {
     var unread = msgs.filter(function(m) { return !(player?.ignored||[]).includes(m.from) && m.channel === t.id && !m.read; }).length;
     var active = CHAT_ACTIVE_TAB === t.id;
-    html += "<div class='chat-tab" + (active ? " active" : "") + "' onclick='switchChatTab(\"" + t.id + "\")'>" +
+    html += "<button type='button' aria-pressed='" + active + "' class='chat-tab" + (active ? " active" : "") + "' onclick='switchChatTab(\"" + t.id + "\")'>" +
       t.label +
       (unread > 0 ? " <span class='chat-badge'>" + unread + "</span>" : "") +
-      "</div>";
+      "</button>";
   });
   box.innerHTML = html;
 }
