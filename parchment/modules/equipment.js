@@ -1,0 +1,170 @@
+"use strict";
+function calcEquipBonusFromMap(equipMap) {
+  var b = {
+    agi: 0, intu: 0, str: 0, end: 0,
+    crit: 0, critDmg: 0, dodge: 0, counter: 0, block: 0,
+    antiCrit: 0, antiDodge: 0, hpFlat: 0,
+    dmgBonus: 0, armorPierce: 0, parry: 0, dmgReduction: 0,
+    zoneArmor: { head: 0, chest: 0, belly: 0, belt: 0, legs: 0 }
+  };
+  if (!equipMap) return b;
+  SLOTS.forEach(function(s) {
+    var inst = equipMap[s];
+    if (!inst) return;
+    var item = getTemplate(inst.id);
+    if (!item) return;
+    if (inst.dur !== undefined && inst.dur <= 0) return;
+    var mult = isWeapon(item) ? getInstUpgMult(inst) : getInstCraftMult(inst);
+    var bon = item.bonus;
+    if (bon) {
+      if (bon.str) b.str += Math.round(bon.str * mult);
+      if (bon.agi) b.agi += Math.round(bon.agi * mult);
+      if (bon.intu) b.intu += Math.round(bon.intu * mult);
+      if (bon.end) b.end += Math.round(bon.end * mult);
+      if (bon.crit) b.crit += bon.crit * mult;
+      if (bon.critDmg) b.critDmg += bon.critDmg * mult;
+      if (bon.dodge) b.dodge += bon.dodge * mult;
+      if (bon.counter) b.counter += bon.counter * mult;
+      if (bon.block) b.block += bon.block * mult;
+      if (bon.antiCrit) b.antiCrit += bon.antiCrit * mult;
+      if (bon.antiDodge) b.antiDodge += bon.antiDodge * mult;
+      if (bon.hpFlat) b.hpFlat += Math.round(bon.hpFlat * mult);
+      if (bon.dmgBonus) b.dmgBonus += Math.round(bon.dmgBonus * mult);
+      if (bon.armorPierce) b.armorPierce += bon.armorPierce * mult;
+      if (bon.parry) b.parry += bon.parry * mult;
+      if (bon.dmgReduction) b.dmgReduction += Math.round(bon.dmgReduction * mult);
+    }
+    if (item.zoneArmor) {
+      for (var z in item.zoneArmor) {
+        if (b.zoneArmor[z] === undefined) b.zoneArmor[z] = 0;
+        b.zoneArmor[z] += item.zoneArmor[z];
+      }
+    }
+  });
+  return b;
+}
+
+function getEquipBonus() {
+  return calcEquipBonusFromMap(gearOf(player));
+}
+function getFullCombatStats() {
+  var eb = getEquipBonus();
+  var w = getEquippedWeapon();
+  var hands = weaponHands(player);
+  var types = hands.map(function(slot) { return (weaponAt(player,slot) || {}).type; });
+  var ranges = hands.map(function(slot) {
+    var range = getWeaponRange(player,slot);
+    var flat = weaponPower(player,eb,slot) + eb.dmgBonus;
+    return [range.min,range.max].map(function(n) {
+      return hands.length === 2 ? pairedDamage(n + flat) : n + flat;
+    }).join("–");
+  });
+  var critRates = types.map(function(type) {
+    return Math.min(55, effIntuition(player,eb,type)).toFixed(1);
+  });
+  var effAgi = player.agi + eb.agi;
+  var effIntu = player.intu + eb.intu;
+  var effEnd = player.end + eb.end;
+  var wr = getWeaponRange(player);
+  var dmgMin = wr.min + weaponPower(player, eb) + eb.dmgBonus;
+  var dmgMax = wr.max + weaponPower(player, eb) + eb.dmgBonus;
+  var crit = Number(critRates[0]);
+  var critMult = Math.min(3.0, 1.5 + effIntu * 0.02 + eb.critDmg);
+  var dodge = Math.min(45, effAgi * 0.3 + Math.floor(eb.dodge / 10));
+  var counter = Math.min(25, effAgi * 0.3 + (types.includes("knives") ? 5 : 0) + Math.floor(eb.counter / 3));
+  var block = 100 * (1 - critThroughBlock(eb));
+  var antiCrit = Math.min(40, effEnd * 0.3 + Math.floor(eb.antiCrit / 10));
+  var antiDodge = Math.min(40, effIntu * 0.3 + Math.floor(eb.antiDodge / 10));
+  var maxHp = 20 + effEnd * 6 + eb.hpFlat;
+  return {
+    dmgMin: dmgMin, dmgMax: dmgMax,
+    crit: crit, critText: critRates.join("% / "), damageText: ranges.join(" + "), critMult: critMult,
+    dodge: dodge, counter: counter, block: block,
+    antiCrit: antiCrit, antiDodge: antiDodge, maxHp: maxHp,
+    dmgBonus: eb.dmgBonus, armorPierce: eb.armorPierce,
+    parry: eb.parry + (types.includes("swords") ? 4 : 0), dmgReduction: eb.dmgReduction,
+    zoneArmor: eb.zoneArmor
+  };
+}
+function durColor(cur, max) {
+  var pct = cur / max;
+  if (cur <= 0) return "dur-broken";
+  if (pct < 0.25) return "dur-crit";
+  if (pct < 0.5) return "dur-warn";
+  return "dur-ok";
+}
+function fighterName(f) {
+  if (f === player) return "<b data-nick='"+esc(player.name)+"' style='color:#862d19'>" + esc(player.name) + "</b>";
+  return "<b "+(isDuel?"data-nick='"+esc(f.name)+"'":"")+" style='color:#205678'>" + esc(f.name) + "</b>";
+}
+
+/* === БОЕВОЙ ЭКРАН === */
+function dollHtml(equipMap, seed, dim, avatarUrl, who) {
+var pos = {
+earring: [1, 1], head: [1, 2], amulet: [1, 3],
+weapon: [3, 1], shield: [3, 3],
+chest: [4, 1], bracers: [4, 3],
+wrists: [5, 1], belt: [5, 2], ring1: [5, 3],
+legs: [6, 1], greaves: [6, 2], ring2: [6, 3]
+};
+function qualityClass(item) {
+if (!item) return "";
+if (item.price >= 100) return "legendary";
+if (item.price >= 60) return "epic";
+if (item.price >= 30) return "rare";
+return "common";
+}
+var html = "<div class='doll'>";
+html += "<div class='avatar' style='grid-column:2;grid-row:2/5;" + (dim ? "opacity:.3;" : "") + "'>";
+var col=[0,2,1,0,0,2,1,2,1,0,0,0][avatarUrl] || 0;
+var female=avatarUrl>=4 && avatarUrl<8;
+var mirror=(who==="player")!==female;
+html += dim ? "<span class='waiting'>?</span>" : (avatarUrl===10||avatarUrl===11 ? portrait(avatarUrl) :
+  "<span class='figure' style='background-position:"+col*50+"% "+(female?0:100)+"%;transform:scaleX("+(mirror?-1:1)+")'></span>");
+html += "</div>";
+/* Кнопка "Вещи" — на телефоне она видна, на компе скрыта через CSS */
+if (who === "player") {
+html += "<button type='button' class='doll-equip-btn' onclick='event.stopPropagation();showPlayerCard()'>🎒 Вещи</button>";
+} else if (who === "enemy") {
+html += "<button type='button' class='doll-equip-btn' onclick='event.stopPropagation();showEnemyCard()'>🎒 Вещи</button>";
+}
+// Six outward-facing equipment slots. The full loadout stays in the character card.
+var edge=["head","chest","weapon","shield","legs","ring1"];
+for (var s in pos) {
+var inst = equipMap && equipMap[s];
+var item = inst ? getTemplate(inst.id) : null;
+var broken = inst && inst.dur !== undefined && inst.dur <= 0;
+var cls = "slot " + (edge.includes(s)?"edge":"aux");
+if(edge.includes(s)) pos[s]=[edge.indexOf(s)+1,1];
+if (item) cls += " filled " + qualityClass(item);
+if (broken) cls += " broken";
+var title = item
+? item.name + (broken ? " (СЛОМАНО)" : "")
+: SLOT_NAMES[s] + ": пусто";
+var content = broken ? "×" : gearImage(item || {slot:s});
+var badge = "";
+if (inst) {
+var upg = inst.upg || 0;
+var craft = inst.craft || 0;
+if (isWeapon(item) && upg > 0) {
+badge = "<span class='badge upg'>+" + upg + "</span>";
+} else if (s !== "weapon" && craft > 0) {
+badge = "<span class='badge'>+" + craft + "</span>";
+}
+}
+html += "<div class='" + cls + "' title='" + title + "' style='grid-column:" + pos[s][1] + ";grid-row:" + pos[s][0] + ";'>" + content + badge + "</div>";
+}
+html += "</div>";
+return html;
+}
+function statsSideHtml(who) {
+  if (who === "player") {
+    var eb = getEquipBonus();
+    return STAT_KEYS.map(function(k) {
+      var base = player[k], bon = eb[k] || 0;
+      return STAT_NAMES[k] + ": <b>" + (base + bon) + "</b> " + (bon > 0 ? "<span class='bonus'>(" + base + "+" + bon + ")</span>" : "<span class='zero'>(" + base + "+0)</span>");
+    }).join("<br>");
+  }
+  if (!enemy) return "";
+  return STAT_KEYS.map(function(k) { return STAT_NAMES[k] + ": <b>" + enemy[k] + "</b> <span class='zero'>(" + enemy[k] + "+0)</span>"; }).join("<br>");
+}
