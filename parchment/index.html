@@ -78,7 +78,7 @@
     }
 }
 </style>
-<link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css">
+<link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=qhd2">
 </head>
 <body>
 <script>
@@ -1692,7 +1692,10 @@ function renderCenter() {
   var c = document.getElementById("centerCol");
   document.getElementById("fight").classList.toggle("in-round",!!enemy);
   if (!enemy) {
-    c.innerHTML = "<div class='turn-indicator'>АРЕНА ОЖИДАЕТ</div><div class='turn-timer'>Найди противника или вызови соперника на дуэль</div>";
+    var place = LOCATIONS.find(function(loc){ return loc.id === currentLocation; });
+    c.innerHTML = "<div class='turn-indicator'></div><div class='turn-timer'></div>";
+    c.firstChild.textContent = place ? place.name : "Арена";
+    c.lastChild.textContent = currentLocation === "arena" ? "Сразись со случайным противником или выбери бота для дуэли." : "Подготовь экипировку перед боем.";
     return;
   }
   var mz = maxBlockZones();
