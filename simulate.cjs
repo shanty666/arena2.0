@@ -79,9 +79,10 @@ function simulate(){
     if(!enemy) throw Error(currentLocation);
     combatState={dodgeBoost:0}; battleRounds=0; skillState=null;
     if(!b) initSkillState();
-    const n=maxBlockZones();
+    
     while(!outcome && battleRounds<500){
-      attackZones=[randomZone()];
+      const n=maxBlockZones();
+      attackZones=maxAttackZones()===2?randomTwoZones():[randomZone()];
       blockZones=[];
       while(blockZones.length<n){
         const z=randomZone();
@@ -112,6 +113,26 @@ function simulate(){
     emit([a.level,mode,loc,a.name,b?.name||'bot',a.equipment.weapon?.id||'-',
       a.equipment.weapon?.upg||0,Object.keys(a.equipment).length,a.hp,count,wins,losses,
       count-wins-losses,(total/count).toFixed(2),rounds[Math.ceil(count*.5)-1],rounds[Math.ceil(count*.9)-1],landed,minimal,broken].join(','));
+  }
+  if(process.argv[4]==='pairs'){
+    const singles=SHOP_TABLE.filter(t=>t.slot==='weapon' && !t.twoHand);
+    for(const right of singles) for(const left of singles){
+      const p=profile(MAX_LEVEL,'str',false);
+      // Equal stat fixture. Both sides use the same primary, no armor or skills.
+      const total=names.reduce((sum,k)=>sum+p[k],0);
+      for(const k of names) p[k]=Math.floor(total/4);
+      p.str+=total%4;
+      const make=(second,name)=>{
+        player={...p,name,equipment:{weapon:makeItemInstance(right.id),shield:makeItemInstance(second)},cached:null};
+        player.cached=originalBonus();
+        player.hp=player.maxHp=20+player.end*6+player.cached.hpFlat;
+        return player;
+      };
+      const pair=make(left.id,left.id), guard=make('p_s_legkiy_krugly','guard');
+      row(pair,'pairFirst','duel',mirror(guard));
+      row(guard,'guardFirst','duel',mirror(pair));
+    }
+    return;
   }
   for(let l=0;l<=MAX_LEVEL;l++){
     const bare=names.map(k=>profile(l,k,false));

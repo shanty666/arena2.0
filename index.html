@@ -483,6 +483,7 @@ function craftUpgrade(slot) {
   if (!inst) return;
   var t = getTemplate(inst.id);
   if (!t) return;
+  if (isWeapon(t)) return;
   var curLv = inst.craft || 0;
   if (curLv >= 3) { alert("Максимальный крафт +3!"); return; }
   var recipe = CRAFT_RECIPES[curLv];
@@ -639,21 +640,48 @@ function applySelectedSkill() {
   return "instant";
 }
 
+// The saved shield slot represents the left hand. Old shields need no migration.
+function gearOf(f) {
+  return (f === player ? f.equipment : f.equipMap || f.bossEquipment) || {};
+}
+function handItem(eq, slot) {
+  var inst = eq[slot];
+  return inst && !(inst.dur <= 0) ? getTemplate(inst.id) : null;
+}
+function isWeapon(t) { return !!t && t.slot === "weapon"; }
+function weaponHands(f) {
+  var eq = gearOf(f), right = handItem(eq,"weapon"), left = handItem(eq,"shield");
+  if (isWeapon(left) && !(right && right.twoHand)) return right ? ["weapon","shield"] : ["shield"];
+  return ["weapon"];
+}
+function weaponAt(f, slot) {
+  var t = handItem(gearOf(f),slot || weaponHands(f)[0]);
+  return isWeapon(t) ? t : null;
+}
 function getEquippedWeapon() {
-  var inst = player.equipment && player.equipment.weapon;
-  if (!inst) return null;
-  if (inst.dur !== undefined && inst.dur <= 0) return null;
-  return inst;
+  var slot = weaponHands(player)[0];
+  return weaponAt(player,slot) ? gearOf(player)[slot] : null;
 }
 function hasShield() {
-  var inst = player.equipment && player.equipment.shield;
-  if (!inst) return false;
-  if (inst.dur !== undefined && inst.dur <= 0) return false;
-  return true;
+  var t = handItem(gearOf(player),"shield");
+  return !!t && t.slot === "shield";
 }
-function getWeaponRange(att) {
-  if (att === player) {
-    var inst = getEquippedWeapon();
+function handLabel(slot, item) {
+  return slot === "shield" && isWeapon(item) ? "⚔ Левая рука" : SLOT_NAMES[slot];
+}
+function pairedDamage(dmg) { return Math.max(1, Math.round(dmg * 0.90)); }
+function effIntuition(f, bonus, type) {
+  return (f.intu + (f === player ? bonus.intu : 0)) * 0.4 + (type === "swords" ? 4 : 0) + Math.floor(bonus.crit / 10);
+}
+function weaponNote(t) {
+  return ({knives:"Ловкость усиливает удар, +5 п.п. к контратаке после уворота",
+    axes:"Игнорирует 20% брони", swords:"+4 п.п. к криту, +4 п.п. к парированию",
+    clubs:"Игнорирует 30% брони"})[t.type] || "";
+}
+function getWeaponRange(att, slot) {
+  if (att === player || slot === "shield") {
+    var inst = slot ? gearOf(att)[slot] : getEquippedWeapon();
+    if (inst && inst.dur <= 0) inst = null;
     if (!inst) return { min: 3, max: 5 };
     var t = getTemplate(inst.id);
     if (!t) return { min: 3, max: 5 };
@@ -665,14 +693,13 @@ function getWeaponRange(att) {
 function maxBlockZones() {
   var inst = getEquippedWeapon();
   var t = inst ? getTemplate(inst.id) : null;
+  if (weaponHands(player).length === 2) return 1;
   var base = (t && t.twoHand) ? 1 : 2;
   if (hasShield()) base += 1;
   return base;
 }
-function weaponPower(att, bonus) {
-  var eq = att === player ? att.equipment : (att.equipMap || att.bossEquipment);
-  var inst = eq && eq.weapon;
-  var weapon = inst && inst.dur !== 0 && getTemplate(inst.id);
+function weaponPower(att, bonus, slot) {
+  var weapon = weaponAt(att,slot);
   var str = att.str + (att === player ? bonus.str : 0);
   var agi = att.agi + (att === player ? bonus.agi : 0);
   if (weapon && weapon.type === "knives") return Math.floor(str * 0.25 + agi * 0.30);
@@ -990,7 +1017,7 @@ function timeoutSkip() {
     if (!enemy) return;
     if (enemy && enemy.hp > 0) {
       combatState.punishNextHit = PVP_PUNISH_MULT;
-      strike(enemy, player, randomZone(), []);
+      enemyAttack([]);
       combatState.punishNextHit = 1;
       if (finishIfDead()) return;
     }
@@ -1251,7 +1278,7 @@ function showPlayerCard() {
       var crTxt = (s !== "weapon" && cLv > 0) ? " [Крафт +" + cLv + "/3]" : "";
       durStr = " [" + curDur + "/" + maxDur + "]" + (lv > 0 ? " +" + lv : "") + crTxt;
     }
-    equipHtml += "<div class='modal-equip-item'>" + SLOT_NAMES[s] + ": " + (d ? "<span>" + d.name + "</span>" + durStr : "<span style='color:#555'>пусто</span>") + "</div>";
+    equipHtml += "<div class='modal-equip-item'>" + handLabel(s,d) + ": " + (d ? "<span>" + d.name + "</span>" + durStr : "<span style='color:#555'>пусто</span>") + "</div>";
   });
   var cs = getFullCombatStats();
   var fl = getFatigueLevel();
@@ -1271,7 +1298,7 @@ function showPlayerCard() {
     "<div class='modal-stat'><span class='label'>Ловкость</span><span class='value'>" + player.agi + "</span></div>" +
     "<div class='modal-stat'><span class='label'>Интуиция</span><span class='value'>" + player.intu + "</span></div>" +
     "<div class='modal-stat'><span class='label'>Выносливость</span><span class='value'>" + player.end + "</span></div>" +
-    "<div class='modal-stat'><span class='label'>💥 Крит</span><span class='value' style='color:#e07020'>" + cs.crit.toFixed(1) + "% (x" + cs.critMult.toFixed(2) + ")</span></div>" +
+    "<div class='modal-stat'><span class='label'>💥 Крит</span><span class='value' style='color:#e07020'>" + cs.critText + "% (x" + cs.critMult.toFixed(2) + ")</span></div>" +
     "<div class='modal-stat'><span class='label'>🎯 Бонус урона</span><span class='value' style='color:#e07020'>+" + cs.dmgBonus + "</span></div>" +
     "<div class='modal-stat'><span class='label'>🗡️ Пробитие брони</span><span class='value' style='color:#ff9900'>" + cs.armorPierce + "%</span></div>" +
     "<div class='modal-stat'><span class='label'>🛡 Парирование</span><span class='value' style='color:#7ab648'>" + cs.parry + "%</span></div>" +
@@ -1324,7 +1351,7 @@ function showEquipList() {
 
     // Улучшения (+N заточки или крафта)
     var upgradeStr = "";
-    if (slotKey === "weapon" && inst.upg > 0) {
+    if (isWeapon(itemData) && inst.upg > 0) {
       upgradeStr = " <span class='upg' style='color:#b380e0'>+" + inst.upg + "</span>";
     } else if (slotKey !== "weapon" && inst.craft > 0) {
       upgradeStr = " <span class='upg' style='color:#b380e0'>[Крафт +" + inst.craft + "/3]</span>";
@@ -1340,7 +1367,7 @@ function showEquipList() {
     }
 
     html += "<div class='equip-list-item'>" +
-              "<div class='equip-slot-name'>" + SLOT_NAMES[slotKey] + "</div>" +
+              "<div class='equip-slot-name'>" + handLabel(slotKey,itemData) + "</div>" +
               "<div class='equip-item-info'>" +
                 "<div class='equip-item-name'>" + itemData.name + upgradeStr + statusStr + "</div>" +
                 "<div class='equip-item-stats'>" + statsHtml + "</div>" +
@@ -1424,7 +1451,7 @@ function calcEquipBonusFromMap(equipMap) {
     var item = getTemplate(inst.id);
     if (!item) return;
     if (inst.dur !== undefined && inst.dur <= 0) return;
-    var mult = (s === "weapon") ? getInstUpgMult(inst) : getInstCraftMult(inst);
+    var mult = isWeapon(item) ? getInstUpgMult(inst) : getInstCraftMult(inst);
     var bon = item.bonus;
     if (bon) {
       if (bon.str) b.str += Math.round(bon.str * mult);
@@ -1460,28 +1487,39 @@ function getEquipBonus() {
 function getFullCombatStats() {
   var eb = getEquipBonus();
   var w = getEquippedWeapon();
-  var effStr = player.str + eb.str;
+  var hands = weaponHands(player);
+  var types = hands.map(function(slot) { return (weaponAt(player,slot) || {}).type; });
+  var ranges = hands.map(function(slot) {
+    var range = getWeaponRange(player,slot);
+    var flat = weaponPower(player,eb,slot) + eb.dmgBonus;
+    return [range.min,range.max].map(function(n) {
+      return hands.length === 2 ? pairedDamage(n + flat) : n + flat;
+    }).join("–");
+  });
+  var critRates = types.map(function(type) {
+    return Math.min(55, effIntuition(player,eb,type)).toFixed(1);
+  });
   var effAgi = player.agi + eb.agi;
   var effIntu = player.intu + eb.intu;
   var effEnd = player.end + eb.end;
   var wr = getWeaponRange(player);
   var dmgMin = wr.min + weaponPower(player, eb) + eb.dmgBonus;
   var dmgMax = wr.max + weaponPower(player, eb) + eb.dmgBonus;
-  var crit = Math.min(55, effIntu * 0.4 + Math.floor(eb.crit / 10));
+  var crit = Number(critRates[0]);
   var critMult = Math.min(3.0, 1.5 + effIntu * 0.02 + eb.critDmg);
   var dodge = Math.min(45, effAgi * 0.3 + Math.floor(eb.dodge / 10));
-  var counter = Math.min(25, effAgi * 0.3 + Math.floor(eb.counter / 3));
+  var counter = Math.min(25, effAgi * 0.3 + (types.includes("knives") ? 5 : 0) + Math.floor(eb.counter / 3));
   var block = 100 * (1 - critThroughBlock(eb));
   var antiCrit = Math.min(40, effEnd * 0.3 + Math.floor(eb.antiCrit / 10));
   var antiDodge = Math.min(40, effIntu * 0.3 + Math.floor(eb.antiDodge / 10));
   var maxHp = 20 + effEnd * 6 + eb.hpFlat;
   return {
     dmgMin: dmgMin, dmgMax: dmgMax,
-    crit: crit, critMult: critMult,
+    crit: crit, critText: critRates.join("% / "), damageText: ranges.join(" + "), critMult: critMult,
     dodge: dodge, counter: counter, block: block,
     antiCrit: antiCrit, antiDodge: antiDodge, maxHp: maxHp,
     dmgBonus: eb.dmgBonus, armorPierce: eb.armorPierce,
-    parry: eb.parry, dmgReduction: eb.dmgReduction,
+    parry: eb.parry + (types.includes("swords") ? 4 : 0), dmgReduction: eb.dmgReduction,
     zoneArmor: eb.zoneArmor
   };
 }
@@ -1536,12 +1574,12 @@ if (broken) cls += " broken";
 var title = item
 ? item.name + (broken ? " (СЛОМАНО)" : "")
 : SLOT_NAMES[s] + ": пусто";
-var content = item ? (broken ? "X" : SLOT_EMOJI[s]) : "<span style='opacity:.22'>" + SLOT_EMOJI[s] + "</span>";
+var content = item ? (broken ? "X" : SLOT_EMOJI[item.slot]) : "<span style='opacity:.22'>" + SLOT_EMOJI[s] + "</span>";
 var badge = "";
 if (inst) {
 var upg = inst.upg || 0;
 var craft = inst.craft || 0;
-if (s === "weapon" && upg > 0) {
+if (isWeapon(item) && upg > 0) {
 badge = "<span class='badge upg'>+" + upg + "</span>";
 } else if (s !== "weapon" && craft > 0) {
 badge = "<span class='badge'>+" + craft + "</span>";
@@ -1563,10 +1601,7 @@ function statsSideHtml(who) {
   if (!enemy) return "";
   return STAT_KEYS.map(function(k) { return STAT_NAMES[k] + ": <b>" + enemy[k] + "</b> <span class='zero'>(" + enemy[k] + "+0)</span>"; }).join("<br>");
 }
-function maxAttackZones() {
-  // Пока у нас одна рука — один удар. Система двух рук — отдельный патч.
-  return 1;
-}
+function maxAttackZones() { return weaponHands(player).length; }
 
 function pickAttack(z) {
   var i = attackZones.indexOf(z);
@@ -1617,7 +1652,7 @@ function renderCenter() {
   var ma = maxAttackZones();
   var atkHtml = ZONES.map(function(z) {
     var active = attackZones.indexOf(z) >= 0;
-    return "<button type='button' class='zone-btn" + (active ? " active" : "") + "' onclick='pickAttack(\"" + z + "\")'>в " + z + "</button>";
+    return "<button type='button' class='zone-btn" + (active ? " active" : "") + "' onclick='pickAttack(\"" + z + "\")'>" + (ma === 2 && active ? (attackZones.indexOf(z)+1)+". " : "") + "в " + z + "</button>";
   }).join("");
   var blkHtml = ZONES.map(function(z) {
     var active = blockZones.indexOf(z) >= 0;
@@ -1628,7 +1663,7 @@ function renderCenter() {
     "<div class='turn-timer' id='turnTimer'>⏳ --:--</div>" +
     "<div id='skillPanel' class='hidden'></div>" +
     "<div class='cols-2'>" +
-    "<div><div class='zone-title'>⚔ Удар:</div><div class='zone-btns'>" + atkHtml + "</div></div>" +
+    "<div><div class='zone-title'>⚔ " + (ma === 2 ? "1. Правая · 2. Левая" : "Удар") + "</div><div class='zone-btns'>" + atkHtml + "</div></div>" +
     "<div><div class='zone-title'>🛡 Защита (" + mz + " из 5)</div><div class='zone-btns'>" + blkHtml + "</div></div>" +
     "</div>";
   renderSkillPanel();
@@ -1789,8 +1824,8 @@ function renderHome() {
     "<div style='background:#120e0a;border:1px solid #5a4630;padding:12px;margin-top:10px;border-radius:4px;'>" +
     "<div style='color:#c9a227;font-weight:bold;margin-bottom:8px;'>⚔ Боевые показатели</div>" +
     "<div class='combat-stats-grid'>" +
-    "<span class='cs-label'>Урон:</span><span class='cs-val'>" + cs.dmgMin + "-" + cs.dmgMax + (w && (getTemplate(w.id) || {}).twoHand ? " (2Р)" : "") + "</span>" +
-    "<span class='cs-label'>💥 Крит:</span><span class='cs-val' style='color:#e07020'>" + cs.crit.toFixed(1) + "% (x" + cs.critMult.toFixed(2) + ")</span>" +
+    "<span class='cs-label'>Урон:</span><span class='cs-val'>" + cs.damageText + (w && (getTemplate(w.id) || {}).twoHand ? " (2Р)" : "") + "</span>" +
+    "<span class='cs-label'>💥 Крит:</span><span class='cs-val' style='color:#e07020'>" + cs.critText + "% (x" + cs.critMult.toFixed(2) + ")</span>" +
     "<span class='cs-label'>💨 Уворот:</span><span class='cs-val' style='color:#7ab648'>" + cs.dodge.toFixed(1) + "%</span>" +
     "<span class='cs-label'>⚡ Контрудар:</span><span class='cs-val' style='color:#b380e0'>" + cs.counter.toFixed(1) + "%</span>" +
     "<span class='cs-label'>🛡 Блок крита:</span><span class='cs-val'>" + cs.block.toFixed(1) + "%</span>" +
@@ -1861,14 +1896,15 @@ function renderForge() {
   var hasAny = false;
 
   SLOTS.forEach(function(s) {
-    if (s === "weapon") return;
+    if (player.equipment[s] && isWeapon(getTemplate(player.equipment[s].id))) return;
     var inst = player.equipment[s];
     if (!inst) return;
     hasAny = true;
     var item = getTemplate(inst.id);
     if (!item) return;
 
-    var curLv = inst.craft || 0;
+    if (isWeapon(t)) return;
+  var curLv = inst.craft || 0;
     var div = document.createElement("div");
     div.className = "item";
     var html = "<div><b>" + item.name + "</b> <span style='color:#c9a227;font-weight:bold'>[Крафт +" + curLv + "/3]</span>";
@@ -2220,6 +2256,7 @@ function renderShop() {
     var extra = "";
     if (d.slot === "weapon") {
   extra = "Урон " + d.dmgMin + "-" + d.dmgMax + " · Прочность " + d.dur + (d.twoHand ? " · <span class='twohand-tag'>ДВУРУЧНОЕ (1 зона блока)</span>" : "");
+  extra += " · " + weaponNote(d);
   var weaponBonus = bonusText(d.bonus);
   if (weaponBonus && weaponBonus !== "—") extra += " · " + weaponBonus;
 }
@@ -2273,40 +2310,41 @@ function renderInv() {
     var reqHtml = "";
     if (d.req) reqHtml = reqCheck.ok ? "<div class='req-ok'>✓ Требования: " + reqText(d) + "</div>" : "<div class='req-fail'>✗ Нужно: " + reqCheck.missing.join(", ") + "</div>";
     var extra = d.slot === "weapon" ? ("Урон " + d.dmgMin + "-" + d.dmgMax + " · Прочность " + d.dur + (d.twoHand ? " · 2Р" : "")) : bonusText(d.bonus);
+    if (isWeapon(d)) extra += " · " + weaponNote(d);
     var slotName = SLOT_NAMES[d.slot];
     if (d.slot === "ring1" || d.slot === "ring2") slotName = "💍 Кольцо";
     var upg = inst.upg || 0;
     var craftLv = inst.craft || 0;
     var upgTag = upg > 0 ? " <span class='upg'>+" + upg + "</span>" : "";
     var craftTag = (d.slot !== "weapon" && craftLv > 0) ? " <span class='upg'>[Крафт +" + craftLv + "/3]</span>" : "";
-    div.innerHTML = "<div><b>" + d.name + "</b>" + upgTag + craftTag + "<div class='meta'>" + slotName + " · " + extra + "</div>" + reqHtml + "</div><div><button onclick='equipItem(" + idx + ")'" + (reqCheck.ok ? "" : " disabled") + ">Надеть</button> <button onclick='sellItem(" + idx + ")'>Продать</button></div>";
+    div.innerHTML = "<div><b>" + d.name + "</b>" + upgTag + craftTag + "<div class='meta'>" + slotName + " · " + extra + "</div>" + reqHtml + "</div><div><button onclick='equipItem(" + idx + ")'" + (reqCheck.ok ? "" : " disabled") + ">" + (isWeapon(d) ? "В правую" : "Надеть") + "</button> " + (isWeapon(d) && !d.twoHand ? "<button onclick='equipItem(" + idx + ",true)'>В левую</button> " : "") + "<button onclick='sellItem(" + idx + ")'>Продать</button></div>";
     list.appendChild(div);
   });
 }
-function equipItem(idx) {
+function equipItem(idx, left) {
+
   var inst = player.inventory[idx];
   if (!inst) return;
   var d = getTemplate(inst.id);
   if (!d) return;
   var reqCheck = checkRequirements(d);
   if (!reqCheck.ok) { alert("Не хватает характеристик: " + reqCheck.missing.join(", ")); return; }
-  if (d.slot === "shield") {
-    var wInst = getEquippedWeapon();
-    var wT = wInst ? getTemplate(wInst.id) : null;
-    if (wT && wT.twoHand) { alert("Нельзя надеть щит с двуручным оружием!"); return; }
-  }
-  if (d.slot === "weapon" && d.twoHand && hasShield()) {
-    alert("Нельзя надеть двуручное оружие со щитом! Сначала сними щит.");
-    return;
-  }
   if (!player.equipment) player.equipment = {};
+  var eq = player.equipment;
+  var right = eq.weapon && getTemplate(eq.weapon.id);
+  if (left && (!isWeapon(d) || d.twoHand || !right || right.twoHand)) {
+    return alert("Сначала возьми одноручное оружие в правую руку.");
+  }
+  if (d.slot === "shield" && right && right.twoHand) return alert("Сначала сними двуручное оружие.");
+  if (d.twoHand && eq.shield) return alert("Сначала освободи левую руку.");
   if (!player.materials) player.materials = { t1: 0, t2: 0, t3: 0 };
-  var targetSlot = d.slot;
+  var targetSlot = left ? "shield" : d.slot;
   if (targetSlot === "ring1" && player.equipment["ring1"] && !player.equipment["ring2"]) targetSlot = "ring2";
   var old = player.equipment[targetSlot];
   if (old) player.inventory.push(old);
   player.equipment[targetSlot] = inst;
   player.inventory.splice(idx, 1);
+  resetHandSelection();
   recalcMaxHp(); save();
   renderInv(); renderEquip(); renderHome();
 }
@@ -2328,7 +2366,7 @@ function renderEquip() {
     var d = inst ? getTemplate(inst.id) : null;
     var div = document.createElement("div");
     div.className = "item";
-    var content = "<div><b>" + SLOT_NAMES[s] + "</b>";
+    var content = "<div><b>" + handLabel(s,d) + "</b>";
     if (d && inst) {
       var maxDur = getMaxDurability(d);
       var curDur = inst.dur !== undefined ? inst.dur : maxDur;
@@ -2345,11 +2383,22 @@ function renderEquip() {
     list.appendChild(div);
   });
 }
+function resetHandSelection() {
+  if (!enemy) return;
+  attackZones = []; blockZones = [];
+  renderCenter(); updateFightBtn();
+}
 function unequip(slot) {
+
   var inst = player.equipment[slot];
   if (!inst) return;
   player.inventory.push(inst);
   player.equipment[slot] = null;
+  if (slot === "weapon" && player.equipment.shield && isWeapon(getTemplate(player.equipment.shield.id))) {
+    player.equipment.weapon = player.equipment.shield;
+    player.equipment.shield = null;
+  }
+  resetHandSelection();
   recalcMaxHp(); save();
   renderInv(); renderEquip(); renderHome();
 }
@@ -2843,7 +2892,7 @@ document.getElementById("fightBtn").onclick = function() {
     tryEnemySkill();
     if (!enemy) return;
 
-    strike(enemy, player, randomZone(), blockZones);
+    enemyAttack(blockZones);
     if (finishIfDead()) return;
     renderBattleScreen();
 
@@ -2886,8 +2935,8 @@ function enemyBlocks() {
   var eq = enemy.equipMap || enemy.bossEquipment || {};
   var weapon = eq.weapon && getTemplate(eq.weapon.id);
   var pair = randomTwoZones();
-  if (weapon && weapon.twoHand) return pair.slice(0, 1);
-  if (eq.shield) {
+  if (weaponHands(enemy).length === 2 || (weapon && weapon.twoHand)) return pair.slice(0, 1);
+  if (handItem(eq,"shield") && !isWeapon(handItem(eq,"shield"))) {
     var rest = ZONES.filter(function(z) { return pair.indexOf(z) < 0; });
     pair.push(rest[Math.floor(Math.random() * rest.length)]);
   }
@@ -2896,12 +2945,29 @@ function enemyBlocks() {
 function playerAttack() {
   if (!enemy || enemy.hp <= 0 || player.hp <= 0) return;
   if (attackZones.length === 0) return;
-  strike(player, enemy, attackZones[0], enemyBlocks());
+  attackWithHands(player, enemy, attackZones, enemyBlocks());
+}
+function enemyAttack(blocks) {
+  attackWithHands(enemy, player, weaponHands(enemy).length === 2 ? randomTwoZones() : [randomZone()], blocks);
+}
+function attackWithHands(att, def, zones, blocks) {
+  var hands = weaponHands(att);
+  for (var i = 0; i < hands.length && att.hp > 0 && def.hp > 0; i++) {
+    if (!zones[i]) break;
+    strike(att, def, zones[i], blocks, null, hands[i], hands.length === 2);
+  }
 }
 function critThroughBlock(bonus) {
   return Math.max(0.1, 0.30 - bonus.block / 100);
 }
-function strike(att, def, zone, blocks, forcedDmg) {
+function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
+  slot = slot || weaponHands(att)[0];
+  var weapon = weaponAt(att,slot);
+  var type = weapon && weapon.type;
+  var defensiveTypes = weaponHands(def).map(function(hand) {
+    var t = weaponAt(def,hand);
+    return t && t.type;
+  });
   var isP = (att === player);
   var eb = combatBonus(att);
   var db = combatBonus(def);
@@ -2927,7 +2993,7 @@ function strike(att, def, zone, blocks, forcedDmg) {
     } else {
       if (skillState && skillState.eBuild === "dodge") addCharge("enemy", 1);
     }
-    var counterChance = Math.min(25, effDefAgi * 0.3 + Math.floor(db.counter / 3));
+    var counterChance = Math.min(25, effDefAgi * 0.3 + (defensiveTypes.includes("knives") ? 5 : 0) + Math.floor(db.counter / 3));
     if (Math.random() * 100 < counterChance) {
       var cDmg = Math.max(1, Math.floor(1 + (def.str + (def === player ? db.str : 0)) * 0.4));
       att.hp -= cDmg;
@@ -2940,12 +3006,13 @@ function strike(att, def, zone, blocks, forcedDmg) {
   if (forcedDmg !== undefined && forcedDmg !== null) {
     dmg = forcedDmg;
   } else {
-    var wr = getWeaponRange(att);
-    dmg = wr.min + Math.floor(Math.random() * (wr.max - wr.min + 1)) + weaponPower(att, eb);
+    var wr = getWeaponRange(att,slot);
+    dmg = wr.min + Math.floor(Math.random() * (wr.max - wr.min + 1)) + weaponPower(att, eb, slot);
     if (isP) dmg = Math.max(1, Math.floor(dmg * getFatigueLevel().dmgMult));
     if (skillState && (isP ? skillState.pFx : skillState.eFx).rush) dmg = Math.floor(dmg * 1.5);
     if (skillState && (isP ? skillState.pFx : skillState.eFx).series) dmg = Math.floor(dmg * 1.3);
     if (eb.dmgBonus) dmg += eb.dmgBonus;
+    if (dual) dmg = pairedDamage(dmg);
   }
   if (skillState && !isP && skillState.pFx.wall) {
     addLog("🛡️ <span class='heal'>Железная стена! Урон поглощён!</span>", "heal");
@@ -2966,7 +3033,7 @@ function strike(att, def, zone, blocks, forcedDmg) {
     pierceActive = true;
     addLog("<span class='pierce-log'>🗡️ Пробитие брони сработало!</span>", "sys");
   }
-  var attCrit = Math.min(55, effAttIntu * 0.4 + Math.floor(eb.crit / 10));
+  var attCrit = Math.min(55, effIntuition(att,eb,type));
   var defAntiCrit = Math.min(40, effDefEnd * 0.3 + Math.floor(db.antiCrit / 10));
   var effCrit = Math.max(0, attCrit - defAntiCrit);
   var crit = false;
@@ -3012,7 +3079,7 @@ function strike(att, def, zone, blocks, forcedDmg) {
 
   if (isP) {
     if (Math.random() < WEAPON_WEAR_CHANCE) {
-      wearSlot("weapon");
+      wearSlot(slot);
       recalcMaxHp();
     }
   } else {
@@ -3031,7 +3098,7 @@ function strike(att, def, zone, blocks, forcedDmg) {
   }
 
   /* ПАРИРОВАНИЕ защитника (шанс снизить урон на 50%) */
-  var parryChance = db.parry;
+  var parryChance = db.parry + (defensiveTypes.includes("swords") ? 4 : 0);
   if (dmg > 0 && parryChance > 0 && Math.random() * 100 < parryChance) {
     dmg = Math.max(1, Math.floor(dmg * 0.5));
     addLog("<span class='heal'>🛡 " + fighterName(def) + " парирует! Урон снижен вдвое.</span>", "sys");
@@ -3039,6 +3106,8 @@ function strike(att, def, zone, blocks, forcedDmg) {
 
   /* СНИЖЕНИЕ УРОНА от брони защитника */
   var armor = db.dmgReduction + (db.zoneArmor[ARMOR_KEY[zone]] || 0);
+  if (type === "axes") armor *= 0.8;
+  if (type === "clubs") armor *= 0.7;
   if (dmg > 0) dmg = Math.max(1, Math.round(dmg * 70 / (70 + armor)));
 
   /* Штраф за пропуск хода */
@@ -3050,6 +3119,7 @@ function strike(att, def, zone, blocks, forcedDmg) {
 
   var blocked = !pierceActive && blocks.indexOf(zone) >= 0;
   var label = crit ? "<b>КРИТ</b> " : "";
+  if (dual) label = (slot === "weapon" ? "Правая · " : "Левая · ") + label;
   if (blocked) label += crit ? "сквозь блок " : "блок ";
   addLog(fighterName(att) + " → «" + zone + "»: " + label + "<span class='dmg'>" + dmg + "</span> урона.", crit ? "crit-log" : "");
   def.hp -= dmg;

@@ -31,11 +31,11 @@ var SHOP_TABLE = [
 
   /* --- ДУБИНЫ --- */
   { id: "w_bulava_zlodeya", name: "Булава яростного злодея", slot: "weapon", type: "clubs", dmgMin: 4, dmgMax: 8, price: 8, dur: 8, minLvl: 1, req: { str: 6, end: 3 }, bonus: { antiDodge: 2 } },
-  { id: "w_bulava_klyatvoostupnika", name: "Удобная булава неистового клятвоотступника", slot: "weapon", type: "clubs", dmgMin: 4, dmgMax: 8, price: 8, dur: 8, minLvl: 1, req: { str: 4, end: 4 }, twoHand: true, bonus: { antiCrit: 2 } },
-  { id: "w_bulava_zlodeya2", name: "Неплохая булава неистового злодея", slot: "weapon", type: "clubs", dmgMin: 5, dmgMax: 9, price: 18, dur: 11, minLvl: 2, req: { str: 8, end: 8 }, twoHand: true, bonus: { dmgBonus: 1 } },
-  { id: "w_dubina_gladiatora", name: "Полезная дубина опытного гладиатора", slot: "weapon", type: "clubs", dmgMin: 7, dmgMax: 12, price: 36, dur: 14, minLvl: 3, req: { str: 12, end: 12 }, twoHand: true, bonus: {} },
-  { id: "w_dubina_golema", name: "Удобная дубина мифического голема", slot: "weapon", type: "clubs", dmgMin: 9, dmgMax: 15, price: 56, dur: 17, minLvl: 4, req: { str: 16, end: 16 }, twoHand: true, bonus: {} },
-  { id: "w_bulava_predka", name: "Удобная булава беспощадного предка", slot: "weapon", type: "clubs", dmgMin: 12, dmgMax: 18, price: 82, dur: 20, minLvl: 5, req: { str: 20, end: 20 }, twoHand: true, bonus: {} },
+  { id: "w_bulava_klyatvoostupnika", name: "Удобная булава неистового клятвоотступника", slot: "weapon", type: "clubs", dmgMin: 5, dmgMax: 10, price: 8, dur: 8, minLvl: 1, req: { str: 4, end: 4 }, twoHand: true, bonus: { antiCrit: 2 } },
+  { id: "w_bulava_zlodeya2", name: "Неплохая булава неистового злодея", slot: "weapon", type: "clubs", dmgMin: 7, dmgMax: 12, price: 18, dur: 11, minLvl: 2, req: { str: 8, end: 8 }, twoHand: true, bonus: { dmgBonus: 1 } },
+  { id: "w_dubina_gladiatora", name: "Полезная дубина опытного гладиатора", slot: "weapon", type: "clubs", dmgMin: 9, dmgMax: 16, price: 36, dur: 14, minLvl: 3, req: { str: 12, end: 12 }, twoHand: true, bonus: {} },
+  { id: "w_dubina_golema", name: "Удобная дубина мифического голема", slot: "weapon", type: "clubs", dmgMin: 12, dmgMax: 20, price: 56, dur: 17, minLvl: 4, req: { str: 16, end: 16 }, twoHand: true, bonus: {} },
+  { id: "w_bulava_predka", name: "Удобная булава беспощадного предка", slot: "weapon", type: "clubs", dmgMin: 16, dmgMax: 25, price: 82, dur: 20, minLvl: 5, req: { str: 20, end: 20 }, twoHand: true, bonus: {} },
 
   /* --- МЕЧИ --- */
   { id: "w_mech_prohodimca", name: "Древний меч непобедимого проходимца", slot: "weapon", type: "swords", dmgMin: 3, dmgMax: 9, price: 8, dur: 8, minLvl: 1, req: { intu: 6, end: 3 }, bonus: { crit: 1 } },
