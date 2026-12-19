@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=11"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=13"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -92,7 +92,7 @@
 </script>
 <dialog id="popup"><form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
 <header id="crown"><strong>♜ Когда есть время</strong><div id="folio"></div><time id="clock"></time><button onclick="document.getElementById('prefs').showModal()">⚙ Настройки</button><button id="leave">Выход</button></header>
-<dialog id="prefs"><h3>Настройки игры</h3><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
+<dialog id="prefs"><h3>Настройки игры</h3><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
 <dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
 <dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
 <div class="tabs"><button class="tab" data-tab="city">Город</button><button class="tab" data-tab="home">Персонаж</button><button class="tab" data-tab="bag">Рюкзак</button></div>
@@ -299,6 +299,7 @@
 
 <script src="data/items.js"></script>
 <script src="data/balance.js"></script>
+<script src="arena.js?v=13"></script>
 <script>
 "use strict";
 
@@ -372,7 +373,7 @@ function updateFolio(){
   if(!player)return;
   document.getElementById("folio").innerHTML='<b>'+esc(player.name)+' ['+player.level+']</b><span id="life" style="--pct:'+Math.max(0,100*player.hp/player.maxHp)+'%">'+player.hp+' / '+player.maxHp+'</span><b title="Монеты">🪙 '+Number(player.money).toLocaleString('ru')+'</b>';
 }
-function save() { updateFolio(); localStorage.setItem("book_classic_save", JSON.stringify(player)); }
+function save() { updateFolio(); localStorage.setItem("book_classic_save", JSON.stringify(arena13.saved())); }
 function loadSave() { try { return JSON.parse(localStorage.getItem("book_classic_save")); } catch (e) { return null; } }
 function two(n) { return n < 10 ? "0" + n : "" + n; }
 
@@ -668,6 +669,7 @@ function applySelectedSkill() {
 
 // The saved shield slot represents the left hand. Old shields need no migration.
 function gearOf(f) {
+  if(arena13.mode==="fists")return {};
   return (f === player ? f.equipment : f.equipMap || f.bossEquipment) || {};
 }
 function handItem(eq, slot) {
@@ -760,7 +762,6 @@ function performMultiStrike(count, mult, icon) {
     addLog(icon + " Удар " + (i + 1) + ": <span class='dmg'>" + dmg + "</span> урона.");
   }
   renderBattleScreen();
-  if (enemy.hp <= 0) victory();
 }
 function performShieldBash() {
   if (!enemy || enemy.hp <= 0) return;
@@ -769,10 +770,10 @@ function performShieldBash() {
   skillState.eStun = true;
   addLog("🔨 Удар щитом: <span class='dmg'>" + dmg + "</span> урона. Враг оглушён!", "sys");
   renderBattleScreen();
-  if (enemy.hp <= 0) victory();
 }
 
 function tryEnemySkill() {
+  if(arena13.mode==="fists")return;
   if (!skillState || !enemy || enemy.hp <= 0) return;
   var build = skillState.eBuild;
   var skills = SKILLS[build];
@@ -818,7 +819,6 @@ function executeEnemySkill(idx) {
     }
   }
   renderBattleScreen();
-  if (player.hp <= 0) defeat();
 }
 
 function buyScroll(id) {
@@ -1040,7 +1040,7 @@ function timeoutSkip() {
     addLog("😵 <span class='heal'>Враг оглушён! Он тоже пропускает ход!</span>", "heal");
   } else {
     tryEnemySkill();
-    if (!enemy) return;
+    if (finishIfDead()) return;
     if (enemy && enemy.hp > 0) {
       combatState.punishNextHit = PVP_PUNISH_MULT;
       enemyAttack([]);
@@ -1049,6 +1049,7 @@ function timeoutSkip() {
     }
   }
 
+  if(arena13.advance())return;
   renderBattleScreen();
   resetTurnDeadline();
   save();
@@ -1073,7 +1074,7 @@ function pushHistory(result) {
   if (!player.battleHistory) player.battleHistory = [];
   player.battleHistory.unshift({
     ts: Date.now(),
-    type: isDuel ? "duel" : "battle",
+    mode:arena13.mode, type: isDuel ? "duel" : "battle",
     enemy: enemy ? esc(enemy.name) : "—",
     result: result,
     rounds: battleRounds,
@@ -1092,7 +1093,7 @@ function showHistory() {
     if (day !== lastDay) { html += "<div class='hist-day'>─── " + day + " ───</div>"; lastDay = day; }
     var time = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     var res = b.result === "win" ? "<span style='color:#16604d;font-weight:bold'>ПОБЕДА</span>" : "<span style='color:#205678;font-weight:bold'>ПОРАЖЕНИЕ</span>";
-    var icon = b.type === "duel" ? "⚔ Дуэль" : "🗡 Бой";
+    var icon = b.mode ? ({fists:"Физический бой",group:"Групповой бой",chaos:"Хаотичный бой",duel:"Дуэль"})[b.mode] : b.type === "duel" ? "⚔ Дуэль" : "🗡 Бой";
     html += "<details class='hist-entry'><summary>" + time + " · " + icon + ": <b>" + b.enemy + "</b> — " + res + " (" + b.rounds + " раундов)</summary><div class='hist-events'>" + (b.damage?"Урон "+b.damage.join(" / ")+" · "+b.xp+" опыта · "+b.gold+" монет<br>":"")+b.events.join("<br>") + "</div></details>";
   });
   document.getElementById("historyContent").innerHTML = html;
@@ -1542,7 +1543,7 @@ function calcEquipBonusFromMap(equipMap) {
 }
 
 function getEquipBonus() {
-  return calcEquipBonusFromMap(player.equipment);
+  return calcEquipBonusFromMap(gearOf(player));
 }
 function getFullCombatStats() {
   var eb = getEquipBonus();
@@ -1724,7 +1725,7 @@ function renderCenter() {
     return '<tr><th scope="row">'+z+'</th><td><button type="button" class="aim" aria-label="Удар в зону '+z+'" aria-pressed="'+(order>=0)+'" onclick="pickAttack(ZONES['+i+'])">'+(ma>1 && order>=0?order+1:'')+'</button></td>'+
       '<td><button type="button" class="guard" aria-label="Блок зоны '+z+'" aria-pressed="'+blocked+'" onclick="toggleBlockZone(ZONES['+i+'])"></button></td></tr>';
   }).join("");
-  c.innerHTML='<div class="duelName">❧ &nbsp; Дуэль &nbsp; ☙</div>'+
+  c.innerHTML='<div class="duelName">❧ '+arena13.label()+' ☙</div>'+arena13.roster()+
     '<div class="roundLine"><b>Раунд '+(battleRounds+1)+'</b><b id="turnTimer" title="До пропуска хода"></b></div>'+
     '<table class="targets"><thead><tr><th>Часть тела</th><th>Удар '+attackZones.length+'/'+ma+'</th><th>Блок '+blockZones.length+'/'+mz+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
     (ma===2?'<small>1 — правая рука · 2 — левая</small>':'')+
@@ -1741,7 +1742,7 @@ function renderBattleScreen() {
   document.getElementById("pHeader").innerHTML = crest(player.name)+ "<span style='color:#862d19'>" + esc(player.name) + "</span> [" + player.level + "] <span class='hp-num'>(" + player.hp + "/" + player.maxHp + ")</span>";
   document.getElementById("pHpBar").style.width = Math.max(0, player.hp / player.maxHp * 100) + "%";
   document.getElementById("pHpText").textContent = player.hp + "/" + player.maxHp;
-  document.getElementById("pDoll").innerHTML = dollHtml(player.equipment, player.name, false, getPlayerAvatar(), "player");
+  document.getElementById("pDoll").innerHTML = dollHtml(gearOf(player), player.name, false, getPlayerAvatar(), "player");
   document.getElementById("pStats").innerHTML = statsSideHtml("player");
   document.getElementById("pSide").className = "fighter-side active";
 
@@ -1812,11 +1813,13 @@ function renderBattleScreen() {
       duelBtn.title = "";
     }
     skillState = null;
+    if(isArena)arena13.lobby(document.getElementById("centerCol"));
   }
 }
 function renderFightTop() { renderBattleScreen(); }
 
 function renderSkillPanel() {
+  if(arena13.mode==="fists")return;
   var panel = document.getElementById("skillPanel");
   if (!panel) return;
   if (!skillState || !enemy) { panel.innerHTML = ""; panel.classList.add("hidden"); return; }
@@ -2540,7 +2543,7 @@ function makeEnemy() {
 
   var eq = {};
   SLOTS.forEach(function(s) {
-    var inst = player.equipment ? player.equipment[s] : null;
+    var inst = gearOf(player)[s];
     if (inst) {
       var t = getTemplate(inst.id);
       if (t) eq[s] = { id: inst.id, dur: getMaxDurability(t), upg: 0, craft: 0 };
@@ -2553,7 +2556,7 @@ function makeEnemy() {
   var dmgMin = wr.min;
   var dmgMax = wr.max;
 
-  var isElite = Math.random() < ELITE_CHANCE;
+  var isElite = arena13.mode!=="fists" && Math.random() < ELITE_CHANCE;
   var name = loc.enemies[Math.floor(Math.random() * loc.enemies.length)];
 
   if (isElite) {
@@ -2795,6 +2798,7 @@ function startBattleLog() {
   battleRecording = true;
 }
 document.getElementById("newEnemyBtn").onclick = function() {
+  if(enemy||!document.getElementById("pvpSearchOverlay").classList.contains("hidden"))return;
   if (!player) return;
   var loc = LOCATIONS.find(function(l) { return l.id === currentLocation; });
 
@@ -2823,9 +2827,11 @@ document.getElementById("newEnemyBtn").onclick = function() {
   }
 
   if (player.hp <= 0) { player.hp = Math.max(1, Math.floor(player.maxHp * 0.3)); save(); }
+  arena13.prepare();
   enemy = makeEnemy(); isDuel = false; combatState = { dodgeBoost: 0 };
   initSkillState(); skillState.selectedSkill = null;
   startBattleLog();
+  arena13.teams();
   resetTurnDeadline();
   var bn = { crit: "Крит", dodge: "Ловкач", tank: "Танк" };
   addLog((enemy.isElite ? "⭐ <span class='rare'>ЭЛИТА! </span>" : "") + "На арену выходит " + fighterName(enemy) + " (билд: " + bn[skillState.eBuild] + ").", "sys");
@@ -2876,7 +2882,7 @@ document.getElementById("duelBtn").onclick = function() {
         var roll = Math.random();
         if (roll < 0.70) {
           status.innerHTML = "<span style='color:#16604d'>Соперник принял бой!</span>";
-          setTimeout(startPvPFight, 700);
+          setTimeout(function(){if(!document.getElementById("pvpSearchOverlay").classList.contains("hidden"))startPvPFight()}, 700);
         } else if (roll < 0.90) {
           status.innerHTML = "<span style='color:#205678'>Соперник отказался от боя.</span><br>" +
             "<span style='color:#725333;font-size:12px'>Можно искать нового</span>";
@@ -2898,7 +2904,7 @@ document.getElementById("duelBtn").onclick = function() {
     } else {
       // равный уровень — сразу в бой
       status.textContent = "Найден соперник: " + enemy.name;
-      setTimeout(startPvPFight, 500);
+      setTimeout(function(){if(!document.getElementById("pvpSearchOverlay").classList.contains("hidden"))startPvPFight()}, 500);
     }
   }, searchTime);
 };
@@ -2906,6 +2912,7 @@ document.getElementById("duelBtn").onclick = function() {
 function startPvPFight() {
   document.getElementById("pvpSearchOverlay").classList.add("hidden");
   if (!enemy) return;
+  arena13.duel();
   isDuel = true;
   combatState = { dodgeBoost: 0, punishNextHit: 1 };
   initSkillState(); skillState.selectedSkill = null;
@@ -2946,7 +2953,7 @@ document.getElementById("fightBtn").onclick = function() {
   if (skillState && skillState.eStun) { skillState.eStun = false; addLog("😵 <span class='heal'>Враг оглушён! Пропускает ход!</span>", "heal"); }
   else {
     tryEnemySkill();
-    if (!enemy) return;
+    if (finishIfDead()) return;
 
     enemyAttack(blockZones);
     if (finishIfDead()) return;
@@ -2961,6 +2968,7 @@ document.getElementById("fightBtn").onclick = function() {
     skillState.eFx.rush = false;
     skillState.eFx.series = false;
   }
+  if(arena13.advance())return;
   attackZones = []; blockZones = [];
   resetTurnDeadline();
   renderBattleScreen();
@@ -3139,6 +3147,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   if (isP && skillState) addCharge("player", 1);
   if (!isP && skillState) addCharge("enemy", 1);
 
+  if(arena13.mode!=="practice"&&arena13.mode!=="fists"){
   if (isP) {
     if (Math.random() < WEAPON_WEAR_CHANCE) {
       wearSlot(slot);
@@ -3157,6 +3166,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
       wearSlot("shield");
       recalcMaxHp();
     }
+  }
   }
 
   /* ПАРИРОВАНИЕ защитника (шанс снизить урон на 50%) */
@@ -3194,6 +3204,7 @@ function showTotals(xp){
  if(window.results)window.results(h)
 }
 function victory() {
+  if(arena13.advance()||arena13.training(true))return;
   pushHistory("win");
   battleRecording = false;
   var duelPrefix = isDuel ? "<span class='duel-log'>⚔ ДУЭЛЬ: </span>" : "";
@@ -3299,12 +3310,14 @@ function victory() {
     addLog("+" + gain + " xp, +" + gold + " монет" + (fl.expMult < 1 ? " " + fl.emoji + " (" + fl.name + ")" : "") + (isDuel ? " <span class='duel-log'>(PvP ×" + PVP_REWARD_MULT + ")</span>" : "") + ".", "heal");
     checkProgress();
   } else addLog("+" + gold + " монет. <span class='max-level'>(MAX)</span>", "heal");
+  arena13.end();
   showTotals(typeof gain==="number"?gain:0);
   enemy = null; isDuel = false; skillState = null; combatState = { dodgeBoost: 0 };
   player.lastHpRegen = Date.now();
   renderBattleScreen(); save(); renderHome();
 }
 function defeat() {
+  if(arena13.advance()||arena13.training(false))return;
   pushHistory("loss");
   battleRecording = false;
   addLog("<span class='dmg'>Ты пал в бою...</span>");
@@ -3319,6 +3332,7 @@ function defeat() {
     addLog("<span class='epic'>🏆 PvP: поражение. Рейтинг " + PVP_RATING_LOSS + " (всего: " + player.pvpRating + ")</span>", "sys");
   }
 
+  arena13.end();
   showTotals(typeof gain==="number"?gain:0);
   enemy = null; isDuel = false; skillState = null; combatState = { dodgeBoost: 0 };
   player.lastHpRegen = Date.now();

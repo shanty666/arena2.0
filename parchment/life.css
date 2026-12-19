@@ -161,3 +161,17 @@
 #aboutForm textarea{resize:vertical}
 #remaining{display:block;text-align:right}
 @media(max-width:750px){#home #aboutMe,#home #honours{grid-column:1/-1;grid-row:auto}}
+#game #fight .arenaList{display:grid;grid-template-columns:1fr;gap:4px;width:min(96%,360px);margin:auto;text-align:center}
+#game #fight .arenaList button{padding:5px 8px;font:bold 15px Georgia;color:#63311d;background:linear-gradient(#fff6da,#efd19c);border:1px solid #aa7747}
+#game #fight .arenaList button:is(:hover,[aria-pressed=true]){background:#832e1d;color:#fff4d7}
+#game #fight .arenaList p{font:14px/1.3 Georgia;margin:5px 0}
+#game #fight .arenaList h3{margin:2px 0}
+.lineup{font:bold 12px Georgia;text-align:center;overflow-wrap:anywhere}
+.lineup div{color:#176059;background:#ffefcf;padding:2px}
+.lineup div+div{color:#832e1d}
+.lineup span{display:inline-block;margin-inline:3px}
+.lineup .out{text-decoration:line-through;opacity:.55}
+#game #fight .center-col:has(.lineup,.arenaList){overflow-y:auto;max-height:100%}
+#prefs #gameLight{accent-color:#7c2d1c}
+#game #fight .arenaList button[data-mode]{background:linear-gradient(#fff6da,#efd19c)!important;color:#63311d!important;border:1px solid #aa7747!important;text-shadow:none!important}
+#game #fight .arenaList button[data-mode]:is(:hover,[aria-pressed=true]){background:#832e1d!important;color:#fff4d7!important}
