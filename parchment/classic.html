@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=14"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=15"><link rel="stylesheet" href="exchange.css?v=15"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -92,7 +92,7 @@
 </script>
 <dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
 <header id="crown"><strong>♜ Когда есть время</strong><div id="folio"></div><time id="clock"></time><button onclick="document.getElementById('prefs').showModal()">⚙ Настройки</button><button id="leave">Выход</button></header>
-<dialog id="prefs"><h3>Настройки игры</h3><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
+<dialog id="prefs"><h3>Настройки игры</h3><label><input id="beep15" type="checkbox"> Сигнал за 5 секунд до пропуска</label><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
 <dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
 <dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
 <div class="tabs"><button class="tab" data-tab="city">Город</button><button class="tab" data-tab="home">Персонаж</button><button class="tab" data-tab="bag">Рюкзак</button></div>
@@ -121,7 +121,9 @@
   <div id="fight" class="panel hidden">
     <h2>Арена боёв</h2>
     <div class="shop-tabs" id="locationTabs"></div>
-    <div class="battle-grid">
+    <div id="score15"></div><div id="teams15"></div>
+<nav id="sheet15"><button data-ex="back">Бой</button><button data-ex="showTeams">Команды</button><button data-ex="showLog">Журнал</button><button data-ex="chat">Чат</button></nav>
+<div class="battle-grid">
       <div class="fighter-side" id="pSide" title="Нажми для карточки">
         <div class="side-header" id="pHeader"></div>
         <div class="hpbar"><div id="pHpBar"></div><div class="hp-text" id="pHpText"></div></div>
@@ -143,7 +145,7 @@
         <div class="side-stats" id="eStats"></div>
       </div>
     </div>
-    <h3>❧ Журнал боя ☙</h3><div class="log" id="log"></div>
+    <h3>❧ Журнал боя ☙</h3><div id="logFilters" hidden><button data-logs="all">Все</button><button data-logs="mine">Мои</button><button data-logs="team">Союзники</button></div><div class="log" id="log"></div>
   </div>
 
     <div id="quests" class="panel hidden">
@@ -299,7 +301,7 @@
 
 <script src="data/items.js"></script>
 <script src="data/balance.js"></script>
-<script src="arena.js?v=14"></script>
+<button id="warning15"></button><script src="arena.js?v=15"></script><script src="exchange.js?v=15"></script>
 <script>
 "use strict";
 
@@ -1066,11 +1068,11 @@ setInterval(function() {
 setInterval(function() {
   if (!player || currentTab !== "fight" || !enemy) return;
   updateTurnTimer();
-  if (Date.now() >= turnDeadline) timeoutSkip();
+  if (!exchanges.active && Date.now() >= turnDeadline) timeoutSkip();
 }, 1000);
 
 function pushHistory(result) {
-  window.recordRun?.(result==="win");
+  if(result!=="draw")window.recordRun?.(result==="win");
   if (!player.battleHistory) player.battleHistory = [];
   player.battleHistory.unshift({
     ts: Date.now(),
@@ -1092,9 +1094,9 @@ function showHistory() {
     var day = d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
     if (day !== lastDay) { html += "<div class='hist-day'>─── " + day + " ───</div>"; lastDay = day; }
     var time = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-    var res = b.result === "win" ? "<span style='color:#16604d;font-weight:bold'>ПОБЕДА</span>" : "<span style='color:#205678;font-weight:bold'>ПОРАЖЕНИЕ</span>";
+    var res = b.result==="draw"?"Ничья":b.result === "win" ? "<span style='color:#16604d;font-weight:bold'>ПОБЕДА</span>" : "<span style='color:#205678;font-weight:bold'>ПОРАЖЕНИЕ</span>";
     var icon = b.mode ? ({fists:"Физический бой",group:"Групповой бой",chaos:"Хаотичный бой",duel:"Дуэль"})[b.mode] : b.type === "duel" ? "⚔ Дуэль" : "🗡 Бой";
-    html += "<details class='hist-entry'><summary>" + time + " · " + icon + ": <b>" + b.enemy + "</b> — " + res + " (" + b.rounds + " раундов)</summary><div class='hist-events'>" + (b.damage?"Урон "+b.damage.join(" / ")+" · "+b.xp+" опыта · "+b.gold+" монет<br>":"")+b.events.join("<br>") + "</div></details>";
+    html += "<details class='hist-entry'><summary>" + time + " · " + icon + ": <b>" + b.enemy + "</b> — " + res + " (" + b.rounds + (["group","chaos"].includes(b.mode)?" разменов":" раундов") + ")</summary><div class='hist-events'>" + (b.damage?"Урон "+b.damage.join(" / ")+" · "+b.xp+" опыта · "+b.gold+" монет<br>":"")+b.events.join("<br>") + "</div></details>";
   });
   document.getElementById("historyContent").innerHTML = html;
   document.getElementById("historyOverlay").classList.remove("hidden");
@@ -1293,6 +1295,7 @@ function closeCreateModalForce() { if (!player) return; document.getElementById(
 function switchTab(tab,outside=false) {
   if(!enemy&&currentTab==='fight'&&tab!=='fight')arena13.clear();
   if(!enemy&&tab==='fight'&&!outside)currentLocation='arena';
+  if(exchanges.active&&tab!=="fight")return;
   if(tab==="equip"||tab==="inv")tab="bag";
   if (!player) return;
   document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === tab); });
@@ -1452,7 +1455,7 @@ function closeEquipListForce() {
   document.getElementById("equipListOverlay").classList.add("hidden");
 }
 function showEnemyCard() {
-  if(enemy&&isDuel)return openVisitor(enemy.name);
+  if(enemy&&(isDuel||exchanges.active))return openVisitor(enemy.name);
   if (!enemy) return;
   var age = ENEMY_AGES[enemy.name] || 25;
   var gender = ENEMY_GENDERS[enemy.name] || "М";
@@ -1685,6 +1688,7 @@ function toggleBlockZone(z) {
   updateFightBtn();
 }
 function updateFightBtn() {
+  if(exchanges.active)return exchanges.paint();
   document.getElementById("fightBtn").disabled = !(
     attackZones.length === maxAttackZones() &&
     blockZones.length === maxBlockZones()
@@ -1736,10 +1740,12 @@ function renderCenter() {
     (ma===2?'<small>1 — правая рука · 2 — левая</small>':'')+
     '<div id="skillPanel"></div>'+arena13.drinks();
   renderSkillPanel();
+  if(exchanges.active)return exchanges.center();
   updateTurnTimer();
   updateFightBtn();
 }
 function renderBattleScreen() {
+  if(exchanges.resolving)return;
   if (!player) return;
   updateFolio();
   tickHpRegen();
@@ -2837,6 +2843,7 @@ document.getElementById("newEnemyBtn").onclick = function() {
   initSkillState(); skillState.selectedSkill = null;
   startBattleLog();
   arena13.teams();
+  arena13.startPairs();
   resetTurnDeadline();
   var bn = { crit: "Крит", dodge: "Ловкач", tank: "Танк" };
   addLog((enemy.isElite ? "⭐ <span class='rare'>ЭЛИТА! </span>" : "") + "На арену выходит " + fighterName(enemy) + " (билд: " + bn[skillState.eBuild] + ").", "sys");
@@ -2937,6 +2944,7 @@ function cancelPvpSearchForce() {
   enemy = null;
 }
 document.getElementById("fightBtn").onclick = function() {
+  if(exchanges.active)return exchanges.submit();
   if (!enemy || enemy.hp <= 0 || player.hp <= 0) return;
   battleRounds++;
   var skillType = "none";
@@ -3000,11 +3008,11 @@ function finishIfDead() {
   return false;
 }
 
-function enemyBlocks() {
-  var eq = enemy.equipMap || enemy.bossEquipment || {};
+function enemyBlocks(f=enemy) {
+  var eq = f.equipMap || f.bossEquipment || {};
   var weapon = eq.weapon && getTemplate(eq.weapon.id);
   var pair = randomTwoZones();
-  if (weaponHands(enemy).length === 2 || (weapon && weapon.twoHand)) return pair.slice(0, 1);
+  if (weaponHands(f).length === 2 || (weapon && weapon.twoHand)) return pair.slice(0, 1);
   if (handItem(eq,"shield") && !isWeapon(handItem(eq,"shield"))) {
     var rest = ZONES.filter(function(z) { return pair.indexOf(z) < 0; });
     pair.push(rest[Math.floor(Math.random() * rest.length)]);
@@ -3030,6 +3038,7 @@ function critThroughBlock(bonus) {
   return Math.max(0.1, 0.30 - bonus.block / 100);
 }
 function hurt(f,n,kind){
+ if(exchanges.defer(f,n,kind))return;
  if(combatState.damage)combatState.damage[f===player?1:0]+=Math.min(Math.max(0,f.hp),n);
  f.hp-=n;
  if(window.pulse)window.pulse(f,kind,n)
@@ -3354,7 +3363,7 @@ function addLog(html, cls) {
   if (cls) div.className = cls;
   div.innerHTML = html;
   if(!cls) div.className=/блок/i.test(div.textContent)?"guarded":/увернул|уклон|уворот/i.test(div.textContent)?"dodged":/побед|получено/i.test(div.textContent)?"won":"";
-  log.appendChild(div);
+  exchanges.log(div);log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
 
@@ -3690,6 +3699,7 @@ function chatRenderTabs() {
     { id: "pm", label: "Личные" }
   ];
   var html = "";
+  if(exchanges.active)tabs.splice(1,2,{id:exchanges.channel(),label:"Команда"});
   tabs.forEach(function(t) {
     var unread = msgs.filter(function(m) { return !(player?.ignored||[]).includes(m.from) && m.channel === t.id && !m.read; }).length;
     var active = CHAT_ACTIVE_TAB === t.id;
@@ -3776,7 +3786,7 @@ function switchChatTab(tab) {
 }
 
 function docked() {
-  return (currentTab==="fight" || currentTab==="city") && !!player && window.innerWidth>800;
+  return (currentTab==="fight" || currentTab==="city") && !!player && window.innerWidth>(document.getElementById("fight").classList.contains("multi")?1099:800);
 }
 function syncDock(){
   var box=document.getElementById("chatOverlay");
@@ -3845,7 +3855,7 @@ function sendChatMessage() {
     setTimeout(function() {
       chatAdd("pm", to, CHAT_PM_PHRASES[Math.floor(Math.random() * CHAT_PM_PHRASES.length)]);
     }, 3000 + Math.random() * 3000);
-  } else if (["general","trade","clan"].includes(CHAT_ACTIVE_TAB)) {
+  } else if (["general","trade","clan",exchanges.channel()].includes(CHAT_ACTIVE_TAB)) {
     chatAdd(CHAT_ACTIVE_TAB, player.name, text);
   } else {
     // в системном канале писать нельзя
@@ -4094,4 +4104,4 @@ setInterval(function() {
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="town.js?v=court"></script><script src="side.js?v=10"></script><script src="life.js?v=14"></script></body></html>
+<script src="town.js?v=court"></script><script src="side.js?v=15"></script><script src="life.js?v=15"></script></body></html>

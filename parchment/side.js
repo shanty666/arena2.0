@@ -2,7 +2,7 @@
 const id=x=>document.getElementById(x), rail=id('rail'), detail=id('detail'),game=id('game');
 const online=document.querySelector('.chat-online-panel'), split=online.parentNode;
 const desktop=matchMedia('(min-width:1100px)');
-const log=id('log'),heading=log.previousElementSibling, anchor=document.createComment('journal');
+const log=id('log'),filters=id('logFilters'),heading=filters.previousElementSibling, anchor=document.createComment('journal');
 log.before(anchor);
 const row=(label,value)=>'<div class="pair"><span>'+label+'</span><b>'+value+'</b></div>';
 const title=t=>'<h3>❧ '+t+' ☙</h3>';
@@ -161,8 +161,8 @@ window.placeRail=function(){
  id('railOpen').textContent=labels[t]||'Сводка';
  if(wide&&['city','fight'].includes(t))rail.append(online);
  else if(online.parentNode!==split)split.append(online);
- if(wide&&t==='fight'){rail.prepend(heading,log);log.scrollTop=log.scrollHeight}
- else if(log.parentNode===rail)anchor.after(heading,log);
+ if(wide&&t==='fight'){rail.prepend(heading,filters,log);log.scrollTop=log.scrollHeight}
+ else if(log.parentNode===rail)anchor.after(heading,filters,log);
  if(t==='leaderboard'&&player)renderQuests();
  queueMicrotask(render)
 };

@@ -177,62 +177,16 @@ const arena13=(()=>{
   return POTIONS.filter(p=>player.potions?.[p.id]>0).map(p=>'<button onclick="arena13.drink(\''+p.id+'\')">'+esc(p.name)+' +'+p.heal+'</button>').join('')
  }
  function drink(id){
-  if(!enemy||used||!match?.potion||player.hp>=player.maxHp||!player.potions?.[id])return;
+  if(!enemy||player.hp<=0||used||!match?.potion||player.hp>=player.maxHp||!player.potions?.[id])return;
   used=true;usePotion(id,true)
  }
  function gates(){
   if(enemy)return;
   clear();currentLocation='forest';switchTab('fight',true)
  }
- const alive=b=>b.hp>0;
- function roster(){
-  if(!squad)return '';
-  const row=list=>list.map(b=>'<span class="'+(alive(b)?'':'out')+'">'+esc(b.name)+' '+Math.max(0,b.hp)+'</span>').join(' ');
-  const rows=[row([player,...squad.ours]),row(squad.theirs)];
-  return '<div class="lineup"><div class="red">Красные · '+rows[squad.own]+'</div><div class="blue">Синие · '+rows[1-squad.own]+'</div></div>'
- }
- // The active pair uses the normal combat engine. Other fighters exchange simultaneous blows.
- function flank(auto=false){
-  if(!squad||squad.round===battleRounds)return;
-  squad.round=battleRounds;
-  const a=squad.ours.filter(alive),b=squad.theirs.filter(f=>alive(f)&&(auto||f!==enemy));
-  const hits=[];
-  function plan(from,to,backup){
-   from.forEach((bot,i)=>{
-    const target=to[i]||(backup&&alive(backup)?backup:to[0]);
-    if(target)hits.push([bot,target,Math.max(1,Math.round(bot.maxHp*bot.power*(.05+Math.random()*.065)))])
-   })
-  }
-  plan(a,b,enemy);plan(b,a,player);
-  for(const [bot,target,d] of hits){
-   if(!alive(target))continue;
-   const amount=Math.min(d,target.hp);
-   if(target===player)hurt(player,amount,'Удар');else target.hp-=amount;
-   addLog(esc(bot.name)+' → '+esc(target.name)+' −'+amount+(alive(target)?'':' · выбыл'),'sys')
-  }
- }
- function advance(){
-  if(!squad)return false;
-  flank();
-  if(!alive(player)){
-   addLog('Ты выбыл. Союзники доигрывают бой.','sys');
-   while(squad.ours.some(alive)&&squad.theirs.some(alive)){battleRounds++;flank(true)}
-  }
-  const next=squad.theirs.find(alive);
-  if(!next||!alive(player)){
-   const win=!next&&(alive(player)||squad.ours.some(alive));
-   squad=null;
-   if(win){player.hp=Math.max(1,player.hp);enemy.hp=0;victory()}else defeat();
-   return true
-  }
-  if(next===enemy)return false;
-  addLog(esc(enemy.name)+' выбыл. Следующий противник — '+esc(next.name),'sys');
-  enemy=next;
-  const previous=skillState;initSkillState();
-  skillState.charges=previous.charges;skillState.targets=previous.targets;
-  attackZones=[];blockZones=[];resetTurnDeadline();renderBattleScreen();save();
-  return true
- }
+ function roster(){return ''}
+ function advance(){return false}
+ function startPairs(){if(squad)exchanges.start(squad)}
  function end(){
   match=null;clear();
   if(active==='practice')player.hp=initialHp;
@@ -253,5 +207,5 @@ const arena13=(()=>{
   const r=rooms.find(q=>q.rows.flat().includes(name));
   return r?{name,level:r.level}:null
  }
- return {participant,clear,gates,drinks,drink,get waiting(){return !!pending},get seconds(){return match?.seconds},get mode(){return active},label,lobby,prepare,teams,roster,advance,flank,end,training,duel(){active='duel'},saved(){return active==='practice'?{...player,hp:initialHp}:player}}
+ return {participant,clear,gates,drinks,drink,get waiting(){return !!pending},get seconds(){return match?.seconds},get mode(){return active},label,lobby,prepare,teams,roster,advance,startPairs,end,training,duel(){active='duel'},saved(){return active==='practice'?{...player,hp:initialHp}:player}}
 })();

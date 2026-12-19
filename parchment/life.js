@@ -73,7 +73,7 @@ window.pulse=(f,kind,n)=>{
 };
 window.results=h=>{
  const [given,lost]=h.damage;
- pop(h.result==='win'?'Победа':'Поражение','<p>Противник · '+h.enemy+'</p><table><tr><th>Раундов</th><th>Нанесено</th><th>Получено</th></tr><tr><td>'+h.rounds+'</td><td>'+given+'</td><td>'+lost+'</td></tr></table><p>Опыт +'+h.xp+' &nbsp; Монеты +'+h.gold+'</p>'+btn('Ход боя',"document.getElementById('popup').close();showHistory()")+btn('На арену',"document.getElementById('popup').close()"));
+ pop(h.result==='draw'?'Ничья':h.result==='win'?'Победа':'Поражение','<p>Противник · '+h.enemy+'</p><table><tr><th>'+(['chaos','group'].includes(h.mode)?'Разменов':'Раундов')+'</th><th>Нанесено</th><th>Получено</th></tr><tr><td>'+h.rounds+'</td><td>'+given+'</td><td>'+lost+'</td></tr></table><p>Опыт +'+h.xp+' &nbsp; Монеты +'+h.gold+'</p>'+btn('Ход боя',"document.getElementById('popup').close();showHistory()")+btn('На арену',"document.getElementById('popup').close()"));
 };
 function banner(n,label,tip){return '<div class="mural" style="background:'+scene(n)+'"></div><div class="words"><strong>'+label+'</strong><p>'+tip+'</p></div>'}
 window.vendor=()=>{
@@ -242,7 +242,7 @@ window.contacts=()=>{
 function profile(name){
  if(!player||name==='Система')return;if(name===player.name)return publicSelf();
  const popup=$('popup'), friend=player.friends?.includes(name), muted=player.ignored?.includes(name);
- const target=arena13.participant(name)||FAKE_PVP_LEADERS.find(p=>p.name===name)||loadOnlineList()?.list.find(p=>p.name===name);
+ const target=exchanges.participant(name)||arena13.participant(name)||FAKE_PVP_LEADERS.find(p=>p.name===name)||loadOnlineList()?.list.find(p=>p.name===name);
  const seed=hashName(name),level=target?.level??(seed%6+1),equipment={};
  for(const slot of SLOTS){
   if(!['weapon','chest','shield'].includes(slot)&&seed%(slot.length+3)>level)continue;
