@@ -64,7 +64,7 @@ function simulate(){
     player=p;
     const wr=getWeaponRange(p);
     player=null;
-    const bot={...p,equipBonus:p.cached,dmgMin:wr.min,dmgMax:wr.max};
+    const bot={...p,equipMap:p.equipment,equipBonus:p.cached,dmgMin:wr.min,dmgMax:wr.max};
     for(const key of names) bot[key]+=p.cached[key];
     return bot;
   }
@@ -130,4 +130,9 @@ function simulate(){
     }
   }
   for(let l=0;l<=MAX_LEVEL;l++) for(const k of names) row(profile(l,k,true),'wear','arena');
+  for(let l=0;l<=MAX_LEVEL;l++){
+    const profiles=names.map(k=>profile(l,k,true));
+    const opponents=profiles.map(mirror);
+    for(const a of profiles) for(const b of opponents) row(a,'equipped','duel',b);
+  }
 }

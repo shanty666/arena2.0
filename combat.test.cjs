@@ -39,7 +39,7 @@ for (const playerAttacks of [true,false]) {
     game.player = playerAttacks ? attacker : defender;
     game.enemy = playerAttacks ? defender : attacker;
     game.strike(attacker,defender,zone,[],20);
-    assert.equal(100-defender.hp,[14,6,6,14,14][i],zone);
+    assert.equal(100-defender.hp,[18,17,17,18,18][i],zone);
   }
 }
 assert.equal(fighter({chest:{id:'p_ch_bezumca',dur:0}}).equipBonus.dmgReduction,0);
@@ -68,3 +68,23 @@ for(const mode of ['attack','reply','timeout']){
 }
 assert.equal(result,'LWW');
 console.log('OK', ids.length, 'items, 20 block pairs, armor both ways, counter kills');
+for(const reverse of [false,true]) {
+  const a=fighter(), d=fighter();
+  game.player=reverse?d:a;
+  game.enemy=reverse?a:d;
+  game.Math.random=()=>.99;
+  game.strike(a,d,'голова',['голова'],20);
+  assert.equal(d.hp,100);
+  a.intu=25;
+  game.Math.random=()=>.05;
+  game.strike(a,d,'голова',['голова'],20);
+  assert.equal(d.hp,88);
+}
+game.Math.random=()=>.5;
+for(const t of game.SHOP_TABLE.filter(t=>t.slot==='weapon')){
+  const equipment={weapon:{id:t.id,dur:1}};
+  if(!t.twoHand) equipment.shield={id:'p_s_legkiy_krugly',dur:1};
+  game.player=fighter(equipment);
+  game.enemy={equipMap:equipment};
+  assert.equal(new Set(game.enemyBlocks()).size,game.maxBlockZones());
+}
