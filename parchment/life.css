@@ -147,3 +147,17 @@
 #home .decoration{min-width:120px;font-size:15px}
 #home .decoration .insignia{width:63px;height:76px}
 }
+#home #aboutMe,#home #honours{grid-row:3;grid-column:1;align-self:stretch;min-width:0;text-align:center;padding:10px;border:1px solid #ba925c;background:linear-gradient(115deg,#fff5dfed,#f8e6bfcc)}
+#home #honours{grid-column:2}
+.bioFacts{display:flex;flex-wrap:wrap;gap:6px 16px;margin:9px 0;justify-content:center}
+.bioFacts b{color:#782316}
+.bioFacts span,.bioStory{overflow-wrap:anywhere;min-width:0}
+.bioStory{white-space:pre-wrap;text-align:left;line-height:1.45;max-height:10em;overflow:auto;padding:8px;border-block:1px solid #c297655e;margin:8px 0}
+#aboutMe button{margin:3px}
+#aboutForm{width:min(490px,76vw)}
+#aboutForm>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#aboutForm label{display:block;text-align:left;font:bold 15px Georgia;color:#732617;margin:6px 0}
+#aboutForm :is(input,textarea,select){display:block;box-sizing:border-box;width:100%;margin-top:5px;background:#fff9e9;border:1px solid #b68b57;padding:7px;color:#422919;font:15px Arial}
+#aboutForm textarea{resize:vertical}
+#remaining{display:block;text-align:right}
+@media(max-width:750px){#home #aboutMe,#home #honours{grid-column:1/-1;grid-row:auto}}

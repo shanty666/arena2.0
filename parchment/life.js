@@ -154,33 +154,59 @@ function identity(p){
  const title=rank&&won(p,rank)?rank[0]:medals.filter(m=>won(p,m)).at(-1)?.[0]||'Новобранец';
  return '<div class="identity"><i class="cameo" style="'+look(p.equipment,p.gender)+'"></i>'+emblem(6+(p.arms??hashName(p.name)%3))+'<div>'+esc(p.name)+' ['+p.level+']<small>'+title+'</small></div></div>'
 }
+function about(p){
+ const info=p.about||{},[name,city,motto]=p.bio||[];
+ const facts=[['Имя',name],['Пол',info.sex],['Возраст',info.age],['Город',city],['Занятие',info.job],['Девиз',motto]];
+ const rows=facts.filter(([,v])=>v).map(([k,v])=>'<span><b>'+k+'</b> · '+esc(v)+'</span>').join('');
+ return '<div class="bioFacts">'+rows+'</div>'+(info.text?'<div class="bioStory">'+esc(info.text)+'</div>':rows?'':'<p>Анкета пока не заполнена.</p>')
+}
+window.editAbout=()=>{
+ const a=player.about||{},[name,city,motto]=player.bio||[];
+ const field=(label,key,value,extra='maxlength="55"')=>'<label>'+label+'<input name="'+key+'" '+extra+' value="'+esc(value||'')+'"></label>';
+ pop('О себе','<form id="aboutForm"><p>Все поля добровольные. Заполненные сведения видны в паспорте игрока.</p><div>'+
+ field('Имя','first',name)+'<label>Пол<select name="sex"><option value="">Не указывать</option><option>Мужской</option><option>Женский</option></select></label>'+
+ field('Возраст','years',a.age,'type="number" min="1" max="120"')+field('Город','city',city)+field('Занятие','job',a.job)+field('Девиз','motto',motto)+
+ '</div><label>О себе<textarea name="story" rows="5" maxlength="600" placeholder="Чем увлекаешься? Что любишь в игре?">'+esc(a.text||'')+'</textarea></label><small id="remaining"></small><button>Сохранить</button> '+btn('Отмена','document.getElementById(&quot;popup&quot;).close()')+'</form>');
+ const form=$('aboutForm'),story=form.elements.story;
+ form.elements.sex.value=a.sex||'';
+ story.oninput=()=>$('remaining').textContent=story.value.length+' / 600';
+ story.oninput();
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const read=k=>form.elements.namedItem(k).value.trim();
+  player.bio=['first','city','motto'].map(read);
+  player.about={sex:read('sex'),age:read('years'),job:read('job'),text:read('story')};
+  save();passport();$('popup').close();tell('Анкета сохранена')
+ }
+};
 window.editHero=()=>{
  const p=player;
- pop('Мой паспорт','<form id="bioForm">'+['Имя','Город','Девиз'].map((l,i)=>'<label>'+l+' <input maxlength="55" name="bio'+i+'" value="'+esc(p.bio?.[i]||'')+'"></label>').join('')+
+ pop('Герб и награды','<form id="bioForm">'+
  '<label>Титул <select name="rank"><option value="-1">Автоматически</option>'+medals.map((m,i)=>won(p,m)?'<option value="'+i+'" '+(i===p.rankId?'selected':'')+'>'+m[0]+'</option>':'').join('')+'</select></label>'+
  '<p>Герб</p>'+[0,1,2].map(i=>'<label><input type="radio" name="arms" value="'+i+'" '+((p.arms??hashName(p.name)%3)===i?'checked':'')+'>'+emblem(i+6)+'</label>').join('')+
  '<p>Избранные награды · до трёх</p>'+medals.map((m,i)=>won(p,m)?'<label><input type="checkbox" name="medal" value="'+i+'" '+(p.favourites?.includes(i)?'checked':'')+'>'+m[0]+'</label>':'').join('')+
- '<p>Имя, город и девиз видны в открытом паспорте. Поля можно оставить пустыми.</p><button>Сохранить</button></form>');
+ '<p><button>Сохранить</button></p></form>');
  $('bioForm').onsubmit=e=>{
   e.preventDefault();const d=new FormData(e.target),f=d.getAll('medal').map(Number);
   if(f.length>3)return alert('Выбери не более трёх наград');
-  p.favourites=f;p.arms=+d.get('arms');p.rankId=+d.get('rank');p.bio=[0,1,2].map(i=>d.get('bio'+i).trim());
+  p.favourites=f;p.arms=+d.get('arms');p.rankId=+d.get('rank');
   save();passport();publicCard(p)
  }
 };
 function publicCard(p){
  pop('Паспорт игрока',identity(p)+'<div class="visitor">'+fitting(p.equipment,p.gender)+'<aside><h3>О герое</h3>'+
- ['Имя','Город','Девиз'].map((l,i)=>p.bio?.[i]?'<p>'+l+' · '+esc(p.bio[i])+'</p>':'').join('')+
+ about(p)+
  '<p>Клан · '+['Соколы','Стражи','Рыси'][hashName(p.name)%3]+' (демо)</p>'+emblem(9)+'<p>Характеристики скрыты</p><div id="actions"></div></aside></div>'+awards(p,false))
 }
 window.passport=()=>{
  record(player);
  $('portrait').innerHTML=identity(player)+fitting(player.equipment)+btn('Открыть рюкзак',"switchTab('bag')");
- $('honours').innerHTML=awards(player,true)+btn('История боёв','showHistory()')+btn('Изменить паспорт','editHero()')+btn('Как видят другие','publicSelf()')
+ $('aboutMe').innerHTML='<h3>О себе</h3>'+about(player)+btn('Редактировать','editAbout()')+btn('Как видят другие','publicSelf()');
+ $('honours').innerHTML=awards(player,true)+btn('История боёв','showHistory()')+btn('Герб и награды','editHero()')
 };
 window.publicSelf=()=>publicCard(player);
 window.openVisitor=profile;
-$('dossier').insertAdjacentHTML('afterend','<section id="honours"></section>');
+$('dossier').insertAdjacentHTML('afterend','<section id="aboutMe"></section><section id="honours"></section>');
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-try]');if(!t)return;
  const d=getTemplate(t.dataset.try);if(!d)return;
@@ -224,7 +250,7 @@ function profile(name){
   if(items.length&&level)equipment[slot]={id:items[seed%items.length].id}
  }
  const wins=target?.pvpWins??level*14+seed%10;
- publicCard({name,level,gender:target?.gender||ENEMY_GENDERS[name],equipment,wins,bestRun:Math.min(wins,seed%14),bio:['','', ['Честь дороже золота','Щит хранит товарища','Победа любит смелых'][seed%3]]});
+ publicCard({name,level,gender:target?.gender||ENEMY_GENDERS[name],equipment,wins,bestRun:Math.min(wins,seed%14),about:{sex:(target?.gender||ENEMY_GENDERS[name])==='Ж'?'Женский':'Мужской',age:20+seed%25,job:['Картограф','Кузнец','Травник'][seed%3],text:['Рисую карты подземелий. Ищу спутников для похода в пещеры.','Днём кую мечи, вечером испытываю их на арене.','Собираю травы у городских стен и варю зелья.'][seed%3]},bio:['',['Псков','Тверь','Новгород'][seed%3], ['Честь дороже золота','Щит хранит товарища','Победа любит смелых'][seed%3]]});
  function action(text,fn){
   const button=document.createElement('button');button.textContent=text;button.onclick=()=>{popup.close();fn()};$('actions').append(button)
  }
