@@ -9,8 +9,35 @@ const title=t=>'<h3>❧ '+t+' ☙</h3>';
 const link=(tab,label)=>'<button onclick="switchTab(\''+tab+'\')">'+label+'</button>';
 const fmt=x=>Number(x.toFixed(2)).toLocaleString('ru');
 const selected={};
+let bagView='inv';
+function refreshBag(){
+ const slots=[...id('equipList').children], loose=[...id('invList').querySelectorAll('.item')];
+ const q=id('itemSearch').value.toLowerCase().trim(), kind=id('kind').value;
+ let count=0;
+ for(const el of loose){
+  el.hidden=!!((kind&&el.dataset.kind!==kind)||!el.dataset.name.toLowerCase().includes(q));
+  if(!el.hidden) count++;
+  el.classList.remove('chosen');el.tabIndex=0;
+ }
+ id('bagCount').textContent=count===loose.length?count:count+' / '+loose.length;
+ id('noMatch').hidden=!!count||!loose.length;
+ id('wornCount').textContent=slots.filter(el=>!el.classList.contains('vacant')).length+' / '+slots.length;
+ const pick=slots.find(n=>n.dataset.slot===selected.equip)||slots.find(n=>!n.classList.contains('vacant'))||slots[0];
+ for(const el of slots){
+  el.tabIndex=0;el.classList.remove('chosen');
+  el.classList.toggle('wornPick',el===pick);
+  el.setAttribute('aria-pressed',el===pick);
+ }
+ if(pick){
+  selected.equip=pick.dataset.slot;
+  id('slotInfo').innerHTML=pick.innerHTML;
+ }
+ return count?bagView:'equip'
+}
+for(const control of ['kind','itemSearch'])id(control).oninput=()=>{bagView='inv';render()};
+
 const listNames={shop:'shopContent',forge:'forgeList',inv:'invList',equip:'equipList'};
-const labels={city:'Мой герой',home:'Боевые показатели',inv:'Осмотр вещи',shop:'Сравнение',forge:'Улучшение',equip:'Экипировка',quests:'Активные задания',leaderboard:'Мой рейтинг',online:'Поиск игроков',fight:'Журнал боя'};
+const labels={bag:'Осмотр вещи',city:'Мой герой',home:'Боевые показатели',inv:'Осмотр вещи',shop:'Сравнение',forge:'Улучшение',equip:'Экипировка',quests:'Активные задания',leaderboard:'Мой рейтинг',online:'Поиск игроков',fight:'Журнал боя'};
 function hero(){
  const max=player.level>=MAX_LEVEL, next=max?player.exp:nextThreshold(),base=XP_TABLE[player.level][player.ap]||0;
  const pct=max?100:Math.max(0,Math.min(100,(player.exp-base)*100/Math.max(1,next-base)));
@@ -41,8 +68,8 @@ function compare(a,b,slot){
  return out||'<p>Нет числовых бонусов</p>'
 }
 function inspect(tab){
- const items=Array.from(id(listNames[tab]).querySelectorAll('.item'));
- if(!items.length)return '<p>'+({forge:'Надень броню или щит для улучшения.',inv:'В рюкзаке пока пусто.'}[tab]||'В этом разделе пока нет предметов.')+'</p>'+link(tab==='forge'?'inv':'shop',tab==='forge'?'В инвентарь':'В магазин');
+ const items=Array.from(id(listNames[tab]).querySelectorAll('.item:not([hidden])'));
+ if(!items.length)return '<p>'+({forge:'Надень броню или щит для улучшения.',inv:'В рюкзаке пока пусто.'}[tab]||'В этом разделе пока нет предметов.')+'</p>'+link(tab==='forge'?'inv':'shop',tab==='forge'?'В рюкзак':'В магазин');
  const pick=items.find(n=>key(n)===selected[tab])||items.find(n=>n.dataset.slot&&player.equipment[n.dataset.slot])||items[0];
  for(const item of items){
   item.tabIndex=0;item.title='Показать подробности';item.classList.toggle('chosen',item===pick)
@@ -53,7 +80,7 @@ function inspect(tab){
   return gearImage({slot:d.potion?'potion':'scroll'})+'<strong>'+esc(t.name)+'</strong><p>'+esc(t.desc)+'</p>'+row('В наличии',(d.potion?player.potions:player.scrolls)?.[t.id]||0)+row('Цена',t.price)+row('Монеты',player.money)
  }
  const inst=d.slot?player.equipment[d.slot]:d.goods?makeItemInstance(d.goods):player.inventory[d.index];
- if(!inst)return '<p>Свободное место</p>'+link('inv','В инвентарь')+stats();
+ if(!inst)return '<p>Свободное место</p>'+link('shop','В магазин')+stats();
  const t=getTemplate(inst.id),eq=player.equipment;
  let slot=d.slot||t.slot;
  if(!d.slot&&slot==='ring1'&&eq.ring1&&!eq.ring2)slot='ring2';
@@ -101,13 +128,13 @@ detail.addEventListener('click',jump);
 detail.addEventListener('keydown',e=>{if(e.key==='Enter')jump(e)});
 function render(){
  if(!player)return;
- const t=currentTab;
+ const t=currentTab==='bag'?refreshBag():currentTab;
  if(t==='fight')return;
  if(t==='online'&&detail.querySelector('input'))return;
  let h=title(labels[t]);
  if(t==='city')h=hero();
  else if(listNames[t]) h+=inspect(t);
- else if(t==='home')h+=stats()+link('fight','На арену')+link('equip','Экипировка');
+ else if(t==='home')h+=stats()+link('fight','На арену')+link('bag','Рюкзак');
  else if(t==='quests')h+=quests()+link('leaderboard','Рейтинг игроков');
  else if(t==='leaderboard')h+=row('Рейтинг',player.pvpRating||0)+row('Победы',player.pvpWins||0)+row('Поражения',player.pvpLosses||0)+title('Активные задания')+quests();
  else if(t==='online')h+='<input id="findPlayer" placeholder="Имя игрока" aria-label="Имя игрока"><p id="found"></p>'+link('leaderboard','Рейтинг');
@@ -136,10 +163,11 @@ window.placeRail=function(){
  queueMicrotask(render)
 };
 function choose(e){
- if(!listNames[currentTab]||e.target.closest('button'))return;
+ if((!listNames[currentTab]&&currentTab!=='bag')||e.target.closest('button'))return;
  const el=e.target.closest('.item');
  if(!el)return;
- selected[currentTab]=key(el);
+ if(currentTab==='bag')bagView=el.closest('#equipList')?'equip':'inv';
+ selected[currentTab==='bag'?bagView:currentTab]=key(el);
  if(!desktop.matches)rail.classList.add('opened');
  render()
 }
@@ -148,7 +176,7 @@ game.addEventListener('keydown',e=>{if(e.key==='Enter')choose(e);if(e.key==='Esc
 id('railOpen').onclick=()=>rail.classList.toggle('opened');
 id('railClose').onclick=()=>rail.classList.remove('opened');
 for(const [tab,node] of Object.entries({...listNames,quests:'quests',city:'folio',home:'homeInfo',online:'onlineList'})){
- new MutationObserver(()=>{if(currentTab===tab){if(tab==='online')filter();else render()}}).observe(id(node),{childList:true,subtree:tab==='quests'})
+ new MutationObserver(()=>{if(currentTab===tab||(currentTab==='bag'&&['inv','equip'].includes(tab))){if(tab==='online')filter();else render()}}).observe(id(node),{childList:true,subtree:tab==='quests'})
 }
 desktop.addEventListener('change',placeRail);
 placeRail();

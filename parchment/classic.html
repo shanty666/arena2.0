@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -95,7 +95,7 @@
 <dialog id="prefs"><h3>Настройки игры</h3><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
 <dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
 <dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
-<div class="tabs"><button class="tab" data-tab="city">Город</button><button class="tab" data-tab="home">Персонаж</button><button class="tab" data-tab="inv">Инвентарь</button><button class="tab" data-tab="equip">Экипировка</button></div>
+<div class="tabs"><button class="tab" data-tab="city">Город</button><button class="tab" data-tab="home">Персонаж</button><button class="tab" data-tab="bag">Рюкзак</button></div>
 <aside id="rail"><button id="railClose">Закрыть</button><section id="detail"></section></aside><button id="railOpen">Сводка</button><div id="city" class="panel hidden"><div id="pan"><div id="square">
 <button class="house arena" onclick="switchTab('fight')"><span>Арена</span></button>
 <button class="house palace" onclick="switchTab('quests')"><span>Замок</span></button>
@@ -178,11 +178,21 @@
     </div>
   </div>
 
-  <div id="inv" class="panel hidden"><h2>Инвентарь</h2><div id="invList"></div></div>
-  <div id="equip" class="panel hidden"><h2>Экипировка</h2><div id="equipList"></div></div>
+  <div id="bag" class="panel hidden">
+  <h2>Рюкзак</h2>
+  <div class="pack">
+    <section><h3>На герое <small id="wornCount"></small></h3>
+      <div id="equipList"></div><div id="slotInfo"></div>
+    </section>
+    <section><h3>В рюкзаке <small id="bagCount"></small></h3>
+      <div id="tools"><input type="search" id="itemSearch" placeholder="Найти вещь" aria-label="Найти вещь"><select id="kind" aria-label="Категория"><option value="">Все вещи</option><option value="arms">Оружие</option><option value="armor">Броня и щиты</option><option value="jewels">Украшения</option></select></div>
+      <div id="invList"></div><p id="noMatch" hidden>Ничего не найдено</p>
+      <button onclick="switchTab('shop')">В магазин</button> <button onclick="switchTab('forge')">В кузницу</button>
+    </section>
+  </div></div>
   <div id="forge" class="panel hidden">
     <h2>Кузница</h2>
-    <p style="color:#725333;font-size:13px;">Улучшай броню и щит материалами, добытыми в боях. Оружие точится свитками (вкладка Экипировка).</p>
+    <p style="color:#725333;font-size:13px;">Улучшай броню и щит материалами, добытыми в боях. Оружие точится свитками (Рюкзак → На герое).</p>
     <div id="forgeMaterials" style="margin:12px 0;padding:12px;background:#fff4da;border:1px solid #be965c;border-radius:4px;"></div>
     <div id="forgeList"></div>
   </div>
@@ -345,7 +355,7 @@ function crest(name){
 }
 function requestedTab(){
   var key=location.hash.slice(1);
-  return ["city","fight","shop","forge","leaderboard","quests","online","home","equip","inv"].includes(key)?key:"city";
+  return ["city","fight","shop","forge","leaderboard","quests","online","home","bag","equip","inv"].includes(key)?key:"city";
 }
 window.onhashchange=function(){if(player)switchTab(requestedTab());};
 var currentQuestTab = "daily";
@@ -1279,6 +1289,7 @@ function closeCreateModal(e) { if (player && e.target === document.getElementByI
 function closeCreateModalForce() { if (!player) return; document.getElementById("createOverlay").classList.add("hidden"); }
 
 function switchTab(tab) {
+  if(tab==="equip"||tab==="inv")tab="bag";
   if (!player) return;
   document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === tab); });
   currentTab = tab;
@@ -1475,8 +1486,7 @@ function renderTab() {
   if (!player) return;
   if (currentTab === "home") renderHome();
   if (currentTab === "fight") renderBattleScreen();
-  if (currentTab === "inv") renderInv();
-  if (currentTab === "equip") renderEquip();
+  if(currentTab==="bag"){renderEquip();renderInv();}
   if (currentTab === "forge") renderForge();
   if (currentTab === "shop") renderShop();
   if (currentTab === "quests") renderQuests();
@@ -2353,6 +2363,8 @@ function renderInv() {
     var div = document.createElement("div");
     div.className = "item" + (reqCheck.ok ? "" : " locked");
     var reqHtml = ""; div.dataset.index=idx;
+    div.dataset.kind=isWeapon(d)?'arms':(['earring','ring1','ring2','amulet'].includes(d.slot)?'jewels':'armor');
+    div.dataset.name=d.name;
     if (d.req) reqHtml = reqCheck.ok ? "<div class='req-ok'>✓ Требования: " + reqText(d) + "</div>" : "<div class='req-fail'>✗ Нужно: " + reqCheck.missing.join(", ") + "</div>";
     var extra = d.slot === "weapon" ? ("Урон " + d.dmgMin + "-" + d.dmgMax + " · Прочность " + d.dur + (d.twoHand ? " · 2Р" : "")) : bonusText(d.bonus);
     if (isWeapon(d)) extra += " · " + weaponNote(d);
@@ -2427,6 +2439,9 @@ function renderEquip() {
     } else content += "<div class='meta'>пусто</div></div><div></div>";
     div.innerHTML = content;
     div.insertAdjacentHTML("afterbegin",gearImage(d || {slot:s}));
+    div.classList.toggle("vacant",!inst);
+    div.setAttribute("role","button");
+    div.setAttribute("aria-label",div.innerText || div.textContent);
     list.appendChild(div);
   });
 }
@@ -4040,4 +4055,4 @@ setInterval(function() {
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="town.js?v=court"></script><script src="side.js"></script></body></html>
+<script src="town.js?v=court"></script><script src="side.js?v=bag8"></script></body></html>
