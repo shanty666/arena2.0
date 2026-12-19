@@ -1,0 +1,87 @@
+#square{background:none;isolation:isolate}
+#square:before,#weather{content:"";position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#square:before{background:url(square.webp) center/100% 100%;filter:var(--season,brightness(1)) var(--sun,brightness(1))}
+#square[data-season=winter]{--season:saturate(.38) brightness(1.23) contrast(.9)}
+#square[data-season=autumn]{--season:sepia(.32) hue-rotate(-14deg) saturate(1.25)}
+#square[data-season=spring]{--season:hue-rotate(10deg) brightness(1.04)}
+#square[data-time=night]{--sun:brightness(.58) saturate(.72)}
+#square[data-time=sunset]{--sun:sepia(.3) brightness(.93)}
+#arenaN{font-size:.82em}
+#royal #questBadge:not(.hidden){background:#a51e12;color:#fff4ab;position:absolute;top:-10px;right:-4px;box-shadow:0 0 7px orange}
+#popup{margin:auto;min-width:min(360px,92vw);max-width:min(94vw,610px);max-height:86dvh;overflow:auto;text-align:center;padding:20px;border:5px double #85532d;color:#4a2815;background:#fff2d6;font:15px/1.5 Georgia}
+#popup h3{margin:8px 22px 15px}
+#popup button,#game .social{margin:3px;padding:7px 10px}
+#popup .dismiss{position:absolute;right:4px;top:3px;padding:2px 8px}
+#popup table{width:100%;border-collapse:collapse}
+#popup td,#popup th{border:1px solid #c5a475;padding:7px}
+#popup .share{display:flex;width:95%;align-items:center;text-align:left;gap:12px}
+#popup .gear,.toolsLine .gear,.materials .gear{width:42px}
+#actions small{display:block}
+#notice{position:fixed;z-index:99999;bottom:15%;left:50%;transform:translateX(-50%);pointer-events:none;color:white;padding:10px 24px;border:3px double #ddc092;display:none}
+#notice.yes,#notice.no{display:block;background:#195344}
+#notice.no{background:#952d16}
+#prefs select{max-width:60%}
+#home #portrait{width:100%;margin:0;float:none;align-self:stretch;background:linear-gradient(#fbebc9e8,#ffefcfe6),url(square.webp) center/cover;text-align:center}
+#game #homeInfo{margin:0;padding:14px;background:#fff2dbbd;border:1px solid #ac8556;grid-column:2}
+#honours{grid-column:2;text-align:center;align-self:center}
+#home #portrait{grid-row:2/4}
+#home #portrait button{width:auto}
+#home #homeInfo .attributes{grid-template-columns:repeat(2,1fr)}
+#home .identity{display:flex;align-items:center;justify-content:center;gap:10px;font:bold 17px Georgia}
+.identity small{display:block;font:13px Arial;color:#83664d}
+#home .identity .picture{width:62px}
+.seal{display:inline-block;font:bold 14px Georgia;padding:6px;color:#846a50}
+.seal.earned{color:#7d250e;background:#f1d392;border:1px solid #a87d45}
+.fitting{display:grid;grid-template-columns:12% 1fr 12%;align-items:center;max-width:480px;margin:6px auto}
+#popup .fitting{width:min(360px,74vw)}
+.fitting .pin{display:block;margin:3px auto;border:1px solid #956036;background:#fff1cf}
+.fitting .pin.blank{opacity:.3}
+.fitting .pin .gear{width:100%!important}
+.mannequin{width:100%;max-height:440px}
+.panorama{height:clamp(146px,19vh,235px);position:relative;background:#412412;overflow:hidden;border:3px double #bb925c;display:flex;align-items:center;justify-content:end;margin-bottom:8px}
+.mural{position:absolute;inset:0 auto 0 0;width:68%;mask-image:linear-gradient(90deg,black 55%,transparent)}
+.seller{position:absolute;width:20%;left:0;top:0;bottom:0;display:grid;place-items:center;background:#472a19}
+.seller .picture{width:min(100%,18vh)}
+.words{position:relative;width:53%;padding:5px 12px;text-align:center;color:#fff3d4;background:#381904b8;text-shadow:0 1px 3px #241709}
+.words strong{font:bold 23px Georgia;color:#ffdf97}
+.words p{font-size:14px;margin:7px 0}
+#game .words button,#game .toolsLine button{padding:5px 10px;font-size:14px;margin:2px}
+#game #shop,#game #forge{background:linear-gradient(#fff0ccda,#f7e7ccee),url(square.webp) center/cover}
+.toolsLine,.materials{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px;border:1px solid #af9569;background:#fff5da}
+.materials span{padding:4px 12px;text-align:center;background:#ecd6ac;border:2px inset #fff0c1}
+.materials b{display:block}
+.toolsLine b{margin-right:auto}
+#game #fight .battle-grid{background:var(--place);isolation:isolate;padding:clamp(4px,1vw,22px);gap:10px;border:3px double #b49566}
+#game #fight .fighter-side{background:linear-gradient(#ffefd9e8 0%,#ffe8bf44 20%,#fff2db36 70%,#ffe8b5e8)!important;box-shadow:inset 0 0 44px #6033064d;border:1px solid #ffebc680!important}
+#game #fight .center-col{background:#fff1d2e8!important;box-shadow:0 3px 12px #29140155;align-self:center;border:3px double #784423!important;padding-block:6px}
+#game #fight:not(.in-round) .center-col:before{display:none}
+#game #fight .avatar{mix-blend-mode:normal;box-shadow:0 2px 22px #603b2855;mask-image:radial-gradient(ellipse,#000 58%,transparent 80%)}
+#game #fight .side-stats,#game #fight .side-header{background:#fff3dcd9;padding:3px 9px;border-radius:4px}
+#fight .flash{z-index:6;position:absolute;left:50%;top:33%;pointer-events:none;transform:translateX(-50%);background:#2d241d;color:white;border:2px solid #eabe7c;font:bold 17px Georgia;padding:4px 9px;white-space:nowrap;animation:hit 1s both}
+#fight .flash.fatal{background:#8c1d0f;color:#ffd675}
+#fight .effects:not(:empty){font:bold 14px Arial;background:#6c281a;color:#fff0c9;padding:3px}
+@keyframes hit{to{top:12%;opacity:.25}}
+.still *{animation:none!important;transition:none!important}
+.laugh{display:inline-block;vertical-align:middle;width:22px;height:22px}
+[data-nick]{cursor:pointer}
+[data-nick]:hover{text-decoration:underline}
+#game .social{font:13px Georgia;padding:5px 7px}
+.token .gear{margin:auto;width:86px!important}
+#chatOverlay .chat-input-row-mobile{align-items:center}
+@media(max-width:900px){
+#game .battle-grid .center-col{grid-column:1/-1}
+#home #homeInfo{margin:8px 0}
+#chatOverlay .chat-input-row-mobile{flex-wrap:wrap}
+#chatOverlay #chatInput{flex:1 1 45%}
+#game .words button,.words p{font-size:12px;padding:2px}
+.words strong{font-size:16px}
+.words{width:60%;padding:3px}
+#game .words button{padding:3px 4px}
+.panorama{height:175px}
+.mural{width:100%}
+#game #fight .side-header,#game #fight .side-stats{padding:2px}
+}
+#game #fight .fighter-side .side-stats{background:#ffefd4!important;color:#361e0d!important;padding:4px 10px!important;box-shadow:0 1px 5px #4227}
+.mural{bottom:auto;aspect-ratio:2;width:min(61%,77vh);min-height:100%}
+.seller{z-index:1;width:min(21%,25vh)}
+@media(max-width:720px){.mural{width:100%}.seller{width:36%}.words{width:63%}}

@@ -72,7 +72,7 @@ function inspect(tab){
  if(!items.length)return '<p>'+({forge:'Надень броню или щит для улучшения.',inv:'В рюкзаке пока пусто.'}[tab]||'В этом разделе пока нет предметов.')+'</p>'+link(tab==='forge'?'inv':'shop',tab==='forge'?'В рюкзак':'В магазин');
  const pick=items.find(n=>key(n)===selected[tab])||items.find(n=>n.dataset.slot&&player.equipment[n.dataset.slot])||items[0];
  for(const item of items){
-  item.tabIndex=0;item.title='Показать подробности';item.classList.toggle('chosen',item===pick)
+  item.tabIndex=0;const info=item.dataset.goods&&getTemplate(item.dataset.goods);item.title=info?[info.name,info.dmgMin?'Урон '+info.dmgMin+'–'+info.dmgMax:'',bonusText(info.bonus),reqText(info),info.price+' монет'].filter(Boolean).join(' · '):'Показать подробности';item.classList.toggle('chosen',item===pick)
  }
  const d=pick.dataset;
  if(d.potion||d.scroll){
@@ -87,6 +87,7 @@ function inspect(tab){
  const old=eq[slot], worn=old&&getTemplate(old.id);
  let h=gearImage(t)+'<strong>'+esc(t.name)+'</strong>';
  if(tab==='forge'){
+  if(window.workbench)window.workbench(slot);
   const lv=inst.craft||0,r=CRAFT_RECIPES[lv];
   if(!r)return h+'<p>Максимальное улучшение +3</p>';
   h+=row('Улучшение','+'+lv+' → +'+r.lv)+compare(inst,{...inst,craft:r.lv},slot)+title('Запас / нужно');
@@ -101,7 +102,7 @@ function inspect(tab){
  if(t.twoHand&&eq.shield)h+='<p class="loss">Освободи левую руку.</p>';
  if(t.slot==='shield'&&eq.weapon&&getTemplate(eq.weapon.id).twoHand)h+='<p class="loss">Сними двуручное оружие.</p>';
  if(isWeapon(t))h+='<p>Сравнение для правой руки. '+weaponNote(t)+'</p>';
- if(tab==='shop')h+=row('Цена',t.price)+row('Монеты',player.money)+row('После покупки',player.money>=t.price?player.money-t.price:'Не хватает '+(t.price-player.money));
+ if(tab==='shop')h+='<button id="tryKit" data-try="'+esc(t.id)+'">Примерить</button>'+row('Цена' ,t.price)+row('Монеты',player.money)+row('После покупки',player.money>=t.price?player.money-t.price:'Не хватает '+(t.price-player.money));
  return h+'<small>Выбери другую вещь для сравнения.</small>'
 }
 function key(n){return n.dataset.slot||n.dataset.goods||n.dataset.potion||n.dataset.scroll||n.dataset.index}
