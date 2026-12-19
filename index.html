@@ -678,7 +678,7 @@ function calcPlayerDmg() {
   dmg = Math.max(1, Math.floor(dmg * fl.dmgMult));
   if (skillState && skillState.pFx.rush) { dmg = Math.floor(dmg * 1.5); skillState.pFx.rush = false; }
   if (skillState && skillState.pFx.series) { dmg = Math.floor(dmg * 1.3); skillState.pFx.series = false; }
-  return dmg;
+  return dmg + eb.dmgBonus;
 }
 function calcEnemyDmg() {
   if (!enemy) return 0;
@@ -687,7 +687,7 @@ function calcEnemyDmg() {
   dmg += Math.floor(enemy.str * 0.5);
   if (skillState && skillState.eFx.rush) { dmg = Math.floor(dmg * 1.5); skillState.eFx.rush = false; }
   if (skillState && skillState.eFx.series) { dmg = Math.floor(dmg * 1.3); skillState.eFx.series = false; }
-  return dmg;
+  return dmg + combatBonus(enemy).dmgBonus;
 }
 function performMultiStrike(count, mult, icon) {
   if (!enemy || enemy.hp <= 0) return;
@@ -978,12 +978,15 @@ function timeoutSkip() {
     addLog("😵 <span class='heal'>Враг оглушён! Он тоже пропускает ход!</span>", "heal");
   } else {
     tryEnemySkill();
+    if (!enemy) return;
     if (enemy && enemy.hp > 0) {
       combatState.punishNextHit = PVP_PUNISH_MULT;
       strike(enemy, player, randomZone(), []);
+      combatState.punishNextHit = 1;
+      if (finishIfDead()) return;
     }
   }
-  if (player.hp <= 0) { defeat(); return; }
+
   renderBattleScreen();
   resetTurnDeadline();
   save();
@@ -1453,8 +1456,8 @@ function getFullCombatStats() {
   var effIntu = player.intu + eb.intu;
   var effEnd = player.end + eb.end;
   var wr = getWeaponRange(player);
-  var dmgMin = wr.min + Math.floor(effStr * 0.3);
-  var dmgMax = wr.max + Math.floor(effStr * 0.3);
+  var dmgMin = wr.min + Math.floor(effStr * 0.5) + eb.dmgBonus;
+  var dmgMax = wr.max + Math.floor(effStr * 0.5) + eb.dmgBonus;
   var crit = Math.min(55, effIntu * 0.4 + Math.floor(eb.crit / 10));
   var critMult = Math.min(3.0, 1.5 + effIntu * 0.02 + eb.critDmg);
   var dodge = Math.min(45, effAgi * 0.3 + Math.floor(eb.dodge / 10));
@@ -2649,16 +2652,9 @@ function makeBossEnemy() {
   var st = allocStats(budget, arch.weights);
   var eq = pickBossEquipment(arch.id);
 
-  var bonHp = 0;
-  ["head","chest","belt","legs","wrists","bracers","greaves","earring","amulet"].forEach(function(s) {
-    var inst = eq[s]; if (!inst) return;
-    var t = getTemplate(inst.id); if (!t || !t.bonus) return;
-    if (t.bonus.str)  st.str  += t.bonus.str;
-    if (t.bonus.agi)  st.agi  += t.bonus.agi;
-    if (t.bonus.intu) st.intu += t.bonus.intu;
-    if (t.bonus.end)  st.end  += t.bonus.end;
-    if (t.bonus.hpFlat) bonHp += t.bonus.hpFlat;
-  });
+  var bossBonus = calcEquipBonusFromMap(eq);
+  STAT_KEYS.forEach(function(key) { st[key] += bossBonus[key]; });
+  var bonHp = bossBonus.hpFlat;
 
   var w = eq.weapon ? getTemplate(eq.weapon.id) : null;
   var dmgMin = w ? w.dmgMin : 3;
@@ -2674,6 +2670,7 @@ function makeBossEnemy() {
     str: st.str, agi: st.agi, intu: st.intu, end: st.end,
     maxHp: hp, hp: hp,
     dmgMin: dmgMin, dmgMax: dmgMax,
+    equipBonus: bossBonus,
     bossEquipment: eq
   };
 }
@@ -2828,18 +2825,19 @@ document.getElementById("fightBtn").onclick = function() {
     if (skillState && skillState.pStun) { skillState.pStun = false; addLog("😵 <span class='dmg'>Ты оглушён! Пропускаешь ход!</span>", "dmg"); }
     else {
       playerAttack();
+      if (finishIfDead()) return;
       renderBattleScreen();
-      if (enemy === null) return;
-      if (enemy.hp <= 0) { victory(); return; }
     }
   }
   if (skillState && skillState.eStun) { skillState.eStun = false; addLog("😵 <span class='heal'>Враг оглушён! Пропускает ход!</span>", "heal"); }
   else {
     tryEnemySkill();
-    if (!enemy || enemy.hp <= 0) return;
+    if (!enemy) return;
+
     strike(enemy, player, randomZone(), blockZones);
+    if (finishIfDead()) return;
     renderBattleScreen();
-    if (player.hp <= 0) { defeat(); return; }
+
   }
   if (skillState) {
     if (skillState.pFx.shadow > 0) skillState.pFx.shadow--;
@@ -2855,7 +2853,25 @@ document.getElementById("fightBtn").onclick = function() {
   save();
 };
 function randomZone() { return ZONES[Math.floor(Math.random() * ZONES.length)]; }
-function randomTwoZones() { return ZONES.slice().sort(function() { return Math.random() - 0.5; }).slice(0, 2); }
+function randomTwoZones() {
+  var pool = ZONES.slice();
+  var first = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+  return [first, pool[Math.floor(Math.random() * pool.length)]];
+}
+
+var ARMOR_KEY = { "голова": "head", "грудь": "chest", "живот": "belly", "пояс": "belt", "ноги": "legs" };
+
+// У ботов основные характеристики уже включены в расчёт при создании.
+function combatBonus(fighter) {
+  return fighter === player ? getEquipBonus() : (fighter.equipBonus || calcEquipBonusFromMap(null));
+}
+
+function finishIfDead() {
+  if (!enemy) return true;
+  if (player.hp <= 0) { defeat(); return true; }
+  if (enemy.hp <= 0) { victory(); return true; }
+  return false;
+}
 
 function playerAttack() {
   if (!enemy || enemy.hp <= 0 || player.hp <= 0) return;
@@ -2864,14 +2880,14 @@ function playerAttack() {
 }
 function strike(att, def, zone, blocks, forcedDmg) {
   var isP = (att === player);
-  var eb = isP ? getEquipBonus() : (att.equipBonus || { str: 0, agi: 0, intu: 0, end: 0, crit: 0, critDmg: 0, dodge: 0, counter: 0, block: 0, antiCrit: 0, antiDodge: 0, hpFlat: 0, dmgBonus: 0, armorPierce: 0, parry: 0, dmgReduction: 0, zoneArmor: { head: 0, chest: 0, belly: 0, belt: 0, legs: 0 } });
-  var db = isP ? { str: 0, agi: 0, intu: 0, end: 0, crit: 0, critDmg: 0, dodge: 0, counter: 0, block: 0, antiCrit: 0, antiDodge: 0, hpFlat: 0, dmgBonus: 0, armorPierce: 0, parry: 0, dmgReduction: 0, zoneArmor: { head: 0, chest: 0, belly: 0, belt: 0, legs: 0 } } : (def.equipBonus || { str: 0, agi: 0, intu: 0, end: 0, crit: 0, critDmg: 0, dodge: 0, counter: 0, block: 0, antiCrit: 0, antiDodge: 0, hpFlat: 0, dmgBonus: 0, armorPierce: 0, parry: 0, dmgReduction: 0, zoneArmor: { head: 0, chest: 0, belly: 0, belt: 0, legs: 0 } });
+  var eb = combatBonus(att);
+  var db = combatBonus(def);
   var effAttStr = att.str + (isP ? eb.str : 0);
   var effAttIntu = att.intu + (isP ? eb.intu : 0);
   var effDefAgi = def.agi + (isP ? 0 : db.agi);
   var effDefEnd = def.end + (isP ? 0 : db.end);
-  var defDodgeBase = Math.min(45, effDefAgi * 0.3 + Math.floor((isP ? 0 : db.dodge) / 10));
-  var attAntiDodge = Math.min(40, effAttIntu * 0.3 + Math.floor((isP ? eb.antiDodge : 0) / 10));
+  var defDodgeBase = Math.min(45, effDefAgi * 0.3 + Math.floor(db.dodge / 10));
+  var attAntiDodge = Math.min(40, effAttIntu * 0.3 + Math.floor(eb.antiDodge / 10));
   var effDodge = Math.max(0, defDodgeBase - attAntiDodge);
   if (!isP) effDodge = Math.floor(effDodge * getFatigueLevel().dodgeMult);
   if (skillState) {
@@ -2888,9 +2904,9 @@ function strike(att, def, zone, blocks, forcedDmg) {
     } else {
       if (skillState && skillState.eBuild === "dodge") addCharge("enemy", 1);
     }
-    var counterChance = Math.min(25, effDefAgi * 0.3 + Math.floor((isP ? 0 : db.counter) / 3));
+    var counterChance = Math.min(25, effDefAgi * 0.3 + Math.floor(db.counter / 3));
     if (Math.random() * 100 < counterChance) {
-      var cDmg = Math.max(1, Math.floor(1 + def.str * 0.4));
+      var cDmg = Math.max(1, Math.floor(1 + (def.str + (def === player ? db.str : 0)) * 0.4));
       att.hp -= cDmg;
       addLog("<span class='counter'>⚡ " + fighterName(def) + " контрудар: " + cDmg + " урона!</span>");
     }
@@ -2904,9 +2920,9 @@ function strike(att, def, zone, blocks, forcedDmg) {
     var wr = getWeaponRange(att);
     dmg = wr.min + Math.floor(Math.random() * (wr.max - wr.min + 1)) + Math.floor(effAttStr * 0.5);
     if (isP) dmg = Math.max(1, Math.floor(dmg * getFatigueLevel().dmgMult));
-    if (isP && skillState && skillState.pFx.rush) dmg = Math.floor(dmg * 1.5);
-    if (isP && skillState && skillState.pFx.series) dmg = Math.floor(dmg * 1.3);
-    if (isP && eb.dmgBonus) dmg += eb.dmgBonus;
+    if (skillState && (isP ? skillState.pFx : skillState.eFx).rush) dmg = Math.floor(dmg * 1.5);
+    if (skillState && (isP ? skillState.pFx : skillState.eFx).series) dmg = Math.floor(dmg * 1.3);
+    if (eb.dmgBonus) dmg += eb.dmgBonus;
   }
   if (skillState && !isP && skillState.pFx.wall) {
     addLog("🛡️ <span class='heal'>Железная стена! Урон поглощён!</span>", "heal");
@@ -2923,12 +2939,12 @@ function strike(att, def, zone, blocks, forcedDmg) {
   var pierceActive = false;
   if (skillState && isP && skillState.pFx.pierce) { pierceActive = true; skillState.pFx.pierce = false; }
   if (skillState && !isP && skillState.eFx.pierce) { pierceActive = true; skillState.eFx.pierce = false; }
-  if (isP && eb.armorPierce > 0 && Math.random() * 100 < eb.armorPierce) {
+  if (eb.armorPierce > 0 && Math.random() * 100 < eb.armorPierce) {
     pierceActive = true;
     addLog("<span class='pierce-log'>🗡️ Пробитие брони сработало!</span>", "sys");
   }
-  var attCrit = Math.min(55, effAttIntu * 0.4 + Math.floor((isP ? eb.crit : 0) / 10));
-  var defAntiCrit = Math.min(40, effDefEnd * 0.3 + Math.floor((isP ? 0 : db.antiCrit) / 10));
+  var attCrit = Math.min(55, effAttIntu * 0.4 + Math.floor(eb.crit / 10));
+  var defAntiCrit = Math.min(40, effDefEnd * 0.3 + Math.floor(db.antiCrit / 10));
   var effCrit = Math.max(0, attCrit - defAntiCrit);
   var crit = false;
   if (skillState && isP && skillState.pFx.gCrit) { crit = true; skillState.pFx.gCrit = false; }
@@ -2937,7 +2953,7 @@ function strike(att, def, zone, blocks, forcedDmg) {
   if (!pierceActive && blocks.indexOf(zone) >= 0) {
     if (crit) {
       var halfDmg = Math.max(1, Math.floor(dmg * 0.5));
-      var critMult = Math.min(3.0, 1.5 + effAttIntu * 0.02 + (isP ? eb.critDmg : 0));
+      var critMult = Math.min(3.0, 1.5 + effAttIntu * 0.02 + eb.critDmg);
       var finalDmg = Math.floor(halfDmg * critMult);
       addLog("<div class='crit-log'>💥 " + fighterName(att) + " — <b>КРИТ</b> «" + zone + "»: <span class='pierce-log'>пробивает блок</span>, <span class='dmg'>" + finalDmg + "</span> урона!</div>");
       dmg = finalDmg;
@@ -2949,7 +2965,7 @@ function strike(att, def, zone, blocks, forcedDmg) {
       if (!isP && skillState && skillState.eBuild === "crit") addCharge("enemy", 1);
       if (isP) player.dailyProgress.crits = (player.dailyProgress.crits || 0) + 1;
     } else {
-      var blockPct = Math.min(50, effDefEnd * 0.5 + Math.floor((isP ? 0 : db.block) / 3));
+      var blockPct = Math.min(50, effDefEnd * 0.5 + Math.floor(db.block / 3));
       dmg = Math.max(1, Math.floor(dmg * (1 - blockPct / 100)));
       addLog(fighterName(att) + " → «" + zone + "»: <span class='heal'>блок</span>, <span class='dmg'>" + dmg + "</span> урона.");
       if (!isP) {
@@ -2962,7 +2978,7 @@ function strike(att, def, zone, blocks, forcedDmg) {
   } else {
     if (pierceActive) addLog("🗡️ <span class='epic'>Пронзание! Блок игнорируется!</span>", "sys");
     if (crit) {
-      var critMult2 = Math.min(3.0, 1.5 + effAttIntu * 0.02 + (isP ? eb.critDmg : 0));
+      var critMult2 = Math.min(3.0, 1.5 + effAttIntu * 0.02 + eb.critDmg);
       dmg = Math.floor(dmg * critMult2);
       var tc = isP ? document.getElementById("eSide") : document.getElementById("pSide");
       var ag = document.querySelector(".battle-grid");
@@ -3000,22 +3016,19 @@ function strike(att, def, zone, blocks, forcedDmg) {
   }
 
   /* ПАРИРОВАНИЕ защитника (шанс снизить урон на 50%) */
-  var parryChance = isP ? (db.parry || 0) : (player.equipment ? getEquipBonus().parry : 0);
+  var parryChance = db.parry;
   if (parryChance > 0 && Math.random() * 100 < parryChance) {
     dmg = Math.max(1, Math.floor(dmg * 0.5));
     addLog("<span class='heal'>🛡 " + fighterName(def) + " парирует! Урон снижен вдвое.</span>", "sys");
   }
 
   /* СНИЖЕНИЕ УРОНА от брони защитника */
-  var defenderBonus = isP ? null : getEquipBonus();
-  if (defenderBonus) {
-    if (defenderBonus.dmgReduction > 0) dmg = Math.max(1, dmg - defenderBonus.dmgReduction);
-    var za = (defenderBonus.zoneArmor && defenderBonus.zoneArmor[zone]) || 0;
-    if (za > 0) dmg = Math.max(1, dmg - za);
-  }
+  if (db.dmgReduction > 0) dmg = Math.max(1, dmg - db.dmgReduction);
+  var za = db.zoneArmor[ARMOR_KEY[zone]] || 0;
+  if (za > 0) dmg = Math.max(1, dmg - za);
 
-    /* Штраф за пропуск хода */
-  if (combatState && combatState.punishNextHit && combatState.punishNextHit !== 1) {
+  /* Штраф за пропуск хода */
+  if (!isP && combatState && combatState.punishNextHit && combatState.punishNextHit !== 1) {
     dmg = Math.floor(dmg * combatState.punishNextHit);
     addLog("<span class='dmg'>⚡ Штраф за пропуск хода: +20% урона!</span>", "sys");
     combatState.punishNextHit = 1;
