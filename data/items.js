@@ -339,7 +339,7 @@ var SHOP_TABLE = [
   { id: "p_ri_duha", name: "Роскошное кольцо свирепого духа", slot: "ring1", type: "jewelry", price: 35, dur: 25, minLvl: 5, req: { str: 30, end: 15 }, bonus: { dmgBonus: 3, str: 1 } },
   { id: "p_ri_voina3", name: "Кольцо безвольного воина", slot: "ring1", type: "jewelry", price: 35, dur: 25, minLvl: 5, req: { str: 20, end: 20 }, bonus: { critDmg: 0.03, dmgReduction: 4 } },
   { id: "p_ri_podzemelya", name: "Кольцо бесчестного обитателя подземелий", slot: "ring1", type: "jewelry", price: 35, dur: 25, minLvl: 5, req: { str: 20, end: 20 }, bonus: { antiCrit: 20, antiDodge: 18 } },
-  { id: "p_ri_voitelya", name: "Дорогой перстень странного воителя", slot: "ring1", type: "jewelry", price: 35, dur: 25, minLvl: 5, req: { agi: 30, end: 13 }, bonus: { antiCrit: 18, agi: 1 } },
+  { id: "p_ri_strannogo_voitelya", name: "Дорогой перстень странного воителя", slot: "ring1", type: "jewelry", price: 35, dur: 25, minLvl: 5, req: { agi: 30, end: 13 }, bonus: { antiCrit: 18, agi: 1 } },
   { id: "p_ri_strannika2", name: "Хорошо сохранившееся кольцо мертвого странника", slot: "ring1", type: "jewelry", price: 35, dur: 25, minLvl: 5, req: { agi: 30, end: 13 }, bonus: { antiCrit: 10, dodge: 15, counter: 2, hpFlat: 20 } },
   { id: "p_ri_giganta", name: "Древное кольцо бывалого великана", slot: "ring1", type: "jewelry", price: 35, dur: 25, minLvl: 5, req: { str: 30, end: 15 }, bonus: { dmgBonus: 2, dmgReduction: 2 } },
 
