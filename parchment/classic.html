@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -91,10 +91,10 @@
   }
 </script>
 <div id="game">
-  <header class="sky"><h1>Когда есть<br>время</h1></header>
+  <header class="sky"><h1>Когда есть<br>время</h1><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label></header>
   <div id="folio">Классика</div>
   <div class="tabs" aria-label="Разделы игры">
-    <div class="tab active" data-tab="home">Персонаж</div>
+    <div class="tab" data-tab="city">Город</div><div class="tab active" data-tab="home">Персонаж</div>
     <div class="tab" data-tab="fight">Арена</div>
     <div class="tab" data-tab="quests">Квесты<span id="questBadge" class="badge hidden">!</span></div>
     <div class="tab" data-tab="inv">Инвентарь</div>
@@ -105,7 +105,7 @@
 <div class="tab" data-tab="leaderboard">Рейтинг</div>
   </div>
 
-  <div id="home" class="panel">
+  <div id="city" class="panel hidden"><h2>Городская площадь</h2><div id="townMap"></div><div id="streets"></div></div><div id="home" class="panel">
     <h2>Мой персонаж</h2><div id="portrait"></div>
     <div id="homeInfo"></div>
     <div id="dailyRewardSection"></div>
@@ -274,7 +274,7 @@
     <button class="modal-close" onclick="closeCreateModalForce()">&times;</button>
     <div class="brand">Когда есть время</div><h3>Создание бойца</h3>
     <button id="sample" onclick="sampleHero()">Играть за Ладу · 5 уровень</button>
-    <p style="color:#983412;font-size:13px;margin-bottom:12px;">Отдельное тестовое сохранение</p>
+    <p style="color:#205678;font-size:13px;margin-bottom:12px;">Отдельное тестовое сохранение</p>
     <p class="or">или создай своего бойца</p><p>Имя: <input type="text" id="nameInput" maxlength="16"></p>
     <p>Пол: <select id="genderInput" onchange="renderCreateAvatars()"><option value="М">Мужской</option><option value="Ж">Женский</option></select></p>
     <p>Возраст: <input type="number" id="ageInput" min="14" max="99" value="25" style="width:80px;"></p>
@@ -339,6 +339,12 @@ var attackZones = [], blockZones = [];
 var newStats = { str: 1, agi: 1, intu: 1, end: 1 };
 var left = 12;
 var currentTab = "home";
+function crest(name){
+  var h=Array.from(String(name)).reduce(function(n,c){return (n*31+c.codePointAt(0))>>>0},0);
+  var k=h%3, a=Math.floor(h/3)%3;
+  var title="Клан «"+["Соколы","Стражи","Рыси"][k]+"» · "+["Свет","Равновесие","Тьма"][a]+" · демо";
+  return '<span class="arms" title="'+title+'" aria-label="'+title+'"><i style="background:'+["#933429","#205875","#276146"][k]+'">'+["✧","✚","◆"][k]+'</i>'+["☀︎","◈","☾"][a]+'</span>';
+}
 function requestedTab(){
   var key=location.hash.slice(1);
   return Array.from(document.querySelectorAll(".tab")).some(function(t){return t.dataset.tab===key;}) ? key : "home";
@@ -1076,7 +1082,7 @@ function showHistory() {
     var day = d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
     if (day !== lastDay) { html += "<div class='hist-day'>─── " + day + " ───</div>"; lastDay = day; }
     var time = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-    var res = b.result === "win" ? "<span style='color:#16604d;font-weight:bold'>ПОБЕДА</span>" : "<span style='color:#983412;font-weight:bold'>ПОРАЖЕНИЕ</span>";
+    var res = b.result === "win" ? "<span style='color:#16604d;font-weight:bold'>ПОБЕДА</span>" : "<span style='color:#205678;font-weight:bold'>ПОРАЖЕНИЕ</span>";
     var icon = b.type === "duel" ? "⚔ Дуэль" : "🗡 Бой";
     html += "<details class='hist-entry'><summary>" + time + " · " + icon + ": <b>" + b.enemy + "</b> — " + res + " (" + b.rounds + " раундов)</summary><div class='hist-events'>" + b.events.join("<br>") + "</div></details>";
   });
@@ -1336,8 +1342,8 @@ function showPlayerCard() {
     "<div class='modal-stat'><span class='label'>Ловкость</span><span class='value'>" + player.agi + "</span></div>" +
     "<div class='modal-stat'><span class='label'>Интуиция</span><span class='value'>" + player.intu + "</span></div>" +
     "<div class='modal-stat'><span class='label'>Выносливость</span><span class='value'>" + player.end + "</span></div>" +
-    "<div class='modal-stat'><span class='label'>💥 Крит</span><span class='value' style='color:#983412'>" + cs.critText + "% (x" + cs.critMult.toFixed(2) + ")</span></div>" +
-    "<div class='modal-stat'><span class='label'>🎯 Бонус урона</span><span class='value' style='color:#983412'>+" + cs.dmgBonus + "</span></div>" +
+    "<div class='modal-stat'><span class='label'>💥 Крит</span><span class='value' style='color:#205678'>" + cs.critText + "% (x" + cs.critMult.toFixed(2) + ")</span></div>" +
+    "<div class='modal-stat'><span class='label'>🎯 Бонус урона</span><span class='value' style='color:#205678'>+" + cs.dmgBonus + "</span></div>" +
     "<div class='modal-stat'><span class='label'>🗡️ Пробитие брони</span><span class='value' style='color:#904311'>" + cs.armorPierce + "%</span></div>" +
     "<div class='modal-stat'><span class='label'>🛡 Парирование</span><span class='value' style='color:#16604d'>" + cs.parry + "%</span></div>" +
     "<div class='modal-stat'><span class='label'>🔰 Снижение урона</span><span class='value'>−" + cs.dmgReduction + "</span></div>" +
@@ -1382,7 +1388,7 @@ function showEquipList() {
     if (curDur <= 0) {
       statusStr += " <span style='color:#a92b1c'>[СЛОМАНО]</span>";
     } else if (curDur < maxDur * 0.3) {
-      statusStr += " <span style='color:#983412'>[" + curDur + "/" + maxDur + "]</span>";
+      statusStr += " <span style='color:#205678'>[" + curDur + "/" + maxDur + "]</span>";
     } else {
       statusStr += " <span style='color:#16604d'>[" + curDur + "/" + maxDur + "]</span>";
     }
@@ -1574,7 +1580,7 @@ function durColor(cur, max) {
 }
 function fighterName(f) {
   if (f === player) return "<b style='color:#862d19'>" + esc(player.name) + "</b>";
-  return "<b style='color:#983412'>" + esc(f.name) + "</b>";
+  return "<b style='color:#205678'>" + esc(f.name) + "</b>";
 }
 
 /* === БОЕВОЙ ЭКРАН === */
@@ -1719,7 +1725,7 @@ function renderBattleScreen() {
   updateFolio();
   tickHpRegen();
   renderLocationTabs();
-  document.getElementById("pHeader").innerHTML = "<span style='color:#862d19'>" + esc(player.name) + "</span> [" + player.level + "] <span class='hp-num'>(" + player.hp + "/" + player.maxHp + ")</span>";
+  document.getElementById("pHeader").innerHTML = crest(player.name)+ "<span style='color:#862d19'>" + esc(player.name) + "</span> [" + player.level + "] <span class='hp-num'>(" + player.hp + "/" + player.maxHp + ")</span>";
   document.getElementById("pHpBar").style.width = Math.max(0, player.hp / player.maxHp * 100) + "%";
   document.getElementById("pHpText").textContent = player.hp + "/" + player.maxHp;
   document.getElementById("pDoll").innerHTML = dollHtml(player.equipment, player.name, false, getPlayerAvatar(), "player");
@@ -1733,7 +1739,7 @@ function renderBattleScreen() {
     if (isDuel) headerBadges += "<span class='duel-badge'>⚔ PVP</span> ";
     if (enemy.isBoss) headerBadges += "<span class='boss-badge'>👑 БОСС</span> ";
     if (enemy.isElite) headerBadges += "<span class='elite-badge'>⭐ ЭЛИТА</span> ";
-    document.getElementById("eHeader").innerHTML = (headerBadges ? headerBadges + "<br>" : "") + "<span style='color:#983412'>" + esc(enemy.name) + "</span> [" + player.level + "] <span class='hp-num'>(" + Math.max(0, enemy.hp) + "/" + enemy.maxHp + ")</span>";
+    document.getElementById("eHeader").innerHTML = crest(enemy.name)+ (headerBadges ? headerBadges + "<br>" : "") + "<span style='color:#205678'>" + esc(enemy.name) + "</span> [" + player.level + "] <span class='hp-num'>(" + Math.max(0, enemy.hp) + "/" + enemy.maxHp + ")</span>";
     document.getElementById("eHpBar").style.width = Math.max(0, enemy.hp / enemy.maxHp * 100) + "%";
     document.getElementById("eHpText").textContent = Math.max(0, enemy.hp) + "/" + enemy.maxHp;
     var eEquip = enemy.bossEquipment || enemy.equipMap || (isDuel ? player.equipment : null);
@@ -1860,7 +1866,7 @@ function renderHome() {
     "<div style='color:#862d19;font-weight:bold;margin-bottom:8px;'>⚔ Боевые показатели</div>" +
     "<div class='combat-stats-grid'>" +
     "<span class='cs-label'>Урон:</span><span class='cs-val'>" + cs.damageText + (w && (getTemplate(w.id) || {}).twoHand ? " (2Р)" : "") + "</span>" +
-    "<span class='cs-label'>💥 Крит:</span><span class='cs-val' style='color:#983412'>" + cs.critText + "% (x" + cs.critMult.toFixed(2) + ")</span>" +
+    "<span class='cs-label'>💥 Крит:</span><span class='cs-val' style='color:#205678'>" + cs.critText + "% (x" + cs.critMult.toFixed(2) + ")</span>" +
     "<span class='cs-label'>💨 Уворот:</span><span class='cs-val' style='color:#16604d'>" + cs.dodge.toFixed(1) + "%</span>" +
     "<span class='cs-label'>⚡ Контрудар:</span><span class='cs-val' style='color:#734574'>" + cs.counter.toFixed(1) + "%</span>" +
     "<span class='cs-label'>🛡 Блок крита:</span><span class='cs-val'>" + cs.block.toFixed(1) + "%</span>" +
@@ -1868,7 +1874,7 @@ function renderHome() {
     "<span class='cs-label'>🎯 Анти-уворот:</span><span class='cs-val'>" + cs.antiDodge.toFixed(1) + "%</span>" +
     "<span class='cs-label'>🗡️ Пробитие брони:</span><span class='cs-val' style='color:#904311'>" + cs.armorPierce + "%</span>" +
     "<span class='cs-label'>🛡 Парирование:</span><span class='cs-val' style='color:#16604d'>" + cs.parry + "%</span>" +
-    "<span class='cs-label'>🎯 Бонус урона:</span><span class='cs-val' style='color:#983412'>+" + cs.dmgBonus + "</span>" +
+    "<span class='cs-label'>🎯 Бонус урона:</span><span class='cs-val' style='color:#205678'>+" + cs.dmgBonus + "</span>" +
     "<span class='cs-label'>🔰 Снижение урона:</span><span class='cs-val'>−" + cs.dmgReduction + "</span>" +
     "<span class='cs-label'>Зон блока:</span><span class='cs-val'>" + maxBlockZones() + (hasShield() ? " (🛡)" : "") + "</span>" +
     "</div></div>";
@@ -1878,7 +1884,7 @@ function renderHome() {
   document.getElementById("homeButtons").innerHTML =
     "<button onclick='showXpTable()'>📊 Таблица опыта</button>" +
     "<button onclick='showHistory()'>📜 История боёв</button>" +
-    "<button onclick='openCreateModal()' style='background:#5a1a1a;border-color:#a5281e;color:#983412;'>Новый персонаж</button>";
+    "<button onclick='openCreateModal()' style='background:#5a1a1a;border-color:#a5281e;color:#205678;'>Новый персонаж</button>";
   updateQuestBadge();
 }
 
@@ -2258,7 +2264,7 @@ function renderShop() {
       var owned = (player.potions && player.potions[p.id]) || 0;
       var div = document.createElement("div");
       div.className = "item" + ((locked || player.money < p.price) ? " locked" : "");
-      div.innerHTML = "<div><span style='font-size:20px'>" + p.icon + "</span> <b>" + p.name + "</b> " + (owned > 0 ? "<span class='meta'>(есть: " + owned + ")</span>" : "") + "<div class='meta'>" + p.desc + " · " + p.price + " монет · только вне боя" + (locked ? " · <span style='color:#983412'>нужен " + p.minLvl + " ур.</span>" : "") + "</div></div><div><button onclick='buyPotion(\"" + p.id + "\")'" + ((locked || player.money < p.price) ? " disabled" : "") + ">Купить</button></div>";
+      div.innerHTML = "<div><span style='font-size:20px'>" + p.icon + "</span> <b>" + p.name + "</b> " + (owned > 0 ? "<span class='meta'>(есть: " + owned + ")</span>" : "") + "<div class='meta'>" + p.desc + " · " + p.price + " монет · только вне боя" + (locked ? " · <span style='color:#205678'>нужен " + p.minLvl + " ур.</span>" : "") + "</div></div><div><button onclick='buyPotion(\"" + p.id + "\")'" + ((locked || player.money < p.price) ? " disabled" : "") + ">Купить</button></div>";
       div.insertAdjacentHTML("afterbegin",gearImage({slot:"potion"}));
     list.appendChild(div);
     });
@@ -2833,7 +2839,7 @@ document.getElementById("duelBtn").onclick = function() {
 
     if (enemy.isHigherLevel) {
       status.innerHTML = "Соперник <b>" + esc(enemy.name) + "</b> получил запрос на бой.<br>" +
-        "<span style='color:#983412'>Ждём ответа: <b id='pvpWaitSeconds'>20</b> сек.</span>";
+        "<span style='color:#205678'>Ждём ответа: <b id='pvpWaitSeconds'>20</b> сек.</span>";
       var waitLeft = 20;
       var tickTimer = setInterval(function() {
         waitLeft--;
@@ -2852,7 +2858,7 @@ document.getElementById("duelBtn").onclick = function() {
           status.innerHTML = "<span style='color:#16604d'>Соперник принял бой!</span>";
           setTimeout(startPvPFight, 700);
         } else if (roll < 0.90) {
-          status.innerHTML = "<span style='color:#983412'>Соперник отказался от боя.</span><br>" +
+          status.innerHTML = "<span style='color:#205678'>Соперник отказался от боя.</span><br>" +
             "<span style='color:#725333;font-size:12px'>Можно искать нового</span>";
           setTimeout(function() {
             if (document.getElementById("pvpSearchOverlay").classList.contains("hidden")) return;
@@ -2860,7 +2866,7 @@ document.getElementById("duelBtn").onclick = function() {
             setTimeout(function() { alert("Соперник отказался. Нажми PvP, чтобы найти нового."); }, 200);
           }, 1500);
         } else {
-          status.innerHTML = "<span style='color:#983412'>Соперник не ответил (таймаут).</span><br>" +
+          status.innerHTML = "<span style='color:#205678'>Соперник не ответил (таймаут).</span><br>" +
             "<span style='color:#725333;font-size:12px'>Можно искать нового</span>";
           setTimeout(function() {
             if (document.getElementById("pvpSearchOverlay").classList.contains("hidden")) return;
@@ -3295,6 +3301,7 @@ function addLog(html, cls) {
   var div = document.createElement("div");
   if (cls) div.className = cls;
   div.innerHTML = html;
+  if(!cls) div.className=/блок/i.test(div.textContent)?"guarded":/увернул|уклон|уворот/i.test(div.textContent)?"dodged":/побед|получено/i.test(div.textContent)?"won":"";
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
@@ -3523,7 +3530,7 @@ function renderOnline() {
     html += "<div class='online-row" + (p.isMe ? " me" : "") + "'>" +
       "<span class='online-rank'>[" + (i + 1) + "]</span>" +
       "<span class='online-arch'>" + icon + "</span>" +
-      "<span class='online-name'>" + esc(p.name) + "</span>" +
+      crest(p.name)+"<span class='online-name'>" + esc(p.name) + "</span>" +
       "<span class='online-lvl'>[" + p.level + "]</span>" +
       "<span class='online-gender'>" + gIcon + "</span>" +
       "</div>";
@@ -3669,7 +3676,7 @@ function chatRenderMessages() {
     var cls = "chat-message";
     if (m.channel === "system") cls += " system";
     if (m.channel === "pm") cls += " pm";
-    var author = isMe ? "Ты" : esc(m.from);
+    var author = (m.channel==="system"?"":crest(m.from)) + (isMe ? "Ты" : esc(m.from));
     var prefix = (m.channel === "pm" && m.to) ? ("→ " + esc(m.to) + ": ") : "";
     html += "<div class='" + cls + "'>" +
       "<span class='cm-author" + (isMe ? " me" : "") + "'>" + author + "</span>" +
@@ -3715,14 +3722,14 @@ function switchChatTab(tab) {
 }
 
 function docked() {
-  return currentTab==="fight" && !!player && window.innerWidth>800;
+  return (currentTab==="fight" || currentTab==="city") && !!player && window.innerWidth>800;
 }
 function syncDock(){
   var box=document.getElementById("chatOverlay");
   if(!box)return;
   var on=docked();
   if(on){
-    document.getElementById("fight").appendChild(box);
+    document.getElementById(currentTab).appendChild(box);
     box.classList.add("dock");
     box.classList.remove("hidden");
     CHAT_OPEN=true;
@@ -3900,7 +3907,7 @@ function renderChatOnlineList() {
       
       html += "<div class='online-player-row" + (p.isMe ? " me" : "") + "' " +
               "onclick=\"startPMWith('" + safeName.replace(/'/g, "\\'") + "')\">" +
-              "<span class='online-player-icon'>" + icon + "</span>" +
+              crest(p.name) +
               "<span class='online-player-name'>" + safeName + "</span>" +
               "</div>";
     });
@@ -3977,9 +3984,9 @@ setInterval(function() {
 
 <!-- Само окно чата (теперь оно не внизу страницы, а поверх всего) -->
 <div id="chatOverlay" class="chat-modal hidden" onclick="closeChat(event)">
-<div class="chat-window-mobile" onclick="event.stopPropagation()">
+<div id="grip" role="separator" aria-label="Высота чата" title="Потяни вверх или вниз. Двойной щелчок — сброс" tabindex="0"></div><div class="chat-window-mobile" onclick="event.stopPropagation()">
   <div class="chat-header-mobile">
-    <span class="chat-title">Чат арены · симуляция</span>
+    <span class="chat-title">Общий чат · симуляция</span>
     <button class="chat-close-mobile" onclick="closeChatForce()">&times;</button>
   </div>
 <div class="chat-body-split">
@@ -4034,4 +4041,4 @@ setInterval(function() {
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-</body></html>
+<script src="town.js"></script></body></html>
