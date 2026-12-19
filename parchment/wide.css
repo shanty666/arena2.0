@@ -99,7 +99,7 @@ body:has(.dock) #chatFloatingBtn{display:none}
 #game .tabs .tab,#game:has(#fight:not(.hidden)) .tab{font-size:15px;padding:5px 2px}
 #game #folio{font-size:14px}
 }
-@media(min-width:1550px){
+@media(min-width:1400px){
 #game:has(#fight:not(.hidden)){--rail:clamp(52px,7vh,72px);display:flex;flex-direction:column;min-height:100dvh}
 #game #fight:not(.hidden){flex:1;display:grid;grid-template-columns:37fr 39fr 24fr;gap:6px;grid-template-rows:auto 24px minmax(160px,1fr)}
 #fight>h2,#fight:not(.in-round) #eSide{display:none}
@@ -138,7 +138,7 @@ body:has(.dock) #chatFloatingBtn{display:none}
 #fight .dock .chat-messages-mobile *{font-size:inherit!important}
 #fight .dock .chat-messages-mobile{line-height:1.45;padding:8px}
 }
-@media(min-width:1550px){
+@media(min-width:1400px){
 #fight .doll .edge{height:min(var(--rail),calc(16.666% - 4px));top:calc(50% + (var(--i) - 3.5)*min(16.666%,var(--rail) + 4px));transform:translateY(-50%)}
 #fight .doll .avatar{margin:8px auto}
 #fight .fighter-side{justify-content:center}
