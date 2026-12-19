@@ -46,6 +46,7 @@ function switchLocation(id) {
 }
 function renderCenter() {
   if(window.stage)window.stage();
+  ArenaUI.sync();
   var c = document.getElementById("centerCol");
   document.getElementById("fight").classList.toggle("in-round",!!enemy);
   if (!enemy) {
@@ -152,7 +153,7 @@ function renderBattleScreen() {
       duelBtn.title = "";
     }
     skillState = null;
-    if(isArena)arena13.lobby(document.getElementById("centerCol"));
+    if(isArena){arena13.lobby(document.getElementById("centerCol"));ArenaUI.lobby()}
   }
 }
 function renderFightTop() { renderBattleScreen(); }

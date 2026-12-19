@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=15"><link rel="stylesheet" href="exchange.css?v=15"><link rel="stylesheet" href="modules/combat/skin.css"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=15"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=17"><link rel="stylesheet" href="modules/ui/components.css"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -91,7 +91,7 @@
   }
 </script>
 <dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
-<header id="crown"><strong>♜ Когда есть время</strong><span id="matchTitle"></span><div id="folio"></div><time id="clock"></time><button onclick="document.getElementById('prefs').showModal()">⚙ Настройки</button><button id="leave">Выход</button></header>
+<header id="crown"><strong>♜ Когда есть время</strong><span id="matchTitle"></span><div id="folio"></div><time id="clock"></time><button onclick="document.getElementById('prefs').showModal()"><span class="prefsText">⚙ Настройки</span></button><button id="leave">Выход</button></header>
 <dialog id="prefs"><h3>Настройки игры</h3><label><input id="beep15" type="checkbox"> Сигнал за 5 секунд до пропуска</label><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
 <dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
 <dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
@@ -301,7 +301,7 @@
 
 <script src="data/items.js"></script>
 <script src="data/balance.js"></script>
-<button id="warning15"></button><script src="arena.js?v=15"></script><script src="modules/combat/exchanges.js"></script>
+<button id="warning15"></button><script src="arena.js?v=15"></script><script src="modules/ui/components.js"></script><script src="modules/combat/exchanges.js?v=17"></script>
 <script src="modules/core.js"></script>
 <script src="modules/combat/skills.js"></script>
 <script src="modules/combat/weapons.js"></script>
@@ -310,7 +310,7 @@
 <script src="modules/combat/clock.js"></script>
 <script src="modules/profile.js"></script>
 <script src="modules/equipment.js"></script>
-<script src="modules/combat/view.js"></script>
+<script src="modules/combat/view.js?v=17"></script>
 <script src="modules/home.js"></script>
 <script src="modules/quests.js"></script>
 <script src="modules/shop.js"></script>
@@ -321,7 +321,7 @@
 <script src="modules/combat/results.js"></script>
 <script src="modules/ranking.js"></script>
 <script src="modules/community.js"></script>
-<script src="modules/chat.js"></script>
+<script src="modules/chat.js?v=17"></script>
 <!-- Плавающая кнопка чата -->
 <div id="chatFloatingBtn" class="chat-floating-btn" role="button" aria-label="Чат" onclick="toggleChatWindow()">
   <span class="chat-float-icon">💬</span>
@@ -386,4 +386,4 @@
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="town.js?v=court"></script><script src="side.js?v=15"></script><script src="life.js?v=15"></script></body></html>
+<script src="town.js?v=court"></script><script src="side.js?v=15"></script><script src="life.js?v=17"></script></body></html>

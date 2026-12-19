@@ -110,7 +110,7 @@ function switchChatTab(tab) {
 }
 
 function docked() {
-  return (currentTab==="fight" || currentTab==="city") && !!player && window.innerWidth>(document.getElementById("fight").classList.contains("multi")?1099:800);
+  return (currentTab==="fight" || currentTab==="city") && !!player && window.innerWidth>(document.getElementById("fight").matches(".multi,.solo")?1099:800);
 }
 function syncDock(){
   var box=document.getElementById("chatOverlay");

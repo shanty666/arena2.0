@@ -53,7 +53,7 @@ function draw(t){
 }
 weather();setInterval(weather,60000);
 setInterval(()=>{if(!quiet&&!document.hidden&&currentTab==='city')draw(performance.now()/1000)},65);
-const scene=n=>'url(scenes.webp) '+(n%2*100)+'% '+(Math.floor(n/2)*100/3)+'% / 200% 400%';
+const scene=n=>'url('+new URL('scenes.webp',document.baseURI).href+') '+(n%2*100)+'% '+(Math.floor(n/2)*100/3)+'% / 200% 400%';
 window.stage=()=>{
  const n=Math.max(0,LOCATIONS.findIndex(l=>l.id===currentLocation));
  $('fight').style.setProperty('--place',scene(n));

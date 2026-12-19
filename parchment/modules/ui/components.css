@@ -1,0 +1,138 @@
+:root{
+ --wine:#700d11;--brass:#ad7735;--ivory:#fff2db;
+ --frame:inset 0 0 0 1px #ffebac,inset 0 0 0 3px #be873c,inset 0 0 0 4px #43230c,0 1px 2px #40200680;
+ --paper:linear-gradient(110deg,#fffcf399,#f4d29e33),#f9e9d1;
+}
+:root{
+ --gold-green:linear-gradient(#50923b,#116328 36%,#00390f 84%,#287320);
+ --gold-red:linear-gradient(#ab2830,#811219 40%,#540410 85%,#901111);
+ --gold-blue:linear-gradient(#245184,#102c59 66%,#173f75);
+ --gold-cream:linear-gradient(#fff9e6,#f3ddae 60%,#dfb975)
+}
+#game #fight.foyer :is(.arenaList button[data-mode],:where(#createRoom,#newEnemyBtn),.register [data-join]),#game #fight.solo #fightBtn,#roomDialog #roomForm button:first-of-type,.gold-action{
+ border:1px solid #502e12!important;border-radius:6px!important;box-shadow:var(--frame)!important;background:var(--gold-green)!important;color:#fff4d5!important;font:bold 17px Georgia!important;padding:8px 13px!important;text-shadow:1px 1px 2px #351708!important}
+#game #fight.foyer .arenaList button[data-mode]{background:var(--gold-cream)!important;color:#631c0d!important;text-shadow:0 1px #fffbee!important}
+#game #fight.foyer .arenaList button[data-mode]:is(:hover,[aria-pressed=true]){background:var(--gold-red)!important;color:#fff7d9!important;text-shadow:1px 1px #310600!important}
+#game #fight.foyer .arenaList button[data-mode][aria-pressed=true]:before{content:'❧  ';color:#f7ce75}
+#game #fight.foyer .arenaList button[data-mode][aria-pressed=true]:after{content:'  ☙';color:#f7ce75}
+#game #fight.foyer .register [data-join]{font-size:14px!important;padding:6px 12px!important}
+#game #fight.foyer :is(.center-col,#locationTabs),.paper-card{background:var(--paper)!important;border:3px double #926034;border-radius:6px;box-shadow:0 2px 6px #47271061}
+#game #fight.foyer .arenaList{gap:6px;width:96%}
+#game #fight.foyer .arenaList h3{display:flex;justify-content:space-between;align-items:center;font:bold 24px Georgia;color:#780d11}
+#game #fight.foyer .arenaList h3 button{font:14px Georgia!important;padding:6px 10px!important}
+#game #fight.foyer .arenaList p{margin:2px;text-align:center}
+#game #fight.foyer .register>header,.ribbon{background:var(--gold-blue);color:#fff3dc;border:3px double #e1af55;padding:4px 8px}
+#game #fight.foyer .register article header{background:linear-gradient(#f6e7c8,#ead1a0);color:#5d2411}
+#game #fight.foyer .register article{box-shadow:0 2px 3px #55280638}
+#game #fight.foyer[data-place=arena] .battle-grid{background:linear-gradient(#fff3dc22,#ffffff00),url(../combat/arena.webp) center/cover}
+#game #fight.solo:not([data-place=arena]) .battle-grid{background:var(--place)}
+#game #fight.foyer #pSide{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;position:relative;isolation:isolate;overflow:hidden;padding:0;min-height:0;background:none!important;border:none}
+#game #fight.foyer #pSide :is(.avatar,.edge,.side-stats,.doll-equip-btn){display:none!important}
+#game #fight.foyer #pHeader{font:bold 23px Georgia;color:var(--wine);background:#fff1dce8;border:3px double #91571d;border-radius:5px;padding:4px 20px;margin-top:8px}
+#game #fight.foyer #pSide .hpbar{width:55%;height:20px;margin-top:3px}
+#game #fight.foyer #pDoll,#game #fight.foyer .doll{display:contents}
+#game #fight.foyer #pDoll:before{content:'';position:absolute;inset:auto 0 0;margin:auto;height:calc(100% - 78px);aspect-ratio:.5;background:url(../combat/heroes.webp) 0 0/300% 100%;scale:1.28;transform-origin:top center}
+#game #fight.foyer #pDoll[data-art="2"]:before{background-position:100% 0}
+#game #fight.solo #sheet15 [data-ex=showTeams],#game #fight.solo #logFilters,#game #fight.solo .duelName{display:none!important}
+#game #fight.solo .roundLine{display:flex;justify-content:center;align-items:center;gap:12px;background:var(--gold-blue);color:#fff1d2;font:bold 20px Georgia;box-shadow:var(--frame);border-radius:6px;padding:8px;margin:0 0 5px}
+#game #fight.solo .roundLine:has(.warn){background:var(--gold-red)}
+#game #fight.solo #turnTimer{font:bold 28px Georgia;color:#fff4da;background:none;padding:0}
+#game #fight.solo #skillPanel{display:flex;gap:4px;margin:5px 0}
+#game #fight.solo .move{flex:1;min-width:0;padding:4px 1px;overflow-wrap:anywhere}
+#game #fight.solo #fightBtn:disabled{opacity:.68}
+#game #fight.solo #fightBtn:not(:disabled):hover{filter:brightness(1.2)}
+@media(min-width:1100px){
+#game #fight.solo:not(.hidden){grid-template-rows:0 minmax(0,1fr) var(--dockH)}
+#game #fight.foyer .battle-grid{grid-template-columns:52% 48%;min-height:0;align-items:stretch}
+#game #fight.foyer .center-col{align-self:center;max-height:100%;height:auto;min-height:0;padding:10px 4px;overflow:auto}
+#game #fight.foyer.wide17[data-place=arena] .battle-grid{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
+#game #fight.foyer.wide17[data-place=arena] .center-col{grid-area:2/1/3/2;width:100%;padding:4px}
+#game #fight.foyer.wide17 .arenaList{grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:3px;align-items:center}
+#game #fight.foyer.wide17 .arenaList h3{grid-column:1/-1;margin:0 6px;font-size:19px}
+#game #fight.foyer.wide17 .arenaList p{grid-column:span 3}
+#game #fight.foyer.wide17 #createRoom{grid-column:span 2}
+#game #fight.foyer.wide17 .arenaList button[data-mode]{font-size:clamp(13px,1vw,17px)!important;padding:9px 3px!important}
+#game #fight.foyer.wide17 .arenaList button[data-mode][aria-pressed=true]:before,#game #fight.foyer.wide17 .arenaList button[data-mode][aria-pressed=true]:after{content:none}
+}
+@media(max-width:1099px){
+#game #fight.foyer:not(.hidden){display:flex;flex-direction:column}
+#game #fight.foyer:not(.in-round) .battle-grid{display:flex;flex-direction:column;height:auto;min-height:0;width:100%;background-size:100% 100%}
+#game #fight.foyer:not(.in-round) .battle-grid #pSide{display:flex!important;height:clamp(135px,23dvh,230px);min-height:0;flex:none;width:100%}
+#game #fight.foyer #pHeader{font-size:16px;margin-top:0;padding:1px 16px}
+#game #fight.foyer #pDoll:before{height:calc(100% - 47px);scale:1.6}
+#game #fight.foyer #pSide .hpbar{height:16px}
+#game #fight.foyer .arenaList{grid-template-columns:1fr 1fr;width:100%;gap:4px}
+#game #fight.foyer .arenaList :is(h3,p){grid-column:1/-1}
+#game #fight.foyer .arenaList button[data-mode],#game #fight.foyer #createRoom{font-size:15px!important;padding:10px 3px!important;min-height:42px}
+#game #fight.foyer .arenaList button[data-mode]:last-of-type{grid-column:1/-1}
+#game #fight.foyer .arenaList p{grid-row:5}
+#game #fight.foyer .arenaList #createRoom{grid-area:4/2}
+#game #fight.foyer .center-col{padding:4px;width:100%;height:auto;min-height:0}
+#game #fight.foyer #locationTabs{order:2;width:100%;max-height:none;overflow:visible}
+#game #fight.foyer :is(#log,h3:not(.arenaList h3)){order:3}
+#game #fight.foyer .layoutSwitch{display:none}
+#game #fight.solo #score15{display:none}
+#game #fight.solo .battle-grid{grid-template-rows:clamp(148px,30dvh,320px) auto}
+#game #fight.solo:not([data-place=arena]) .battle-grid{background-size:200% 120dvh}
+#game #fight.solo .targets button{min-height:36px}
+}
+#game #fight.foyer #createRoom,#game #fight.foyer #newEnemyBtn{background:var(--gold-green)!important;color:ivory!important;box-shadow:var(--frame)!important;border-radius:6px}
+#game #fight.solo #teams15{display:none}
+#game #fight.solo #skillPanel:empty{display:none}
+#game #fight.solo .effects{position:absolute;bottom:2px;z-index:4}
+#game #fight.foyer .arenaList button[data-mode]{white-space:nowrap}
+@media(min-width:1100px){
+#game #fight.foyer:not(.hidden){grid-template-rows:minmax(0,1fr) var(--dockH)}
+#game #fight.foyer .arenaList{max-width:460px;width:99%}
+#game #fight.foyer.wide17 .arenaList{max-width:none}
+#game #fight.foyer .arenaList button[data-mode]{padding:clamp(7px,1.3vh,17px) 2px!important}
+#game #fight.foyer.wide17 .arenaList button[data-mode]{padding:9px 1px!important;font-size:clamp(11px,1vw,18px)!important}
+#game #fight.foyer .register{font-size:clamp(14px,1vw,19px)}
+#game #fight.foyer .register .band{min-height:clamp(38px,5vh,68px)}
+#game #fight.foyer[data-place=arena] .battle-grid{background-size:100% 100%}
+}
+@media(max-width:1099px){
+#game #fight.foyer .arenaList button[data-mode][aria-pressed=true]:before,#game #fight.foyer .arenaList button[data-mode][aria-pressed=true]:after{content:none}
+#game #fight.foyer .battle-grid:has(#createRoom) #pSide{display:flex!important}
+#game #fight.foyer .battle-grid:has(#createRoom){background-size:auto 50%;background-repeat:no-repeat;background-position:center top;background-color:#f8e9ca}
+#game #fight.foyer .arenaList h3{display:none}
+#game #fight.foyer .arenaList #createRoom{grid-row:3}
+#game #fight.foyer .arenaList p{grid-row:4}
+#game #fight.foyer .arenaList button[data-mode]{font-size:14px!important}
+#game #fight.foyer .arenaList #createRoom{font-size:14px!important}
+#game #fight.solo #skillPanel .move{font-size:12px}
+}
+#game #fight.solo #eDoll[data-art="beast"]:before{background:url(bestiary.webp) var(--portrait)/400% 400%;aspect-ratio:1;scale:1;border:4px double #dba365;border-radius:50%;height:min(64%,24vw);bottom:14%}
+
+@media(min-width:1100px) and (max-height:840px){
+#game:has(#fight.foyer:not(.hidden)){--dockH17:min(var(--dockH),22vh)}
+#game #fight.foyer:not(.hidden){grid-template-rows:minmax(0,1fr) var(--dockH17)}
+#game #fight.foyer #chatOverlay.dock{height:var(--dockH17)}
+#game #fight.foyer #chatOverlay.dock .chat-window-mobile{height:auto!important}
+}
+@media(max-width:1099px){
+#game #fight.foyer .battle-grid #pSide{width:100%!important;max-width:none;align-self:stretch}
+#game #fight.foyer #pSide #pHeader{margin:0 auto;z-index:1}
+#game #fight.foyer #pSide .hpbar{margin:1px auto;z-index:1}
+#game #fight.foyer .battle-grid:has(#createRoom) #pSide{height:clamp(128px,20dvh,200px)}
+#game #fight.foyer #pDoll:before{top:48px;bottom:auto;height:calc(100% - 48px)}
+#game #fight.solo .battle-grid{grid-template-rows:clamp(148px,28dvh,320px) auto}
+#game #fight.solo:not([data-place=arena]) .battle-grid{background-size:200% 400%}
+#game #fight.solo #eDoll[data-art="beast"]:before{height:min(65%,36vw);bottom:auto;top:3%}
+}
+@media(max-width:1099px){
+#game #fight.foyer .battle-grid #pSide{grid-column:1/-1!important;padding:0!important}
+#game #fight.foyer #pSide #pHeader{padding:1px 12px!important;font-size:16px!important}
+#game #fight.solo .battle-grid{position:relative}
+#game #fight.solo:not([data-place=arena]) .battle-grid:before{content:'';position:absolute;inset:0 0 auto;height:clamp(148px,28dvh,320px);background:var(--place);z-index:-1}
+body:has(#fight.solo:not(.hidden)) #game #crown button:not(#leave){font-size:0!important}
+body:has(#fight.solo:not(.hidden)) #matchTitle{max-width:70%;text-overflow:ellipsis;overflow:hidden}
+}
+#game #fight.solo:not([data-place=arena]) .side-header{background:#fff1dce8;border:1px solid #8e572a;border-radius:4px;padding:1px 9px}
+@media(max-width:1099px){
+#game #fight.solo .battle-grid :is(#pSide,#eSide){height:100%!important;max-height:none!important;min-height:0!important}
+body:has(#fight.solo:not(.hidden)) #crown button:not(#leave){width:34px!important;white-space:nowrap;overflow:hidden;padding:0!important;font-size:0!important}
+body:has(#fight.solo:not(.hidden)) #crown button:not(#leave):before{content:'⚙';font-size:21px}
+}
+@media(max-width:1099px){body:has(#fight:is(.solo,.multi):not(.hidden)) #crown .prefsText{display:none}}
+@media(max-width:1099px){#game #fight.solo .battle-grid :is(#pSide,#eSide){min-height:clamp(148px,28dvh,320px)!important;height:clamp(148px,28dvh,320px)!important;max-height:clamp(148px,28dvh,320px)!important}}

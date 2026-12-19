@@ -63,12 +63,7 @@ const exchanges=(()=>{
   teams.innerHTML='<div class="choose16">❧ Выбрать цель ☙ <button data-ex="back" aria-label="Закрыть">×</button></div>'+section(ours,false)+section(foes,true);
   $('matchTitle').textContent=(arena13.mode==='chaos'?'Хаотичный':'Групповой')+' бой · '+ours.length+' × '+foes.length;
   $('score15').innerHTML='<b>♞ Красные '+red+'</b><i>⚔</i><strong>Синие '+blue+' ⚜</strong>';
-  for(const [side,f] of [['p',player],['e',enemy]]){
-    const av=f===player?getPlayerAvatar():getBotAvatar(f.name,ENEMY_GENDERS[f.name]);
-    const art=av>=4&&av<8?2:f===player?0:1;
-    $(side+'Doll').dataset.art=art;
-    $(side+'Header').textContent=f.name+' ['+(f.level??player.level)+']'
-  }
+  ArenaUI.heroes();
   paint()
  }
  function paint(){
@@ -266,7 +261,7 @@ const exchanges=(()=>{
   const choices=game.foes.filter(alive),i=choices.indexOf(enemy);
   select(choices[(i+(e.changedTouches[0].clientX<x?1:-1)+choices.length)%choices.length],true)
  });
- matchMedia('(min-width:1100px)').addEventListener('change',()=>{if(game)syncDock()});
+ matchMedia('(min-width:1100px)').addEventListener('change',()=>{if(game||fight.classList.contains('solo'))syncDock()});
  setInterval(tick,250);
  return {start,submit,center,paint,channel,get active(){return !!game},get resolving(){return !!staged},
   defer(f,n,k){if(!staged)return false;staged.push([f,n,k]);return true},
