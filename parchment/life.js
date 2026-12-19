@@ -201,7 +201,7 @@ function publicCard(p){
 window.passport=()=>{
  record(player);
  $('portrait').innerHTML=identity(player)+fitting(player.equipment)+btn('Открыть рюкзак',"switchTab('bag')");
- $('aboutMe').innerHTML='<h3>О себе</h3>'+about(player)+btn('Редактировать','editAbout()')+btn('Как видят другие','publicSelf()');
+ $('aboutMe').innerHTML='<h3>О себе</h3>'+about(player)+btn('Редактировать','editAbout()');
  $('honours').innerHTML=awards(player,true)+btn('История боёв','showHistory()')+btn('Герб и награды','editHero()')
 };
 window.publicSelf=()=>publicCard(player);
