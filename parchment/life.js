@@ -242,7 +242,7 @@ window.contacts=()=>{
 function profile(name){
  if(!player||name==='Система')return;if(name===player.name)return publicSelf();
  const popup=$('popup'), friend=player.friends?.includes(name), muted=player.ignored?.includes(name);
- const target=FAKE_PVP_LEADERS.find(p=>p.name===name)||loadOnlineList()?.list.find(p=>p.name===name);
+ const target=arena13.participant(name)||FAKE_PVP_LEADERS.find(p=>p.name===name)||loadOnlineList()?.list.find(p=>p.name===name);
  const seed=hashName(name),level=target?.level??(seed%6+1),equipment={};
  for(const slot of SLOTS){
   if(!['weapon','chest','shield'].includes(slot)&&seed%(slot.length+3)>level)continue;
@@ -262,6 +262,7 @@ function profile(name){
  action(friend?'Убрать из друзей':'Добавить в друзья',()=>flip('friends'));
  action(muted?'Снять игнор':'Игнорировать',()=>flip('ignored'));
  if(!muted)action('Дуэль с ботом',()=>{
+  if(arena13.waiting)return tell('Сначала покинь заявку',false);
   if(enemy||!$('pvpSearchOverlay').classList.contains('hidden'))return tell('Сначала закончи текущий поединок',false);
   if(player.level<DUEL_MIN_LEVEL)return tell('Требуется уровень '+DUEL_MIN_LEVEL,false);
   const wait=(player.pvpLastFight||0)+PVP_COOLDOWN_MS-Date.now();

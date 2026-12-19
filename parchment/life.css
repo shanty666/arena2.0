@@ -175,3 +175,44 @@
 #prefs #gameLight{accent-color:#7c2d1c}
 #game #fight .arenaList button[data-mode]{background:linear-gradient(#fff6da,#efd19c)!important;color:#63311d!important;border:1px solid #aa7747!important;text-shadow:none!important}
 #game #fight .arenaList button[data-mode]:is(:hover,[aria-pressed=true]){background:#832e1d!important;color:#fff4d7!important}
+#game #square #gates{bottom:2%;left:50%;transform:translateX(-50%);height:12%;width:auto;z-index:3}
+#fight #locationTabs:before{display:none!important}
+#game #fight:not(.in-round) #locationTabs:not(.outside){display:block;min-height:0;overflow:auto;background:#fff0d3;padding:6px}
+#fight.in-round #locationTabs{display:none!important}
+.register{color:#512917;text-align:left;width:100%;font:14px Georgia;overflow-wrap:anywhere}
+.register>header,.register .filters,.band,#roomForm label{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.register>header{font:bold 18px Georgia;color:#772716}
+.register .filters{justify-content:flex-start;flex-wrap:wrap;margin:8px 0}
+.register article{border:1px solid #aa7645;border-radius:4px;background:#fff6e2;box-shadow:0 2px 3px #64391830;margin:8px 0}
+.register article header{background:#ebd1a5;font-weight:bold;padding:7px}
+.register time{float:right;color:#813322}
+.register .band{padding:7px;border-top:1px solid #dfbf8a;min-height:36px;font-weight:bold}
+.band span{flex:1}
+.band.red{color:#852116}.band.blue{color:#1b4777}.band.pool{color:#305c38}
+.register small{display:block;padding:4px 7px;color:#795939}
+.register p{margin:6px}
+#game .register button{font:bold 13px Georgia;padding:5px 8px;margin:2px}
+#game .filters [aria-pressed=false]{background:#f2daac!important;color:#67351b!important;text-shadow:none!important}
+#roomDialog{background:#fff0ce;color:#65351d;border:4px double #95643b;margin:auto;max-width:min(420px,95vw);max-height:92dvh;overflow:auto}
+#roomForm label{margin:9px 0;flex-wrap:wrap}
+#roomForm input:not([type=checkbox]),#roomForm select{width:160px;padding:5px;background:#fff9e9;border:1px solid #b78a5a}
+#roomForm p{text-align:center}
+@media(min-width:1100px){
+#game #fight:not(.hidden,.in-round){grid-template-columns:minmax(0,63fr) minmax(320px,37fr)}
+#game #fight:not(.in-round) .battle-grid{padding:5px;gap:6px}
+}
+@media(max-width:1099px){
+#game #fight:not(.in-round) #locationTabs:not(.outside){max-height:390px;grid-area:auto;grid-column:1/-1}
+}
+.lineup div.red{color:#852116}.lineup div.blue{color:#1b4777}
+#game .register .filters button[aria-pressed=false]{background:#e8c897!important;color:#552611!important;text-shadow:none!important}
+#game #fight:not(.in-round) #eSide{display:none!important}
+#game #fight:not(.in-round) #locationTabs:not(.outside){align-content:start}
+@media(max-width:750px){
+#game #fight:not(.in-round) .battle-grid:has(#createRoom){display:flex;flex-direction:column;grid-column:1/-1}
+#game #fight:not(.in-round) .battle-grid:has(#createRoom) #pSide{display:none}
+#game #fight:not(.in-round) .center-col:has(#createRoom){width:100%;min-height:0}
+#game #fight:not(.in-round):has(#createRoom){display:flex;flex-direction:column}
+#game #fight:not(.in-round) #locationTabs:not(.outside){order:2;width:100%}
+}
+@media(max-width:750px){#game #fight:not(.in-round):has(#createRoom)>:is(h3,#log){order:3}}

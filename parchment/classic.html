@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=13"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=14"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -90,14 +90,14 @@
       console.log("Запуск вне Telegram — пропускаем инициализацию TG API");
   }
 </script>
-<dialog id="popup"><form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
+<dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
 <header id="crown"><strong>♜ Когда есть время</strong><div id="folio"></div><time id="clock"></time><button onclick="document.getElementById('prefs').showModal()">⚙ Настройки</button><button id="leave">Выход</button></header>
 <dialog id="prefs"><h3>Настройки игры</h3><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
 <dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
 <dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
 <div class="tabs"><button class="tab" data-tab="city">Город</button><button class="tab" data-tab="home">Персонаж</button><button class="tab" data-tab="bag">Рюкзак</button></div>
 <aside id="rail"><button id="railClose">Закрыть</button><section id="detail"></section></aside><button id="railOpen">Сводка</button><div id="city" class="panel hidden"><div id="pan"><div id="square"><canvas id="weather"></canvas>
-<button class="house arena" onclick="switchTab('fight')"><span>Арена <small id="arenaN"></small></span></button>
+<button id="gates" class="house" onclick="arena13.gates()"><span>Городские ворота</span></button><button class="house arena" onclick="switchTab('fight')"><span>Арена <small id="arenaN"></small></span></button>
 <button class="house palace" onclick="switchTab('quests')"><span>Замок</span></button>
 <div id="royal"><button onclick="switchTab('quests')">Квесты<span id="questBadge" class="badge hidden">!</span></button><button onclick="switchTab('leaderboard')">Рейтинг игроков</button></div>
 <button class="house council" id="council"><span>Ратуша</span></button>
@@ -299,7 +299,7 @@
 
 <script src="data/items.js"></script>
 <script src="data/balance.js"></script>
-<script src="arena.js?v=13"></script>
+<script src="arena.js?v=14"></script>
 <script>
 "use strict";
 
@@ -1020,7 +1020,7 @@ function formatWorkTime(ms) {
 }
 
 /* Таймер хода */
-function resetTurnDeadline() { turnDeadline = Date.now() + TURN_TIMEOUT; }
+function resetTurnDeadline() { turnDeadline = Date.now() + (arena13.seconds*1000||TURN_TIMEOUT); }
 function updateTurnTimer() {
   var el = document.getElementById("turnTimer");
   if (!el) return;
@@ -1290,7 +1290,9 @@ document.getElementById("createBtn").onclick = function() {
 function closeCreateModal(e) { if (player && e.target === document.getElementById("createOverlay")) document.getElementById("createOverlay").classList.add("hidden"); }
 function closeCreateModalForce() { if (!player) return; document.getElementById("createOverlay").classList.add("hidden"); }
 
-function switchTab(tab) {
+function switchTab(tab,outside=false) {
+  if(!enemy&&currentTab==='fight'&&tab!=='fight')arena13.clear();
+  if(!enemy&&tab==='fight'&&!outside)currentLocation='arena';
   if(tab==="equip"||tab==="inv")tab="bag";
   if (!player) return;
   document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === tab); });
@@ -1692,12 +1694,15 @@ function renderLocationTabs() {
   var box = document.getElementById("locationTabs");
   if (!box) return;
   var html = "";
-  LOCATIONS.forEach(function(loc) {
+  box.classList.toggle('outside',currentLocation!=='arena');
+  if(currentLocation==='arena'){if(enemy)box.innerHTML='';return}
+  html='<h3>Городские ворота</h3>';
+  LOCATIONS.filter(l=>l.id!=='arena').forEach(function(loc) {
     var locked = player.level < loc.minLevel;
     var active = currentLocation === loc.id;
     html += "<div class='shop-tab" + (active ? " active" : "") + "' style='" + (locked ? "opacity:.4;cursor:not-allowed;" : "") + "' onclick='" + (locked ? "" : "switchLocation(\"" + loc.id + "\")") + "'>" + loc.name + (locked ? " 🔒" + loc.minLevel : "") + "</div>";
   });
-  box.innerHTML = html;
+  box.innerHTML = html+'<button onclick="switchTab(&quot;city&quot;)">Вернуться в город</button>';
 }
 function switchLocation(id) {
   if (enemy) { alert("Сначала закончи текущий бой!"); return; }
@@ -1729,7 +1734,7 @@ function renderCenter() {
     '<div class="roundLine"><b>Раунд '+(battleRounds+1)+'</b><b id="turnTimer" title="До пропуска хода"></b></div>'+
     '<table class="targets"><thead><tr><th>Часть тела</th><th>Удар '+attackZones.length+'/'+ma+'</th><th>Блок '+blockZones.length+'/'+mz+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
     (ma===2?'<small>1 — правая рука · 2 — левая</small>':'')+
-    '<div id="skillPanel"></div>';
+    '<div id="skillPanel"></div>'+arena13.drinks();
   renderSkillPanel();
   updateTurnTimer();
   updateFightBtn();
@@ -2517,8 +2522,8 @@ function buyPotion(id) {
   alert("✅ «" + p.name + "» куплено!");
   save(); renderShop(); renderHome();
 }
-function usePotion(id) {
-  if (enemy !== null) { alert("Зелья нельзя использовать в бою!"); return; }
+function usePotion(id,approved=false) {
+  if (enemy !== null&&!approved) { alert("Зелья нельзя использовать в бою!"); return; }
   var p = POTIONS.find(function(x) { return x.id === id; });
   if (!p || !player.potions || !player.potions[id] || player.potions[id] <= 0) return;
   player.potions[id]--;
@@ -4089,4 +4094,4 @@ setInterval(function() {
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="town.js?v=court"></script><script src="side.js?v=10"></script><script src="life.js?v=12"></script></body></html>
+<script src="town.js?v=court"></script><script src="side.js?v=10"></script><script src="life.js?v=14"></script></body></html>
