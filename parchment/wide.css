@@ -93,42 +93,56 @@ body:has(.dock) #chatFloatingBtn{display:none}
 #skillPanel:not(.hidden){margin:2px;padding-top:2px}
 }
 .sky{background-repeat:no-repeat}
-@media(min-width:1550px){
-#game:has(#fight:not(.hidden)){--type:clamp(16px,min(1vw,1.8vh),25px);--rail:min(9vh,6vw)}
-#game:has(#fight:not(.hidden)) .sky{height:12vh}
-#game:has(#fight:not(.hidden)) #folio{font-size:var(--type)}
-#game #fight:not(.hidden){display:grid;grid-template-columns:38fr 31fr 31fr;gap:8px;grid-template-rows:auto auto 1fr}
-#fight>h2,#fight:not(.in-round) #eSide{display:none}
-#fight .battle-grid{grid-area:1/1/2/-1;gap:8px;grid-template-columns:31fr 38fr 31fr}
-#fight:not(.in-round) .battle-grid{grid-column:1/3;grid-template-columns:38fr 31fr}
-#fight:not(.in-round) #locationTabs{grid-area:1/3;display:grid;grid-template-rows:auto repeat(6,1fr);margin:0;padding:1vh 1vw;border:3px double var(--rim);gap:.65vh}
-#fight #locationTabs:before{content:"❧   Локации   ☙";text-align:center;color:var(--red);font:bold 2.7vh Georgia;padding:.7vh}
-#fight #locationTabs .shop-tab{display:grid;place-items:center;font-size:calc(var(--type)*1.15);opacity:1!important}
-#fight #locationTabs .shop-tab[style*="not-allowed"]{color:#81694e;background:#eddec1!important}
-#fight:not(.in-round) .center-col{padding:1.3vh 1vw;gap:1.5vh}
-#fight:not(.in-round) .center-col:before{content:"";background:url(atlas.webp) center top/205% auto;height:min(11vw,20vh);border:3px double var(--rim);width:100%;box-sizing:border-box}
-#fight:not(.in-round) .turn-indicator{font:bold 3.2vh Georgia;color:var(--red);border:none;background:none}
-#fight:not(.in-round) .turn-timer{font:1.1em/1.35 Georgia;max-width:28em;margin:0 auto}
-#fight:not(.in-round) .center-col p{display:grid;gap:1vh;justify-items:center}
-#game #fight :is(#newEnemyBtn,#duelBtn){width:85%;font-size:1.15em!important;padding:1vh!important}
-#game #fight #duelBtn{background:#ecd3a5!important;color:#6b2617!important}
-#fight .fighter-side{min-height:55vh}
-#fight .doll .avatar{width:min(100%,39vh)}
-#fight .side-stats{font-size:var(--type)}
-#fight .side-header,.duelName{font-size:2.75vh}
-#fight .hpbar{height:2.4vh}
-#fight .hp-text{font-size:var(--type);line-height:2.3vh}
-#fight .targets{font-size:2.2vh}
-#game #fight .targets button{height:4.2vh}
-#fight .targets button:before{width:2vh;height:2vh}
-#fight .targets .aim[aria-pressed=true]:empty:after{width:1.4vh;height:1.4vh}
-#game #fight button.move{font-size:var(--type)}
-#fight>h3{grid-area:2/1;text-align:center;margin:0}
-#fight #log{grid-area:3/1;height:auto;min-height:0;contain:size;font-size:var(--type);padding:1vh}
-#fight #log:empty:before{content:"Здесь появятся удары, блоки и итоги поединка.";color:#775639;font:italic 1.1em Georgia}
-#game #fight .dock{grid-area:2/2/4/4;margin:0}
-#game #fight .dock .chat-window-mobile{height:calc(31vh - 106px)!important;min-height:168px}
-#fight .center-col,#fight .dock :is(.chat-tab,.chat-messages-mobile,.online-player-row,.online-title-small,.online-count-badge,#chatInput,.mobile-send-btn){font-size:var(--type)!important}
-#fight .dock .chat-title{font-size:2vh}
+@media(min-width:1200px){
+#game .sky,#game:has(#fight:not(.hidden)) .sky{height:clamp(64px,8vh,92px)}
+#game .sky h1{font-size:29px}
+#game .tabs .tab,#game:has(#fight:not(.hidden)) .tab{font-size:15px;padding:5px 2px}
+#game #folio{font-size:14px}
 }
-@media(min-width:1550px){#game #fight.in-round .dock .chat-window-mobile{height:calc(35vh - 101px)!important} #fight .targets button[aria-pressed=true]:empty:after{font-size:2vh} #fight .dock .chat-messages-mobile *{font-size:inherit!important}}
+@media(min-width:1550px){
+#game:has(#fight:not(.hidden)){--rail:clamp(52px,7vh,72px);display:flex;flex-direction:column;min-height:100dvh}
+#game #fight:not(.hidden){flex:1;display:grid;grid-template-columns:37fr 39fr 24fr;gap:6px;grid-template-rows:auto 24px minmax(160px,1fr)}
+#fight>h2,#fight:not(.in-round) #eSide{display:none}
+#fight .battle-grid{grid-area:1/1/2/-1;gap:6px;grid-template-columns:33fr 34fr 33fr}
+#fight:not(.in-round) .battle-grid{grid-column:1/3;grid-template-columns:37fr 39fr}
+#fight:not(.in-round) #locationTabs{grid-area:1/3;display:grid;align-content:center;margin:0;padding:12px;border:3px double var(--rim);gap:5px}
+#fight #locationTabs:before{content:"❧   Локации   ☙";text-align:center;color:var(--red);font:bold 18px Georgia;padding:8px}
+#fight #locationTabs .shop-tab{font-size:15px;opacity:1!important;text-align:left;padding:10px 8%}
+#fight #locationTabs .shop-tab[style*="not-allowed"]{color:#81694e;background:#eddec1!important}
+#fight:not(.in-round) .center-col{padding:12px;gap:10px}
+#fight:not(.in-round) .center-col:before{content:"";background:url(atlas.webp) center top/190% auto;height:min(21vh,235px);border:3px double var(--rim);width:100%;box-sizing:border-box}
+#fight:not(.in-round) .turn-indicator{font:bold 20px Georgia;color:var(--red);border:none;background:none}
+#fight:not(.in-round) .turn-timer{font:14px/1.4 Arial;max-width:32em;margin:0 auto}
+#fight:not(.in-round) .center-col p{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#game #fight :is(#newEnemyBtn,#duelBtn){font-size:15px!important;padding:7px 18px!important}
+#game #fight #duelBtn{background:#ecd3a5!important;color:#6b2617!important}
+#fight .fighter-side{min-height:clamp(366px,52vh,690px)}
+#fight .doll .avatar{width:min(100%,32vh,355px)}
+#fight .side-stats{font-size:14px}
+#fight .side-header,.duelName{font-size:19px}
+#fight .hpbar{height:17px;max-width:340px}
+#fight .hp-text{font-size:13px;line-height:16px}
+#fight .targets,.roundLine{font-size:16px}
+#fight.in-round .center-col{padding-inline:max(12px,calc(50% - 255px))}
+#game #fight .targets button{height:clamp(26px,3.3vh,33px)}
+#game #fight #fightBtn{font-size:17px;max-width:260px}
+#game #fight button.move{font-size:13px}
+#game #fight button.move span{font-size:19px}
+#fight>h3{grid-area:2/1;text-align:center;margin:0;font-size:17px}
+#fight #log{grid-area:3/1;height:auto;min-height:0;contain:size;font:14px/1.55 Arial;padding:10px}
+#fight #log:empty:before{content:"Здесь появятся удары, блоки и итоги поединка.";color:#775639;font:italic 15px Georgia}
+#game #fight .dock{grid-area:2/2/4/4;margin:0;contain:size}
+#game #fight .dock .chat-window-mobile{height:100%!important}
+#fight .dock :is(.chat-tab,.chat-messages-mobile,.online-player-row,.online-title-small,.online-count-badge,#chatInput,.mobile-send-btn){font-size:14px!important}
+#fight .dock .chat-title{font-size:17px}
+#fight .dock .chat-messages-mobile *{font-size:inherit!important}
+#fight .dock .chat-messages-mobile{line-height:1.45;padding:8px}
+}
+@media(min-width:1550px){
+#fight .doll .edge{height:min(var(--rail),calc(16.666% - 4px));top:calc(50% + (var(--i) - 3.5)*min(16.666%,var(--rail) + 4px));transform:translateY(-50%)}
+#fight .doll .avatar{margin:8px auto}
+#fight .fighter-side{justify-content:center}
+#fight .side-stats{line-height:1.28}
+#fight #locationTabs .shop-tab{width:min(100%,410px);justify-self:center}
+#fight:not(.in-round) .center-col{gap:16px}
+}
