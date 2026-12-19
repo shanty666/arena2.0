@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Когда есть время · Галерея</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1260px;margin:auto;padding:16px;background:#f4e3bf url(grain.svg);color:#542d14;font:16px Georgia,serif;text-align:center}
+h1{font-size:clamp(24px,4vw,36px);margin:10px}
+nav,header{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:12px auto}
+a,button{padding:9px 13px;border:1px solid #aa7644;background:#fff2d6;color:#652e1c;cursor:pointer;text-decoration:none;font:bold 16px Georgia;border-radius:2px}
+button[aria-pressed=true]{background:#852f1d;color:#fff4d8}
+a{background:#195751;color:#fff3dc}
+img{display:block;max-width:100%;margin:auto;border:3px double #956637}
+#full{display:block;background:none;padding:0;border:none}
+p{margin:8px}
+</style>
+<h1>Когда есть время · Галерея</h1>
+<p>Снимки тестовой версии. Нажми на изображение, чтобы открыть его в полном размере.</p>
+<header><button id="desktop">Компьютер</button><button id="phone">Телефон</button><a id="play" href="./">Открыть игру</a></header>
+<nav></nav>
+<a id="full"><img id="shot" alt=""></a>
+<script>
+const labels={create:"Создание бойца",home:"Персонаж",fight:"Арена",shop:"Магазин",inv:"Инвентарь",equip:"Экипировка",forge:"Кузница",quests:"Квесты",online:"Онлайн",leaderboard:"Рейтинг",chat:"Чат"};
+let width=innerWidth<600?390:1200;
+const byId=id=>document.getElementById(id);
+function render(){
+ const hash=location.hash.slice(1);
+ const key=Object.hasOwn(labels,hash)?hash:'home';
+ byId('phone').setAttribute('aria-pressed',width===390);
+ byId('desktop').setAttribute('aria-pressed',width===1200);
+ document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.key===key));
+ byId('shot').alt=labels[key];
+ byId('full').href=byId('shot').src='screens/'+width+key+'.webp';
+ byId('play').href=['create','chat'].includes(key)?'./':'./#'+key;
+}
+for(const [key,name] of Object.entries(labels)){
+ const btn=document.createElement('button');btn.textContent=name;btn.dataset.key=key;
+ btn.onclick=()=>location.hash=key;
+ document.querySelector('nav').append(btn);
+}
+byId('phone').onclick=()=>{width=390;render()};
+byId('desktop').onclick=()=>{width=1200;render()};
+window.onhashchange=render;
+render();
+</script>
+</html>

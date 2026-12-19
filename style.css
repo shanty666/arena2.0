@@ -5,8 +5,8 @@
 body {
   background-color: #000;
   /* Градиент по горизонтали: темный край -> чуть светлее центр -> темный край */
-  background: linear-gradient(to right, #000000 0%, #111111 20%, #111111 80%, #000000 100%);
-  color: #ccc;
+  background: linear-gradient(to right, #eed7a9 0%, #eed7a9 20%, #eed7a9 80%, #eed7a9 100%);
+  color: #402515;
   font-family: Verdana, sans-serif;
   margin: 0;
   padding: 0;
@@ -16,9 +16,9 @@ body {
 #game {
   max-width: 900px;
   margin: 0 auto;
-  background: #120e0a;
-  border-left: 2px solid #5a4630; /* Акцентная граница слева */
-  border-right: 2px solid #5a4630; /* Акцентная граница справа */
+  background: #fff4da;
+  border-left: 2px solid #be965c; /* Акцентная граница слева */
+  border-right: 2px solid #be965c; /* Акцентная граница справа */
   box-shadow: -5px 0 15px rgba(0,0,0,0.5), 5px 0 15px rgba(0,0,0,0.5); /* Тени сбоку */
   padding: 15px;
   position: relative;
@@ -32,10 +32,10 @@ body {
   width: 10px;
   background: repeating-linear-gradient(
     45deg,
-    #3d2f1e,
-    #3d2f1e 5px,
-    #120e0a 5px,
-    #120e0a 10px
+    #d1af73,
+    #d1af73 5px,
+    #fff4da 5px,
+    #fff4da 10px
   );
   opacity: 0.3;
 }
@@ -43,7 +43,7 @@ body {
 #game::after { right: -10px; }
 
 h1 {
-  color: #c9a227;
+  color: #862d19;
   text-align: center;
   font-variant: small-caps;
   letter-spacing: 2px;
@@ -55,8 +55,8 @@ h1 {
 h2 {
   margin: 0 0 12px;
   font-size: 18px;
-  color: #c9a227;
-  border-bottom: 1px solid #3d2f1e;
+  color: #862d19;
+  border-bottom: 1px solid #d1af73;
   padding-bottom: 6px;
 }
 
@@ -66,15 +66,15 @@ h2 {
   justify-content: space-between;
   align-items: center;
   padding: 6px 12px;
-  background: #241c14;
-  border: 1px solid #5a4630;
+  background: #f7e9c6;
+  border: 1px solid #be965c;
   border-radius: 4px;
   margin-bottom: 8px;
   font-size: 12px;
 }
 
 #topName {
-  color: #c9a227;
+  color: #862d19;
   font-weight: bold;
 }
 
@@ -84,11 +84,11 @@ h2 {
 }
 
 #topStats span {
-  color: #d8c9a3;
+  color: #422710;
 }
 
 #topStats b {
-  color: #c9a227;
+  color: #862d19;
 }
 
 /* === ВКЛАДКИ === */
@@ -104,9 +104,9 @@ h2 {
 
 .tab {
   padding: 7px 16px;
-  background: #241c14;
-  border: 1px solid #5a4630;
-  color: #d8c9a3;
+  background: #f7e9c6;
+  border: 1px solid #be965c;
+  color: #422710;
   font-size: 13px;
   cursor: pointer;
   border-radius: 4px;
@@ -117,14 +117,14 @@ h2 {
 }
 
 .tab:hover {
-  background: #2d2318;
-  color: #c9a227;
+  background: #eed7a9;
+  color: #862d19;
 }
 
 .tab.active {
-  background: #3d2f1e;
-  color: #c9a227;
-  border-color: #c9a227;
+  background: #d1af73;
+  color: #862d19;
+  border-color: #862d19;
   font-weight: bold;
 }
 
@@ -140,8 +140,8 @@ h2 {
 
 /* === ПАНЕЛИ === */
 .panel {
-  background: #241c14;
-  border: 1px solid #5a4630;
+  background: #f7e9c6;
+  border: 1px solid #be965c;
   box-shadow: inset 0 0 25px #000;
   padding: 16px;
   border-radius: 4px;
@@ -149,9 +149,9 @@ h2 {
 
 /* === КНОПКИ === */
 button {
-  background: linear-gradient(135deg, #38291a, #2a1f14);
-  color: #e8d9b0;
-  border: 1px solid #6b543a;
+  background: linear-gradient(135deg, #eed7a9, #eed7a9);
+  color: #462915;
+  border: 1px solid #aa7845;
   padding: 6px 14px;
   cursor: pointer;
   font-family: inherit;
@@ -161,7 +161,7 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: linear-gradient(135deg, #4d3a24, #3d2f1e);
+  background: linear-gradient(135deg, #eed7a9, #d1af73);
   box-shadow: 0 2px 8px rgba(201, 162, 39, 0.2);
   transform: translateY(-1px);
 }
@@ -178,9 +178,9 @@ button:disabled {
 
 input[type="text"],
 input[type="number"] {
-  background: #120e0a;
-  border: 1px solid #6b543a;
-  color: #e8d9b0;
+  background: #fff4da;
+  border: 1px solid #aa7845;
+  color: #462915;
   padding: 6px 10px;
   font-family: inherit;
   font-size: 13px;
@@ -189,14 +189,14 @@ input[type="number"] {
 
 input:focus {
   outline: none;
-  border-color: #c9a227;
+  border-color: #862d19;
   box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.15);
 }
 
 select {
-  background: #120e0a;
-  border: 1px solid #6b543a;
-  color: #e8d9b0;
+  background: #fff4da;
+  border: 1px solid #aa7845;
+  color: #462915;
   padding: 6px;
   font-family: inherit;
   font-size: 13px;
@@ -218,7 +218,7 @@ select {
   display: inline-block;
   width: 30px;
   text-align: center;
-  color: #c9a227;
+  color: #862d19;
   font-weight: bold;
   font-size: 15px;
 }
@@ -232,15 +232,15 @@ select {
   padding: 2px 6px;
   border-radius: 6px;
   background: linear-gradient(135deg, rgba(201, 162, 39, 0.1), rgba(201, 162, 39, 0.05));
-  border-color: #6b543a;
+  border-color: #aa7845;
 }
 
 /* === ЛОГ БОЯ === */
 .log {
   height: 250px;
   overflow-y: auto;
-  background: linear-gradient(180deg, #0a0806, #120e0a);
-  border: 2px solid #3d2f1e;
+  background: linear-gradient(180deg, #eed7a9, #fff4da);
+  border: 2px solid #d1af73;
   padding: 12px 14px;
   font-size: 13px;
   line-height: 1.7;
@@ -263,9 +263,9 @@ select {
   align-items: center;
   justify-content: space-between;
   padding: 10px;
-  border: 1px solid #3d2f1e;
+  border: 1px solid #d1af73;
   margin-bottom: 6px;
-  background: #120e0a;
+  background: #fff4da;
   flex-wrap: wrap;
   gap: 4px;
   border-radius: 8px;
@@ -273,8 +273,8 @@ select {
 }
 
 .item:hover {
-  background: #1a1410;
-  border-color: #5a4630;
+  background: #eed7a9;
+  border-color: #be965c;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   transform: translateX(2px);
 }
@@ -286,16 +286,16 @@ select {
 
 .item.broken {
   border-color: #a5281e;
-  background: #1a1010;
+  background: #eed7a9;
 }
 
 .item .meta {
-  color: #9a8a68;
+  color: #725333;
   font-size: 13px;
 }
 
 .item .upg {
-  color: #c9a227;
+  color: #862d19;
   font-weight: bold;
   font-size: 12px;
 }
@@ -303,8 +303,8 @@ select {
 /* === XP BAR === */
 .xpbar {
   height: 10px;
-  background: #120e0a;
-  border: 1px solid #5a4630;
+  background: #fff4da;
+  border: 1px solid #be965c;
   margin: 4px 0;
   border-radius: 5px;
   overflow: hidden;
@@ -312,7 +312,7 @@ select {
 
 .xpbar > div {
   height: 100%;
-  background: linear-gradient(90deg, #c9a227, #e8c84a);
+  background: linear-gradient(90deg, #862d19, #e8c84a);
   transition: width 0.3s;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
@@ -320,8 +320,8 @@ select {
 /* === HP BAR === */
 .hpbar {
   height: 22px;
-  background: #0a0806;
-  border: 2px solid #6b543a;
+  background: #eed7a9;
+  border: 2px solid #aa7845;
   margin: 6px 0 10px;
   border-radius: 4px;
   overflow: hidden;
@@ -354,8 +354,8 @@ select {
 /* === FATIGUE BAR === */
 .fatigue-bar {
   height: 10px;
-  background: #120e0a;
-  border: 1px solid #5a4630;
+  background: #fff4da;
+  border: 1px solid #be965c;
   margin: 4px 0;
   border-radius: 5px;
   overflow: hidden;
@@ -363,7 +363,7 @@ select {
 
 .fatigue-bar > div {
   height: 100%;
-  background: linear-gradient(90deg, #9370c0, #b380e0);
+  background: linear-gradient(90deg, #9370c0, #734574);
   transition: width 0.3s;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
@@ -371,21 +371,21 @@ select {
 /* === КВЕСТЫ === */
 .quest {
   padding: 12px;
-  border: 1px solid #3d2f1e;
+  border: 1px solid #d1af73;
   margin-bottom: 8px;
-  background: #120e0a;
+  background: #fff4da;
   border-radius: 8px;
   transition: all 0.2s;
 }
 
 .quest:hover {
-  border-color: #5a4630;
+  border-color: #be965c;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .quest.done {
-  border-color: #7ab648;
-  background: #1a2210;
+  border-color: #16604d;
+  background: #eed7a9;
 }
 
 .quest.claimed {
@@ -393,30 +393,30 @@ select {
 }
 
 .quest.daily {
-  border-left: 4px solid #c9a227;
+  border-left: 4px solid #862d19;
 }
 
 .quest-title {
   font-weight: bold;
-  color: #c9a227;
+  color: #862d19;
   font-size: 15px;
 }
 
 .quest-desc {
-  color: #9a8a68;
+  color: #725333;
   font-size: 13px;
   margin: 4px 0;
 }
 
 .quest-reward {
-  color: #7ab648;
+  color: #16604d;
   font-size: 13px;
 }
 
 .quest-progress-bar {
   height: 14px;
-  background: #1e1812;
-  border: 1px solid #5a4630;
+  background: #eed7a9;
+  border: 1px solid #be965c;
   margin: 6px 0 4px;
   border-radius: 7px;
   overflow: hidden;
@@ -424,22 +424,22 @@ select {
 
 .quest-progress-bar > div {
   height: 100%;
-  background: linear-gradient(90deg, #7a5c1e, #c9a227);
+  background: linear-gradient(90deg, #7a5c1e, #862d19);
   transition: width 0.3s;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .quest-progress-bar > div.full {
-  background: linear-gradient(90deg, #5a9638, #7ab648);
+  background: linear-gradient(90deg, #5a9638, #16604d);
 }
 
 .quest-progress-text {
   font-size: 12px;
-  color: #9a8a68;
+  color: #725333;
 }
 
 .quest-claimed-info {
-  color: #7ab648;
+  color: #16604d;
   font-size: 12px;
   font-style: italic;
 }
@@ -448,8 +448,8 @@ select {
 .points-panel,
 .heal-panel,
 .fatigue-panel {
-  background: linear-gradient(135deg, #120e0a, #1a1410);
-  border: 1px solid #5a4630;
+  background: linear-gradient(135deg, #fff4da, #eed7a9);
+  border: 1px solid #be965c;
   padding: 16px;
   margin-top: 16px;
   border-radius: 8px;
@@ -459,11 +459,11 @@ select {
 .points-panel h3,
 .heal-panel h3,
 .fatigue-panel h3 {
-  color: #e8d9b0;
+  color: #462915;
   margin: 0 0 12px;
   font-size: 16px;
   font-weight: bold;
-  border-left: 3px solid #c9a227;
+  border-left: 3px solid #862d19;
   padding-left: 10px;
 }
 
@@ -481,11 +481,11 @@ select {
 }
 
 .combat-stats-grid .cs-label {
-  color: #9a8a68;
+  color: #725333;
 }
 
 .combat-stats-grid .cs-val {
-  color: #e8d9b0;
+  color: #462915;
   font-weight: bold;
   text-align: right;
 }
@@ -513,9 +513,9 @@ select {
 
 .shop-tab {
   padding: 7px 14px;
-  background: #241c14;
-  border: 1px solid #5a4630;
-  color: #d8c9a3;
+  background: #f7e9c6;
+  border: 1px solid #be965c;
+  color: #422710;
   font-size: 12px;
   cursor: pointer;
   border-radius: 6px 6px 0 0;
@@ -524,21 +524,21 @@ select {
 }
 
 .shop-tab:hover:not(.active) {
-  background: #2d2318;
-  color: #c9a227;
+  background: #eed7a9;
+  color: #862d19;
 }
 
 .shop-tab.active {
-  background: linear-gradient(135deg, #3d2f1e, #4d3a24);
-  color: #c9a227;
-  border-color: #c9a227;
-  border-bottom: 2px solid #3d2f1e;
+  background: linear-gradient(135deg, #d1af73, #eed7a9);
+  color: #862d19;
+  border-color: #862d19;
+  border-bottom: 2px solid #d1af73;
   box-shadow: 0 -2px 6px rgba(201, 162, 39, 0.15);
 }
 
 .shop-panel {
-  background: #1c1510;
-  border: 1px solid #5a4630;
+  background: #eed7a9;
+  border: 1px solid #be965c;
   border-top: none;
   padding: 16px;
   min-height: 200px;
@@ -551,33 +551,33 @@ select {
   margin-bottom: 0;
   flex-wrap: wrap;
   padding: 8px 16px;
-  background: #1c1510;
-  border: 1px solid #5a4630;
+  background: #eed7a9;
+  border: 1px solid #be965c;
   border-top: none;
 }
 
 .level-tab {
   padding: 6px 14px;
-  background: #241c14;
-  border: 1px solid #5a4630;
+  background: #f7e9c6;
+  border: 1px solid #be965c;
   cursor: pointer;
   font-family: inherit;
   font-size: 13px;
-  color: #d8c9a3;
+  color: #422710;
   border-radius: 6px;
   user-select: none;
   transition: all 0.15s;
 }
 
 .level-tab:hover:not(.active) {
-  background: #2d2318;
-  color: #c9a227;
+  background: #eed7a9;
+  color: #862d19;
 }
 
 .level-tab.active {
-  background: linear-gradient(135deg, #3d2f1e, #4d3a24);
-  color: #c9a227;
-  border-color: #c9a227;
+  background: linear-gradient(135deg, #d1af73, #eed7a9);
+  color: #862d19;
+  border-color: #862d19;
   font-weight: bold;
   box-shadow: 0 0 6px rgba(201, 162, 39, 0.2);
 }
@@ -592,26 +592,26 @@ select {
 
 .quest-tab {
   padding: 8px 16px;
-  background: #241c14;
-  border: 1px solid #5a4630;
+  background: #f7e9c6;
+  border: 1px solid #be965c;
   cursor: pointer;
   font-family: inherit;
   font-size: 13px;
-  color: #d8c9a3;
+  color: #422710;
   border-radius: 6px;
   transition: all 0.2s;
   user-select: none;
 }
 
 .quest-tab:hover:not(.active) {
-  background: #2d2318;
-  color: #c9a227;
+  background: #eed7a9;
+  color: #862d19;
 }
 
 .quest-tab.active {
-  background: linear-gradient(135deg, #3d2f1e, #4d3a24);
-  color: #c9a227;
-  border-color: #c9a227;
+  background: linear-gradient(135deg, #d1af73, #eed7a9);
+  color: #862d19;
+  border-color: #862d19;
   box-shadow: 0 2px 6px rgba(201, 162, 39, 0.2);
 }
 
@@ -624,8 +624,8 @@ select {
 }
 
 .fighter-side {
-  background: linear-gradient(135deg, #1c1510, #241c14);
-  border: 2px solid #5a4630;
+  background: linear-gradient(135deg, #eed7a9, #f7e9c6);
+  border: 2px solid #be965c;
   padding: 14px;
   border-radius: 8px;
   cursor: pointer;
@@ -635,16 +635,16 @@ select {
 }
 
 .fighter-side:hover {
-  border-color: #6b543a;
+  border-color: #aa7845;
 }
 
 .fighter-side.active {
-  border-color: #c9a227;
+  border-color: #862d19;
   box-shadow: 0 0 15px rgba(201, 162, 39, 0.3), inset 0 0 20px rgba(201, 162, 39, 0.05);
 }
 
 .fighter-side.elite {
-  border-color: #c9a227;
+  border-color: #862d19;
   box-shadow: 0 0 18px rgba(201, 162, 39, 0.4);
 }
 
@@ -656,17 +656,17 @@ select {
   padding: 8px;
   background: rgba(18, 14, 10, 0.5);
   border-radius: 6px;
-  border: 1px solid #3d2f1e;
+  border: 1px solid #d1af73;
 }
 
 .side-header .hp-num {
   font-size: 12px;
-  color: #9a8a68;
+  color: #725333;
 }
 
 .elite-badge {
-  color: #17120d;
-  background: linear-gradient(135deg, #c9a227, #e8c84a);
+  color: #eed7a9;
+  background: linear-gradient(135deg, #862d19, #e8c84a);
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 10px;
@@ -684,8 +684,8 @@ select {
 }
 
 .doll .slot {
-  background: #120e0a;
-  border: 1px solid #3d2f1e;
+  background: #fff4da;
+  border: 1px solid #d1af73;
   border-radius: 4px;
   display: flex;
   align-items: center;
@@ -696,15 +696,15 @@ select {
 }
 
 .doll .slot.filled {
-  color: #e8d9b0;
-  background: #1a1410;
-  border-color: #6b543a;
+  color: #462915;
+  background: #eed7a9;
+  border-color: #aa7845;
 }
 
 .side-stats {
   font-size: 12px;
   line-height: 1.7;
-  color: #d8c9a3;
+  color: #422710;
   padding: 8px;
   background: rgba(18, 14, 10, 0.3);
   border-radius: 6px;
@@ -712,8 +712,8 @@ select {
 }
 
 .center-col {
-  background: linear-gradient(135deg, #1c1510, #241c14);
-  border: 2px solid #5a4630;
+  background: linear-gradient(135deg, #eed7a9, #f7e9c6);
+  border: 2px solid #be965c;
   padding: 14px;
   border-radius: 8px;
   display: flex;
@@ -725,12 +725,12 @@ select {
 
 .turn-indicator {
   text-align: center;
-  color: #c9a227;
+  color: #862d19;
   font-weight: bold;
   letter-spacing: 2px;
   font-size: 15px;
-  border: 2px solid #5a4630;
-  background: linear-gradient(180deg, #120e0a, #1a1410);
+  border: 2px solid #be965c;
+  background: linear-gradient(180deg, #fff4da, #eed7a9);
   padding: 8px;
   border-radius: 6px;
   text-transform: uppercase;
@@ -740,7 +740,7 @@ select {
 .turn-timer {
   text-align: center;
   font-size: 13px;
-  color: #9a8a68;
+  color: #725333;
 }
 
 .cols-2 {
@@ -750,12 +750,12 @@ select {
 }
 
 .zone-title {
-  color: #c9a227;
+  color: #862d19;
   font-weight: bold;
   font-size: 14px;
   margin-bottom: 6px;
   text-align: center;
-  border-bottom: 1px solid #5a4630;
+  border-bottom: 1px solid #be965c;
   padding-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -765,8 +765,8 @@ select {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  background: #120e0a;
-  border: 1px solid #5a4630;
+  background: #fff4da;
+  border: 1px solid #be965c;
   padding: 10px;
   border-radius: 6px;
 }
@@ -774,8 +774,8 @@ select {
 .zone-btn {
   padding: 10px 12px;
   font-size: 13px;
-  background: #1a1410;
-  border: 1px solid #3d2f1e;
+  background: #eed7a9;
+  border: 1px solid #d1af73;
   width: 100%;
   text-align: left;
   color: #c4b48a;
@@ -789,16 +789,16 @@ select {
 }
 
 .zone-btn:hover {
-  background: #1e1812;
-  color: #e8d9b0;
-  border-color: #5a4630;
+  background: #eed7a9;
+  color: #462915;
+  border-color: #be965c;
 }
 
 .zone-btn.active {
-  background: linear-gradient(135deg, #3d2f1e, #4d3a24);
-  color: #c9a227;
+  background: linear-gradient(135deg, #d1af73, #eed7a9);
+  color: #862d19;
   font-weight: bold;
-  border-color: #c9a227;
+  border-color: #862d19;
   box-shadow: 0 0 8px rgba(201, 162, 39, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
@@ -807,15 +807,15 @@ select {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid #6b543a;
-  background: #120e0a;
+  border: 2px solid #aa7845;
+  background: #fff4da;
   flex-shrink: 0;
   transition: all 0.15s;
 }
 
 .zone-btn.active::before {
-  background: #c9a227;
-  border-color: #c9a227;
+  background: #862d19;
+  border-color: #862d19;
   box-shadow: 0 0 8px rgba(201, 162, 39, 0.6);
 }
 
@@ -823,9 +823,9 @@ select {
   display: block;
   margin: 12px auto 0;
   padding: 12px 50px;
-  background: linear-gradient(180deg, #3a6a2a, #2a4a1a);
-  border: 2px solid #7ab648;
-  color: #7ab648;
+  background: linear-gradient(180deg, #3a6a2a, #eed7a9);
+  border: 2px solid #16604d;
+  color: #16604d;
   font-size: 18px;
   font-weight: bold;
   font-family: inherit;
@@ -858,22 +858,22 @@ select {
   justify-content: space-between;
   margin-bottom: 12px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #3d2f1e;
+  border-bottom: 1px solid #d1af73;
 }
 
 .online-title {
-  color: #c9a227;
+  color: #862d19;
   font-size: 16px;
   font-weight: bold;
 }
 
 .online-title .online-count {
-  color: #7ab648;
+  color: #16604d;
 }
 
 .online-list {
-  background: #120e0a;
-  border: 1px solid #3d2f1e;
+  background: #fff4da;
+  border: 1px solid #d1af73;
   border-radius: 8px;
   padding: 8px;
   max-height: 520px;
@@ -885,7 +885,7 @@ select {
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  border-bottom: 1px solid #1e1812;
+  border-bottom: 1px solid #eed7a9;
   font-size: 13px;
   line-height: 1.4;
   border-radius: 4px;
@@ -901,8 +901,8 @@ select {
 }
 
 .online-row.me {
-  background: linear-gradient(135deg, #2a3a1a, #1e2e14);
-  border: 1px solid #7ab648;
+  background: linear-gradient(135deg, #eed7a9, #eed7a9);
+  border: 1px solid #16604d;
   border-radius: 6px;
 }
 
@@ -921,16 +921,16 @@ select {
 
 .online-name {
   flex: 1;
-  color: #d8c9a3;
+  color: #422710;
 }
 
 .online-row.me .online-name {
-  color: #c9a227;
+  color: #862d19;
   font-weight: bold;
 }
 
 .online-lvl {
-  color: #7ab648;
+  color: #16604d;
   font-weight: bold;
   font-size: 12px;
 }
@@ -940,37 +940,37 @@ select {
   display: flex;
   gap: 2px;
   margin-bottom: 8px;
-  border-bottom: 1px solid #3d2f1e;
+  border-bottom: 1px solid #d1af73;
   padding-bottom: 4px;
 }
 
 .chat-tab {
   padding: 6px 14px;
   cursor: pointer;
-  color: #9a8a68;
+  color: #725333;
   font-size: 12px;
   border-bottom: 2px solid transparent;
   transition: color 0.2s;
 }
 
 .chat-tab:hover {
-  color: #c9a227;
+  color: #862d19;
 }
 
 .chat-tab.active {
-  color: #c9a227;
-  border-bottom-color: #c9a227;
+  color: #862d19;
+  border-bottom-color: #862d19;
   font-weight: bold;
 }
 
 .chat-messages {
   height: 350px;
   overflow-y: auto;
-  background: #120e0a;
+  background: #fff4da;
   padding: 10px 14px;
   font-size: 12px;
   line-height: 1.6;
-  border: 1px solid #3d2f1e;
+  border: 1px solid #d1af73;
   border-radius: 4px;
   margin-bottom: 8px;
 }
@@ -1007,7 +1007,7 @@ select {
   right: 20px;        /* Прижимаем к правому краю */
   width: 50px;        /* Ширина круга */
   height: 50px;       /* Высота круга */
-  background: linear-gradient(135deg, #c9a227, #8a6d1b); /* Твой золотой градиент */
+  background: linear-gradient(135deg, #862d19, #8a6d1b); /* Твой золотой градиент */
   border-radius: 50%; /* Делаем идеально круглым */
   box-shadow: 0 4px 12px rgba(0,0,0,0.5); /* Тень для объема */
   display: flex;
@@ -1042,7 +1042,7 @@ select {
   position: absolute;
   top: -5px;
   right: -5px;
-  background: #ff4444;
+  background: #a92b1c;
   color: white;
   font-size: 10px;
   font-weight: bold;
@@ -1068,8 +1068,8 @@ select {
 }
 
 .modal-card {
-  background: #1c1510;
-  border: 2px solid #c9a227;
+  background: #eed7a9;
+  border: 2px solid #862d19;
   padding: 24px;
   border-radius: 8px;
   max-width: 620px;
@@ -1082,7 +1082,7 @@ select {
 
 .modal-card h3 {
   margin: 0 0 12px;
-  color: #c9a227;
+  color: #862d19;
   font-size: 20px;
   text-align: center;
 }
@@ -1093,7 +1093,7 @@ select {
   right: 14px;
   background: none;
   border: none;
-  color: #9a8a68;
+  color: #725333;
   font-size: 24px;
   cursor: pointer;
   padding: 4px 8px;
@@ -1101,7 +1101,7 @@ select {
 }
 
 .modal-close:hover {
-  color: #c9a227;
+  color: #862d19;
   background: rgba(201, 162, 39, 0.1);
 }
 
@@ -1109,8 +1109,8 @@ select {
   width: 100px;
   height: 100px;
   margin: 0 auto 15px;
-  background: #120e0a;
-  border: 2px solid #c9a227;
+  background: #fff4da;
+  border: 2px solid #862d19;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -1125,7 +1125,7 @@ select {
   display: flex;
   justify-content: space-between;
   padding: 5px 0;
-  border-bottom: 1px solid #3d2f1e;
+  border-bottom: 1px solid #d1af73;
   font-size: 14px;
 }
 
@@ -1134,22 +1134,22 @@ select {
 }
 
 .modal-stat .label {
-  color: #9a8a68;
+  color: #725333;
 }
 
 .modal-stat .value {
-  color: #e8d9b0;
+  color: #462915;
   font-weight: bold;
 }
 
 .modal-section {
   margin-top: 14px;
   padding-top: 10px;
-  border-top: 1px solid #5a4630;
+  border-top: 1px solid #be965c;
 }
 
 .modal-section-title {
-  color: #c9a227;
+  color: #862d19;
   font-size: 14px;
   margin-bottom: 8px;
   font-weight: bold;
@@ -1157,7 +1157,7 @@ select {
 
 .modal-equip-item {
   font-size: 13px;
-  color: #9a8a68;
+  color: #725333;
   padding: 2px 0;
 }
 /* === УТИЛИТЫ === */
@@ -1172,16 +1172,16 @@ select {
 }
 
 ::-webkit-scrollbar-track {
-  background: #120e0a;
+  background: #fff4da;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #5a4630;
+  background: #be965c;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6b543a;
+  background: #aa7845;
 }
 
 /* === МОБИЛЬНАЯ АДАПТАЦИЯ === */
@@ -1291,7 +1291,7 @@ select {
     padding: 8px !important;
     background: rgba(0,0,0,0.3);
     border-radius: 8px;
-    border: 1px solid #3a2e20;
+    border: 1px solid #c4a570;
   }
 
   /* Скрываем кукол полностью на маленьких экранах (< 400px), оставляем только инфо */
@@ -1314,10 +1314,10 @@ select {
 
   .center-col {
     order: 3;
-    background: #120e0a;
+    background: #fff4da;
     padding: 10px !important;
     border-radius: 8px;
-    border: 1px solid #5a4630;
+    border: 1px solid #be965c;
     margin-top: 5px;
   }
 
@@ -1372,12 +1372,12 @@ select {
     font-size: 12px;
     flex-grow: 1;
     text-align: center;
-    background: #2a2015;
-    border: 1px solid #5a4630;
+    background: #eed7a9;
+    border: 1px solid #be965c;
     border-radius: 4px;
-    color: #ccc;
+    color: #402515;
   }
-  .tab.active { background: #c9a227; color: black; font-weight: bold; }
+  .tab.active { background: #862d19; color: black; font-weight: bold; }
 
   h1, h2, h3 { margin: 5px 0; font-size: 1.2em; }
   
@@ -1406,7 +1406,7 @@ select {
   right: 20px;           /* Отступ справа */
   width: 50px;           /* Ширина круга */
   height: 50px;          /* Высота круга */
-  background: linear-gradient(135deg, #c9a227, #8a6d1b); /* Золотой градиент */
+  background: linear-gradient(135deg, #862d19, #8a6d1b); /* Золотой градиент */
   border-radius: 50%;    /* Делаем круглым */
   box-shadow: 0 4px 12px rgba(0,0,0,0.5); /* Тень */
   display: flex;         /* Центрируем содержимое */
@@ -1442,7 +1442,7 @@ select {
   position: absolute;
   top: -5px;
   right: -5px;
-  background: #ff4444;
+  background: #a92b1c;
   color: white;
   font-size: 10px;
   font-weight: bold;
@@ -1467,7 +1467,7 @@ select {
   right: 0;
   height: 70vh; 
   max-height: 600px;
-  background: #1a1510;
+  background: #eed7a9;
   border-top-left-radius: 15px;
   border-top-right-radius: 15px;
   box-shadow: 0 -5px 20px rgba(0,0,0,0.8);
@@ -1488,17 +1488,17 @@ select {
 /* Шапка окна */
 .chat-header-mobile {
   padding: 10px 15px;
-  background: #2a2015;
+  background: #eed7a9;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #5a4630;
+  border-bottom: 1px solid #be965c;
 }
-.chat-title { color: #c9a227; font-weight: bold; font-size: 16px; }
+.chat-title { color: #862d19; font-weight: bold; font-size: 16px; }
 .chat-close-mobile { 
   background: none; 
   border: none; 
-  color: #aaa; 
+  color: #725333; 
   font-size: 24px; 
   cursor: pointer;
   padding: 0 5px;
@@ -1509,23 +1509,23 @@ select {
 .chat-tabs-mobile {
   display: flex;
   overflow-x: auto;
-  background: #120e0a;
+  background: #fff4da;
   padding: 5px;
   gap: 5px;
-  border-bottom: 1px solid #3a2e20;
+  border-bottom: 1px solid #c4a570;
 }
 .chat-tab {
   padding: 6px 12px;
-  background: #2a2015;
-  color: #9a8a68;
+  background: #eed7a9;
+  color: #725333;
   border-radius: 4px;
   font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
 }
-.chat-tab:hover { background: #3a2e20; color: #ccc; }
+.chat-tab:hover { background: #c4a570; color: #402515; }
 .chat-tab.active { 
-  background: #c9a227; 
+  background: #862d19; 
   color: black; 
   font-weight: bold; 
 }
@@ -1538,7 +1538,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: #120e0a;
+  background: #fff4da;
 }
 
 /* Поле ввода */
@@ -1546,30 +1546,30 @@ select {
   display: flex;
   gap: 5px;
   padding: 10px;
-  background: #1a1510;
-  border-top: 1px solid #3a2e20;
+  background: #eed7a9;
+  border-top: 1px solid #c4a570;
 }
 .mobile-select { 
   flex-shrink: 0; 
   width: 80px; 
-  background: #2a2015; 
+  background: #eed7a9; 
   color: white; 
-  border: 1px solid #5a4630; 
+  border: 1px solid #be965c; 
   border-radius: 4px; 
   padding: 5px;
 }
 #chatInput { 
   flex: 1; 
-  background: #2a2015; 
-  border: 1px solid #5a4630; 
+  background: #eed7a9; 
+  border: 1px solid #be965c; 
   color: white; 
   padding: 8px; 
   border-radius: 4px; 
   font-size: 14px; 
 }
-#chatInput:focus { outline: none; border-color: #c9a227; }
+#chatInput:focus { outline: none; border-color: #862d19; }
 .mobile-send-btn { 
-  background: #c9a227; 
+  background: #862d19; 
   color: black; 
   border: none; 
   padding: 8px 12px; 
@@ -1596,7 +1596,7 @@ select {
   
   /* Свечение */
   box-shadow: 
-    0 0 6px #c9a227,       
+    0 0 6px #862d19,       
     0 0 12px rgba(201, 162, 39, 0.5); 
   
   /* Готовим браузер к анимации позиции */
@@ -1639,7 +1639,7 @@ select {
   width: 70%;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #3a2e20; /* Разделитель */
+  border-right: 1px solid #c4a570; /* Разделитель */
   min-width: 0; 
 }
 
@@ -1647,7 +1647,7 @@ select {
 .chat-online-panel {
   flex: 0 0 30%;
   width: 30%;
-  background: #0f0c09;
+  background: #eed7a9;
   display: flex;
   flex-direction: column;
   padding: 5px;
@@ -1657,10 +1657,10 @@ select {
 /* Заголовок списка онлайн */
 .online-header-mini {
   font-size: 12px;
-  color: #7ab648;
+  color: #16604d;
   margin-bottom: 5px;
   padding-bottom: 3px;
-  border-bottom: 1px dashed #3a2e20;
+  border-bottom: 1px dashed #c4a570;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1668,8 +1668,8 @@ select {
 }
 
 .online-count-badge {
-  background: #2a2015;
-  color: #ccc;
+  background: #eed7a9;
+  color: #402515;
   padding: 1px 5px;
   border-radius: 3px;
   font-size: 10px;
@@ -1700,7 +1700,7 @@ select {
 }
 
 .online-player-row.me {
-  color: #c9a227; 
+  color: #862d19; 
   font-weight: bold;
 }
 
@@ -1726,13 +1726,13 @@ select {
     flex: 0 0 70%;
     height: 70%;
     border-right: none;
-    border-bottom: 1px solid #3a2e20;
+    border-bottom: 1px solid #c4a570;
   }
   
   .chat-online-panel {
     flex: 0 0 30%;
     height: 30%;
     display: flex; 
-    border-top: 1px solid #3a2e20;
+    border-top: 1px solid #c4a570;
   }
 }

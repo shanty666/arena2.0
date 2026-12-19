@@ -33,7 +33,7 @@ const ArenaUI=(()=>{
   const toggle=document.createElement('button');
   toggle.type='button';toggle.className='layoutSwitch';
   function draw(){
-   const wide=localStorage.getItem('arenaView')==='wide';
+   const wide=localStorage.getItem('arenaView')!=='list';
    fight.classList.toggle('wide17',wide);
    toggle.textContent=wide?'Список боёв':'Панорама';
    toggle.title='Изменить вид арены'

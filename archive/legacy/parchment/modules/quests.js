@@ -1,0 +1,186 @@
+"use strict";
+function getQuestProgress(q) {
+  switch (q.type) {
+    case "kills": return player.wins || 0;
+    case "level": return player.level || 0;
+    case "buys": return (player.questProgress && player.questProgress.buys) || 0;
+    case "equipped": var c = 0; if (player.equipment) SLOTS.forEach(function(s) { if (player.equipment[s]) c++; }); return c;
+    case "locationKills": return (player.questProgress && player.questProgress.locationKills && player.questProgress.locationKills[q.location]) || 0;
+    default: return 0;
+  }
+}
+function getDailyQuestProgress(q) {
+  switch (q.id) {
+    case "d_kill10": case "d_kill25": case "d_kill50": return player.dailyProgress.kills || 0;
+    case "d_noLose10": return player.dailyProgress.streak || 0;
+    case "d_block20": return player.dailyProgress.blocks || 0;
+    case "d_dodge15": return player.dailyProgress.dodges || 0;
+    case "d_duel3": return player.dailyProgress.duelWins || 0;
+    case "d_upgrade1": return player.dailyProgress.upgrades || 0;
+    case "d_work1": return player.dailyProgress.workShifts || 0;
+    case "d_buy1": return player.dailyProgress.purchases || 0;
+    case "d_crit10": return player.dailyProgress.crits || 0;
+    case "d_heal3": return player.dailyProgress.heals || 0;
+    default: return 0;
+  }
+}
+function updateQuestBadge() {
+  var count = 0;
+  QUEST_TABLE.forEach(function(q) { if (player.questsClaimed.indexOf(q.id) < 0 && getQuestProgress(q) >= q.target) count++; });
+  if (player.dailyQuests) player.dailyQuests.forEach(function(qid) {
+    var q = DAILY_QUESTS_POOL.find(function(x) { return x.id === qid; });
+    if (q && player.dailyClaimed.indexOf(qid) < 0 && getDailyQuestProgress(q) >= q.target) count++;
+  });
+  var badge = document.getElementById("questBadge");
+  if (count > 0) { badge.textContent = count; badge.classList.remove("hidden"); } else badge.classList.add("hidden");
+}
+function renderQuests() {
+  ensureFields();
+  checkDailyReset();
+
+  document.getElementById("dailyResetTime").textContent = timeTillMidnight();
+
+  var dList = document.getElementById("dailyQuestList");
+  dList.innerHTML = "";
+
+  var dailyActive = [];
+  player.dailyQuests.forEach(function(qid) {
+    var q = DAILY_QUESTS_POOL.find(function(x) { return x.id === qid; });
+    if (!q) return;
+    var p = getDailyQuestProgress(q);
+    if (player.dailyClaimed.indexOf(q.id) < 0) dailyActive.push({ q: q, p: p, done: p >= q.target });
+  });
+
+  dailyActive.sort(function(a, b) {
+    if (a.done && !b.done) return -1;
+    if (!a.done && b.done) return 1;
+    return (b.p / b.q.target) - (a.p / a.q.target);
+  });
+
+  if (dailyActive.length === 0) {
+    dList.innerHTML = "<p style='color:#725333;font-size:13px;'>Все ежедневные квесты выполнены! 🎉</p>";
+  }
+
+  dailyActive.forEach(function(dq) {
+    var q = dq.q;
+    var c = Math.min(dq.p, q.target);
+    var pct = Math.floor(c / q.target * 100);
+    var div = document.createElement("div");
+    div.className = "quest daily" + (dq.done ? " done" : "");
+    var h = "<div class='quest-title'>" + q.name + "</div><div class='quest-desc'>" + q.desc + "</div><div class='quest-reward'>Награда: " + q.rewardMoney + " монет, " + q.rewardPct + "% опыта уровня</div><div class='quest-progress-bar'><div class='" + (dq.done ? "full" : "") + "' style='width:" + pct + "%'></div></div><div class='quest-progress-text'>" + c + " / " + q.target + "</div>";
+    if (dq.done) h += "<button onclick='claimDailyQuest(\"" + q.id + "\")' style='margin-top:6px;background:#eed7a9;border-color:#16604d;color:#16604d;'>Забрать награду</button>";
+    div.innerHTML = h;
+    dList.appendChild(div);
+  });
+
+  function sortQuestItems(a, b) {
+    var ad = a.p >= a.q.target;
+    var bd = b.p >= b.q.target;
+    if (ad && !bd) return -1;
+    if (!ad && bd) return 1;
+    return (b.p / b.q.target) - (a.p / a.q.target);
+  }
+
+  function renderQuestList(arr, listId, emptyText) {
+    var list = document.getElementById(listId);
+    if (!list) return;
+    list.innerHTML = "";
+
+    if (arr.length === 0) {
+      list.innerHTML = "<p style='color:#725333;font-size:13px;'>" + emptyText + "</p>";
+      return;
+    }
+
+    arr.forEach(function(aq) {
+      var q = aq.q;
+      var c = Math.min(aq.p, q.target);
+      var pct = Math.floor(c / q.target * 100);
+      var done = aq.p >= q.target;
+      var div = document.createElement("div");
+      div.className = "quest" + (done ? " done" : "");
+      var h = "<div class='quest-title'>" + q.name + "</div><div class='quest-desc'>" + q.desc + "</div><div class='quest-reward'>Награда: " + q.rewardMoney + " монет" + (q.rewardPct > 0 ? ", " + q.rewardPct + "% опыта уровня" : "") + "</div><div class='quest-progress-bar'><div class='" + (done ? "full" : "") + "' style='width:" + pct + "%'></div></div><div class='quest-progress-text'>" + c.toLocaleString() + " / " + q.target.toLocaleString() + "</div>";
+      if (done) h += "<button onclick='claimQuest(\"" + q.id + "\")' style='margin-top:6px;background:#eed7a9;border-color:#16604d;color:#16604d;'>Забрать награду</button>";
+      div.innerHTML = h;
+      list.appendChild(div);
+    });
+  }
+
+  var mainActive = [];
+  var locationActive = [];
+  var completed = [];
+
+  QUEST_TABLE.forEach(function(q) {
+    if (player.questsClaimed.indexOf(q.id) >= 0) {
+      completed.push(q);
+    } else {
+      var item = { q: q, p: getQuestProgress(q) };
+      if (q.type === "locationKills") locationActive.push(item);
+      else mainActive.push(item);
+    }
+  });
+
+  mainActive.sort(sortQuestItems);
+  locationActive.sort(sortQuestItems);
+
+  renderQuestList(mainActive, "questActiveList", "Все основные квесты выполнены! 🏆");
+  renderQuestList(locationActive, "locationQuestList", "Локационных квестов пока нет.");
+
+  var cList = document.getElementById("questCompletedList");
+  cList.innerHTML = "";
+
+  if (completed.length === 0) {
+    cList.innerHTML = "<p style='color:#725333;font-size:13px;'>Пока нет выполненных основных квестов.</p>";
+  } else {
+    completed.forEach(function(q) {
+      var div = document.createElement("div");
+      div.className = "quest claimed";
+      div.innerHTML = "<div class='quest-title'>✔ " + q.name + "</div><div class='quest-claimed-info'>Получено: " + q.rewardMoney + " монет" + (q.rewardPct > 0 ? ", " + q.rewardPct + "% опыта уровня" : "") + "</div>";
+      cList.appendChild(div);
+    });
+  }
+
+  switchQuestTab(currentQuestTab);
+}
+function claimQuest(qid) {
+  ensureFields();
+  var q = QUEST_TABLE.find(function(x) { return x.id === qid; });
+  if (!q || player.questsClaimed.indexOf(qid) >= 0 || getQuestProgress(q) < q.target) return;
+  player.questsClaimed.push(qid);
+  player.money += q.rewardMoney;
+  var exp = questExp(q);
+  if (exp > 0 && player.level < MAX_LEVEL) { player.exp += exp; checkProgress(); }
+  save(); renderQuests(); renderHome();
+}
+function claimDailyQuest(qid) {
+  ensureFields();
+  var q = DAILY_QUESTS_POOL.find(function(x) { return x.id === qid; });
+  if (!q || player.dailyClaimed.indexOf(qid) >= 0 || getDailyQuestProgress(q) < q.target) return;
+  player.dailyClaimed.push(qid);
+  player.money += q.rewardMoney;
+  var exp = questExp(q);
+  if (exp > 0 && player.level < MAX_LEVEL) { player.exp += exp; checkProgress(); }
+  save(); renderQuests(); renderHome();
+}
+
+var currentShopTab = "weapons";
+var currentShopLevel = 1;
+var SHOP_CATEGORIES = {
+  weapons:{title:"Оружейная лавка",desc:"Одноручное оружие можно взять в любую руку. Двуручное занимает обе.",filter:function(t){return t.slot==="weapon";}},
+  potions: { title: "🧪 Зелья лечения", desc: "Восстанавливают HP. Используются ТОЛЬКО вне боя.", isPotions: true },
+  knives: { title: "🗡 Ножи и кастеты", desc: "Быстрое оружие для ловких бойцов.", filter: function(d) { return d.slot === "weapon" && d.type === "knives"; } },
+  swords: { title: "⚔ Мечи", desc: "Классическое оружие воина.", filter: function(d) { return d.slot === "weapon" && d.type === "swords"; } },
+  axes: { title: "🪓 Топоры и секиры", desc: "Мощное оружие для силы.", filter: function(d) { return d.slot === "weapon" && d.type === "axes"; } },
+  clubs: { title: "🔨 Дубины и булавы", desc: "Тяжёлое дробящее оружие.", filter: function(d) { return d.slot === "weapon" && d.type === "clubs"; } },
+  helmet: { title: "🪖 Шлемы", desc: "Защита головы.", filter: function(d) { return d.slot === "head"; } },
+  shield: { title: "🛡 Щиты", desc: "Защита +1 зона блока. Нельзя с двуручным оружием.", filter: function(d) { return d.slot === "shield"; } },
+  wrists: { title: "🥊 Рукавицы", desc: "Защита и бонусы для кистей рук.", filter: function(d) { return d.slot === "wrists"; } },
+  bracers: { title: "🥊 Наручи", desc: "Дополнительные бонусы для рук.", filter: function(d) { return d.slot === "bracers"; } },
+  chest: { title: "🛡 Нагрудники", desc: "Основная защита корпуса.", filter: function(d) { return d.slot === "chest"; } },
+  belt: { title: "🪢 Пояса", desc: "Дополнительная защита и бонусы.", filter: function(d) { return d.slot === "belt"; } },
+  legs: { title: "👢 Обувь", desc: "Защита ног и бонусы уворота.", filter: function(d) { return d.slot === "legs"; } },
+  greaves: { title: "🦿 Поножи", desc: "Защита ног и коленей.", filter: function(d) { return d.slot === "greaves"; } },
+  earrings: { title: "👂 Серьги", desc: "Украшения для ушей. Дают бонусы к криту, увороту, МФ.", filter: function(d) { return d.slot === "earring"; } },
+  amulets: { title: "📿 Амулеты", desc: "Нательные украшения. Дают бонусы к защите и характеристикам.", filter: function(d) { return d.slot === "amulet"; } },
+  rings: { title: "💍 Кольца", desc: "Можно носить два кольца одновременно.", filter: function(d) { return d.slot === "ring1" || d.slot === "ring2"; } },
+  scrolls: { title: "📜 Свитки заточки", desc: "Для улучшения экипировки.", isScrolls: true }
+};

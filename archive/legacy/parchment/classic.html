@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Классика — Когда есть время</title>
+<link rel="stylesheet" href="style.css">
+<!-- 👇 СКРИПТ TELEGRAM ПОДКЛЮЧЕН 👇 -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  
+  <!-- 👇 БЕЗОПАСНЫЙ ЗАПУСК TELEGRAM 👇 -->
+  <script>
+  if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+      console.log("Telegram WebApp инициализирован!");
+  } else {
+      console.log("Игра запущена вне Telegram (обычный браузер)");
+  }
+  </script>
+<style>
+/* --- УМНЫЕ СТИЛИ ДЛЯ ЧАТА --- */
+
+/* 1. Общие настройки для окна чата (на ПК) */
+#chatOverlay .chat-window-mobile { 
+    max-width: 1000px !important; 
+    width: 100% !important; 
+    height: 80vh !important; 
+    max-height: 800px !important;
+}
+
+/* 2. Левая часть (Чат) - на ПК занимает 70% */
+#chatOverlay .chat-main-panel { 
+    flex: 0 0 70% !important; 
+    width: 70% !important; 
+    display: flex !important; 
+    flex-direction: column !important; 
+    border-right: 1px solid #c4a570 !important; 
+}
+
+/* 3. Правая часть (Онлайн) - на ПК занимает 30% */
+#chatOverlay .chat-online-panel { 
+    flex: 0 0 30% !important; 
+    width: 30% !important; 
+    display: flex !important; 
+    flex-direction: column !important; 
+    background: #eed7a9 !important; 
+}
+
+/* =========================================
+   НАСТРОЙКИ ДЛЯ МОБИЛЬНЫХ (экран меньше 768px)
+   ========================================= */
+@media (max-width: 768px) {
+    /* Окно чата на телефоне */
+    #chatOverlay .chat-window-mobile {
+        height: 85vh !important;
+        max-height: none !important;
+        border-radius: 15px 15px 0 0 !important;
+    }
+
+    /* Левая часть (Чат) занимает ВСЮ ширину */
+    #chatOverlay .chat-main-panel { 
+        flex: 1 1 auto !important; 
+        width: 100% !important;
+        border-right: none !important; 
+    }
+
+    /* 👇 ВОТ ГЛАВНАЯ СТРОКА: Прячем онлайн на телефоне 👇 */
+    #chatOverlay .chat-online-panel { 
+        display: none !important; 
+    }
+    
+    /* Убираем разделитель между колонками */
+    #chatOverlay .chat-body-split {
+        flex-direction: column !important;
+    }
+}
+</style>
+<link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=15"><link rel="stylesheet" href="exchange.css?v=15"><link rel="stylesheet" href="modules/combat/skin.css"></head>
+<body>
+<script>
+  // Проверяем, есть ли объект Telegram (только если мы внутри бота)
+  if (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+  } else {
+      console.log("Запуск вне Telegram — пропускаем инициализацию TG API");
+  }
+</script>
+<dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
+<header id="crown"><strong>♜ Когда есть время</strong><span id="matchTitle"></span><div id="folio"></div><time id="clock"></time><button onclick="document.getElementById('prefs').showModal()">⚙ Настройки</button><button id="leave">Выход</button></header>
+<dialog id="prefs"><h3>Настройки игры</h3><label><input id="beep15" type="checkbox"> Сигнал за 5 секунд до пропуска</label><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
+<dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
+<dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
+<div class="tabs"><button class="tab" data-tab="city">Город</button><button class="tab" data-tab="home">Персонаж</button><button class="tab" data-tab="bag">Рюкзак</button></div>
+<aside id="rail"><button id="railClose">Закрыть</button><section id="detail"></section></aside><button id="railOpen">Сводка</button><div id="city" class="panel hidden"><div id="pan"><div id="square"><canvas id="weather"></canvas>
+<button id="gates" class="house" onclick="arena13.gates()"><span>Городские ворота</span></button><button class="house arena" onclick="switchTab('fight')"><span>Арена <small id="arenaN"></small></span></button>
+<button class="house palace" onclick="switchTab('quests')"><span>Замок</span></button>
+<div id="royal"><button onclick="switchTab('quests')">Квесты<span id="questBadge" class="badge hidden">!</span></button><button onclick="switchTab('leaderboard')">Рейтинг игроков</button></div>
+<button class="house council" id="council"><span>Ратуша</span></button>
+<button class="house smith" onclick="switchTab('forge')"><span>Кузница</span></button>
+<button class="house bazaar" onclick="switchTab('shop')"><span>Торговые ряды</span></button>
+</div></div></div><div id="home" class="panel">
+    <h2>Паспорт игрока</h2><div id="portrait"></div>
+    <div id="dossier"><div id="homeInfo"></div><div id="resetSection"></div><div id="workshopSection"></div></div>
+    <div id="dailyRewardSection"></div>
+    <div id="pointsSection"></div>
+    <div id="workSection"></div>
+    <div id="combatStatsSection"></div>
+    <div id="potionSection"></div>
+
+    <div id="healSection"></div>
+    <div id="fatigueSection"></div>
+
+    <div class="action-buttons" id="homeButtons"></div>
+  </div>
+
+  <div id="fight" class="panel hidden">
+    <h2>Арена боёв</h2>
+    <div class="shop-tabs" id="locationTabs"></div>
+    <div id="score15"></div><div id="teams15"></div>
+<nav id="sheet15"><button data-ex="back">Бой</button><button data-ex="showTeams">Команды</button><button data-ex="showLog">Журнал</button><button data-ex="chat">Чат</button></nav>
+<div class="battle-grid">
+      <div class="fighter-side" id="pSide" title="Нажми для карточки">
+        <div class="side-header" id="pHeader"></div>
+        <div class="hpbar"><div id="pHpBar"></div><div class="hp-text" id="pHpText"></div></div>
+        <div id="pDoll"></div>
+        <div class="side-stats" id="pStats"></div>
+      </div>
+      <div class="center-col">
+        <div id="centerCol"></div>
+        <p style="text-align:center;margin:4px 0 0;">
+          <button id="fightBtn" class="hidden btn-forward" disabled>Сделать ход</button>
+          <button id="newEnemyBtn" style="font-size:15px;padding:8px 22px;">Найти противника</button>
+          <button id="duelBtn" class="btn-duel" style="font-size:15px;padding:8px 22px;">Дуэль с ботом</button>
+        </p>
+      </div>
+      <div class="fighter-side" id="eSide" title="Нажми для карточки">
+        <div class="side-header" id="eHeader"></div>
+        <div class="hpbar"><div id="eHpBar" style="width:0%"></div><div class="hp-text" id="eHpText"></div></div>
+        <div id="eDoll"></div>
+        <div class="side-stats" id="eStats"></div>
+      </div>
+    </div>
+    <h3>❧ Журнал боя ☙</h3><div id="logFilters" hidden><button data-logs="all">Все</button><button data-logs="mine">Мои</button><button data-logs="team">Союзники</button></div><div class="log" id="log"></div>
+  </div>
+
+    <div id="quests" class="panel hidden">
+    <h2>Квесты</h2>
+
+    <div class="quest-tabs">
+      <div class="quest-tab active" data-quest-tab="daily" onclick="switchQuestTab('daily')">📅 Ежедневные</div>
+      <div class="quest-tab" data-quest-tab="main" onclick="switchQuestTab('main')">🏆 Основные</div>
+      <div class="quest-tab" data-quest-tab="location" onclick="switchQuestTab('location')">🗺️ Локации</div>
+      <div class="quest-tab" data-quest-tab="done" onclick="switchQuestTab('done')">✅ Выполненные</div>
+    </div>
+
+    <div id="questTab_daily" class="quest-subpanel">
+      <h3 style="color:#862d19;margin:0 0 10px;">📅 Ежедневные <span style="font-size:13px;color:#725333;">(сброс через <span id="dailyResetTime">—</span>)</span></h3>
+      <div id="dailyQuestList"></div>
+    </div>
+
+    <div id="questTab_main" class="quest-subpanel hidden">
+      <h3 style="color:#862d19;margin:0 0 10px;">🏆 Основные квесты</h3>
+      <div id="questActiveList"></div>
+    </div>
+
+    <div id="questTab_location" class="quest-subpanel hidden">
+      <h3 style="color:#862d19;margin:0 0 10px;">🗺️ Локационные квесты</h3>
+      <p style="color:#725333;font-size:13px;margin-top:0;">Квесты, где нужно побеждать врагов в конкретных локациях.</p>
+      <div id="locationQuestList"></div>
+    </div>
+
+    <div id="questTab_done" class="quest-subpanel hidden">
+      <h3 style="color:#16604d;margin:0 0 10px;">✅ Выполненные квесты</h3>
+      <div id="questCompletedList"></div>
+    </div>
+  </div>
+
+  <div id="bag" class="panel hidden">
+  <h2>Рюкзак</h2>
+  <div class="pack">
+    <section><h3>На герое <small id="wornCount"></small></h3>
+      <div id="equipList"></div><div id="slotInfo"></div>
+    </section>
+    <section><h3>В рюкзаке <small id="bagCount"></small></h3>
+      <div id="tools"><input type="search" id="itemSearch" placeholder="Найти вещь" aria-label="Найти вещь"><select id="kind" aria-label="Категория"><option value="">Все вещи</option><option value="arms">Оружие</option><option value="armor">Броня и щиты</option><option value="jewels">Украшения</option></select></div>
+      <div id="invList"></div><p id="noMatch" hidden>Ничего не найдено</p>
+      <button onclick="switchTab('shop')">В магазин</button> <button onclick="switchTab('forge')">В кузницу</button>
+    </section>
+  </div></div>
+  <div id="forge" class="panel hidden">
+    <div id="smithy" class="panorama"></div><div id="bench"></div>
+    <p style="color:#725333;font-size:13px;">Улучшай броню и щит материалами, добытыми в боях. Оружие точится свитками (Рюкзак → На герое).</p>
+    <div id="forgeMaterials" style="margin:12px 0;padding:12px;background:#fff4da;border:1px solid #be965c;border-radius:4px;"></div>
+    <div id="forgeList"></div>
+  </div>
+
+  <div id="shop" class="panel hidden">
+    <div id="merchant" class="panorama"></div>
+    <p>Монеты: <b id="shopMoney">0</b></p>
+    <div class="shop-tabs">
+      <div class="shop-tab active" data-shop-tab="weapons">Всё оружие</div><div class="shop-tab" data-shop-tab="potions">🧪 Зелья</div>
+      <div class="shop-tab" data-shop-tab="knives">🗡 Ножи</div>
+      <div class="shop-tab" data-shop-tab="swords">⚔ Мечи</div>
+      <div class="shop-tab" data-shop-tab="axes">🪓 Топоры</div>
+      <div class="shop-tab" data-shop-tab="clubs">🔨 Дубины</div>
+      <div class="shop-tab" data-shop-tab="helmet">🪖 Шлемы</div>
+      <div class="shop-tab" data-shop-tab="shield">🛡 Щиты</div>
+      <div class="shop-tab" data-shop-tab="wrists">🥊 Рукавицы</div>
+      <div class="shop-tab" data-shop-tab="bracers">🥊 Наручи</div>
+      <div class="shop-tab" data-shop-tab="chest">🛡 Нагрудники</div>
+      <div class="shop-tab" data-shop-tab="belt">🪢 Пояса</div>
+      <div class="shop-tab" data-shop-tab="legs">👢 Обувь</div>
+      <div class="shop-tab" data-shop-tab="greaves">🦿 Поножи</div>
+      <div class="shop-tab" data-shop-tab="earrings">👂 Серьги</div>
+      <div class="shop-tab" data-shop-tab="amulets">📿 Амулеты</div>
+      <div class="shop-tab" data-shop-tab="rings">💍 Кольца</div>
+      <div class="shop-tab" data-shop-tab="scrolls">📜 Свитки</div>
+    </div>
+    <div class="level-tabs" id="shopLevelTabs"></div>
+    <div class="shop-panel"><div id="shopContent"></div></div>
+  </div>
+
+<div id="online" class="panel hidden">
+  <h2>Жители города</h2><p>Классика · симуляция · присутствие игроков имитируется</p>
+  <div class="online-header">
+    <div class="online-title">Зал воинов: <span class="online-count" id="onlineCount">0</span></div>
+    <button onclick="regenerateOnline()">Обновить</button>
+  </div>
+  <div class="online-list" id="onlineList"></div>
+</div>
+
+  <div id="leaderboard" class="panel hidden">
+    <h2>Рейтинг арены · тестовые данные</h2>
+    <p style="color:#725333;font-size:13px;">Топ бойцов арены</p>
+    <div id="leaderboardList"></div>
+  </div>
+</div>
+
+<div id="modalOverlay" class="modal-overlay hidden" onclick="closeModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModalForce()">&times;</button>
+    <div class="modal-avatar"><div id="modalAvatar"></div></div>
+    <h3 id="modalName"></h3>
+    <div id="modalStats"></div>
+    <div id="modalEquipSection"></div>
+  </div>
+</div>
+<div id="resetOverlay" class="modal-overlay hidden" onclick="closeResetModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeResetModalForce()">&times;</button>
+    <h3>Сброс характеристик</h3>
+    <p style="color:#725333;font-size:13px;margin-bottom:14px;">Распредели заново все очки.</p>
+    <div id="resetDistributeBlock"></div>
+    <p>Осталось очков: <b id="resetPointsLeft">0</b></p>
+    <p style="text-align:center;margin-top:14px;">
+      <button id="resetConfirmBtn" onclick="confirmReset()">Подтвердить</button>
+      <button onclick="closeResetModalForce()" style="margin-left:8px;">Отмена</button>
+    </p>
+  </div>
+</div>
+<div id="xpTableOverlay" class="modal-overlay hidden" onclick="closeXpTable(event)">
+  <div class="modal-card" style="max-width:620px;" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeXpTableForce()">&times;</button>
+    <h3>📜 Таблица опыта и апов</h3>
+    <p style="color:#725333;font-size:12px;text-align:center;margin:0 0 10px;">Пороги опыта + награды за апы (как в БК). Жёлтая строка — твой текущий ап.</p>
+    <div id="xpTableContent"></div>
+  </div>
+</div>
+<div id="historyOverlay" class="modal-overlay hidden" onclick="closeHistory(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeHistoryForce()">&times;</button>
+    <h3>📜 История боёв</h3>
+    <p style="color:#725333;font-size:12px;text-align:center;margin:0 0 10px;">Последние 50 боёв. Нажми на бой, чтобы раскрыть подробности.</p>
+    <div id="historyContent"></div>
+  </div>
+</div>
+<div id="createOverlay" class="modal-overlay hidden" onclick="closeCreateModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeCreateModalForce()">&times;</button>
+    <div class="brand">Когда есть время</div><h3>Создание бойца</h3>
+    <button id="sample" onclick="sampleHero()">Играть за Ладу · 5 уровень</button>
+    <p style="color:#205678;font-size:13px;margin-bottom:12px;">Отдельное тестовое сохранение</p>
+    <p class="or">или создай своего бойца</p><p>Имя: <input type="text" id="nameInput" maxlength="16"></p>
+    <p>Пол: <select id="genderInput" onchange="renderCreateAvatars()"><option value="М">Мужской</option><option value="Ж">Женский</option></select></p>
+    <p>Возраст: <input type="number" id="ageInput" min="14" max="99" value="25" style="width:80px;"></p>
+    <p>Аватар:</p>
+    <div id="avatarBlock" style="display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap;"></div>
+    <p>Осталось очков: <b id="pointsLeft">12</b></p>
+    <div id="statsBlock"></div>
+    <p style="text-align:center;margin-top:14px;">
+      <button id="createBtn">Создать</button>
+      <button onclick="closeCreateModalForce()" style="margin-left:8px;">Отмена</button>
+    </p>
+  </div>
+</div>
+
+<script src="data/items.js"></script>
+<script src="data/balance.js"></script>
+<button id="warning15"></button><script src="arena.js?v=15"></script><script src="modules/combat/exchanges.js"></script>
+<script src="modules/core.js"></script>
+<script src="modules/combat/skills.js"></script>
+<script src="modules/combat/weapons.js"></script>
+<script src="modules/combat/abilities.js"></script>
+<script src="modules/progress.js"></script>
+<script src="modules/combat/clock.js"></script>
+<script src="modules/profile.js"></script>
+<script src="modules/equipment.js"></script>
+<script src="modules/combat/view.js"></script>
+<script src="modules/home.js"></script>
+<script src="modules/quests.js"></script>
+<script src="modules/shop.js"></script>
+<script src="modules/inventory.js"></script>
+<script src="modules/combat/opponents.js"></script>
+<script src="modules/combat/match.js"></script>
+<script src="modules/combat/damage.js"></script>
+<script src="modules/combat/results.js"></script>
+<script src="modules/ranking.js"></script>
+<script src="modules/community.js"></script>
+<script src="modules/chat.js"></script>
+<!-- Плавающая кнопка чата -->
+<div id="chatFloatingBtn" class="chat-floating-btn" role="button" aria-label="Чат" onclick="toggleChatWindow()">
+  <span class="chat-float-icon">💬</span>
+  <span class="chat-float-badge hidden" id="chatFloatBadge">0</span>
+</div>
+
+<!-- Само окно чата (теперь оно не внизу страницы, а поверх всего) -->
+<div id="chatOverlay" class="chat-modal hidden" onclick="closeChat(event)">
+<div id="grip" role="separator" aria-label="Высота чата" title="Потяни вверх или вниз. Двойной щелчок — сброс" tabindex="0"></div><div class="chat-window-mobile" onclick="event.stopPropagation()">
+  <div class="chat-header-mobile">
+    <span class="chat-title">Общий чат · симуляция</span>
+    <button class="chat-close-mobile" onclick="closeChatForce()">&times;</button>
+  </div>
+<div class="chat-body-split">
+  
+  <!-- ЛЕВАЯ ЧАСТЬ: Табы и Сообщения -->
+  <div class="chat-main-panel">
+    <div class="chat-tabs-mobile" id="chatTabs"></div>
+    <div class="chat-messages-mobile" id="chatMessages"></div>
+  </div>
+
+  <!-- ПРАВАЯ ЧАСТЬ: Список Онлайн Игроков -->
+  <div class="chat-online-panel">
+    <div class="online-header-mini">
+      <span class="online-title-small">🟢 Онлайн</span>
+      <span class="online-count-badge" id="chatOnlineCount">0</span>
+    </div>
+    <div class="online-list-scrollable" id="chatOnlineList">
+      <div class="online-player-row"><span class="online-player-icon">⚔</span><span class="online-player-name">Тестовый_Бот</span></div>
+      <div class="online-player-row me"><span class="online-player-icon">🛡</span><span class="online-player-name">Мой_Ник</span></div>
+    </div><button id="allPlayers" onclick="closeChatForce();switchTab('online')">Все игроки »</button>
+  </div>
+</div>
+<!-- КОНЕЦ ОБЕРТКИ -->
+
+<!-- Поле ввода -->
+<div class="chat-input-row-mobile"><button class="social" onclick="contacts()" title="Друзья и игнор">Друзья</button><button class="social" onclick="shareGear()" title="Ссылка на вещь">Вещь</button><button class="social" onclick="faces()" title="Смайлики">☺</button>
+  <select id="chatPmSelect" class="hidden mobile-select"></select>
+  <input type="text" id="chatInput" maxlength="200" placeholder="Сообщение..." autocomplete="off">
+  <button onclick="sendChatMessage()" class="mobile-send-btn">Отправить</button>
+</div>
+  </div> <!-- Закрываем chat-window-mobile -->
+</div> <!-- Закрываем chatOverlay -->
+<div id="pvpSearchOverlay" class="pvp-search-overlay hidden" onclick="cancelPvpSearch(event)">
+  <div class="pvp-search-box" onclick="event.stopPropagation()">
+    <div class="spinner"></div>
+    <div class="title">⚔ Поиск соперника</div>
+    <div class="status" id="pvpSearchStatus">Сканируем арену...</div>
+    <button class="cancel-btn" onclick="cancelPvpSearchForce()">Отмена</button>
+  </div>
+</div>
+  <!-- Новое окно для просмотра экипировки -->
+<div id="equipListOverlay" class="modal-overlay hidden" onclick="closeEquipList(event)">
+  <div class="modal-card" style="max-width:500px;" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeEquipListForce()">&times;</button>
+    <h3>🎒 Экипировка бойца</h3>
+    <!-- Сюда JavaScript будет вставлять список вещей -->
+    <div id="equipListContent"></div>
+  </div>
+</div>
+<script>
+syncDock();
+window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
+</script>
+<script src="town.js?v=court"></script><script src="side.js?v=15"></script><script src="life.js?v=15"></script></body></html>

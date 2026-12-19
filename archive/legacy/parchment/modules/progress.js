@@ -1,0 +1,200 @@
+"use strict";
+function buyScroll(id) {
+  var s = SCROLLS.find(function(x) { return x.id === id; });
+  if (!s || player.money < s.price) return;
+  if (!confirm("Купить «" + s.name + "» за " + s.price + " монет?")) return;
+  player.money -= s.price;
+  if (!player.scrolls) player.scrolls = {};
+  player.scrolls[id] = (player.scrolls[id] || 0) + 1;
+  player.dailyProgress.purchases = (player.dailyProgress.purchases || 0) + 1;
+  alert("✅ «" + s.name + "» куплен!");
+  save(); renderShop(); renderHome();
+}
+
+function ensureFields() {
+  if (!player.questProgress) player.questProgress = { kills: 0, buys: 0 };
+  if (player.questProgress.kills === undefined) player.questProgress.kills = 0;
+  if (player.questProgress.buys === undefined) player.questProgress.buys = 0;
+  if (!player.questProgress.locationKills) player.questProgress.locationKills = {};
+  if (!player.questsClaimed) player.questsClaimed = [];
+  if (!player.age) player.age = 25;
+  if (!player.gender) player.gender = "М";
+  if (player.resetCount === undefined) player.resetCount = 0;
+  if (!player.potions) player.potions = {};
+  if (!player.scrolls) player.scrolls = {};
+  if (!player.durability) player.durability = {};
+  if (!player.upgrades) player.upgrades = {};
+if (!player.materials) player.materials = { t1: 0, t2: 0, t3: 0 };
+if (!player.craftLevel) player.craftLevel = {};
+if (!player.craftMods) player.craftMods = {};
+  if (player.lastHpRegen === undefined) player.lastHpRegen = Date.now();
+  if (player.fatigue === undefined) player.fatigue = 0;
+  if (player.lastFatigueTick === undefined) player.lastFatigueTick = Date.now();
+  if (!player.lastDailyReward) player.lastDailyReward = 0;
+  if (!player.dailyProgress) player.dailyProgress = { kills: 0, blocks: 0, dodges: 0, streak: 0, duelWins: 0, upgrades: 0, workShifts: 0, purchases: 0, crits: 0, heals: 0 };
+if (player.dailyProgress.duelWins === undefined) player.dailyProgress.duelWins = 0;
+if (player.dailyProgress.upgrades === undefined) player.dailyProgress.upgrades = 0;
+if (player.dailyProgress.workShifts === undefined) player.dailyProgress.workShifts = 0;
+if (player.dailyProgress.purchases === undefined) player.dailyProgress.purchases = 0;
+if (player.dailyProgress.crits === undefined) player.dailyProgress.crits = 0;
+if (player.dailyProgress.heals === undefined) player.dailyProgress.heals = 0;
+  if (!player.dailyClaimed) player.dailyClaimed = [];
+  if (!player.lastDailyReset) player.lastDailyReset = todayKey();
+  if (!player.dailyQuests) player.dailyQuests = pickDailyQuests();
+  if (!player.equipment) player.equipment = {};
+  if (player.ap === undefined) player.ap = 0;
+  if (player.freePoints === undefined) player.freePoints = 0;
+  if (player.totalEarned === undefined) player.totalEarned = calcTotalEarned(player.level, player.ap);
+  if (player.exp === undefined) player.exp = 0;
+  if (!player.battleHistory) player.battleHistory = [];
+  if (!player.workShift) player.workShift = null;
+  if (!player.bossCooldowns) player.bossCooldowns = {};
+  if (player.pvpWins === undefined) player.pvpWins = 0;
+  if (player.pvpLosses === undefined) player.pvpLosses = 0;
+  if (player.pvpRating === undefined) player.pvpRating = 0;
+  if (player.pvpLastFight === undefined) player.pvpLastFight = 0;
+  /* Миграция со старого формата: переносим общий кулдаун на замок */
+  if (player.bossCooldownUntil !== undefined && player.bossCooldownUntil > 0) {
+    if (player.bossCooldowns.castle === undefined || player.bossCooldowns.castle < player.bossCooldownUntil) {
+      player.bossCooldowns.castle = player.bossCooldownUntil;
+    }
+    delete player.bossCooldownUntil;
+  }
+  if (!player.workEndTime) player.workEndTime = 0;
+  if (!player.workDayCount) player.workDayCount = { short: 0, medium: 0, long: 0 };
+  if (!player.workResetTime) player.workResetTime = Date.now() + 2 * 24 * 3600 * 1000;
+  if (player.level > MAX_LEVEL) { player.level = MAX_LEVEL; player.ap = 0; }
+  if (player.level < 0) player.level = 0;
+    /* === МИГРАЦИЯ СТАРЫХ СЕЙВОВ НА ЭКЗЕМПЛЯРЫ === */
+  if (player.inventory && player.inventory.length > 0 && typeof player.inventory[0] === "string") {
+    player.inventory = player.inventory.map(function(iid) {
+      var t = getTemplate(iid);
+      if (!t) return null;
+      return { id: iid, dur: getMaxDurability(t), upg: 0, craft: 0 };
+    }).filter(function(x) { return x !== null; });
+  }
+  /* Переносим старые наручи из wrists в bracers */
+  if (player.equipment && player.equipment.wrists) {
+    var oldWrists = player.equipment.wrists;
+    var oldId = (typeof oldWrists === "string") ? oldWrists : oldWrists.id;
+    if (oldId && oldId.indexOf("naruchi") >= 0 && !player.equipment.bracers) {
+      player.equipment.bracers = player.equipment.wrists;
+      delete player.equipment.wrists;
+    }
+  }
+
+  if (player.equipment) {
+    SLOTS.forEach(function(s) {
+      var v = player.equipment[s];
+      if (!v) return;
+      if (typeof v === "string") {
+        var t = getTemplate(v);
+        if (!t) { delete player.equipment[s]; return; }
+        var dur = (player.durability && player.durability[s] !== undefined)
+          ? player.durability[s] : getMaxDurability(t);
+        var upg = (player.upgrades && player.upgrades[s]) || 0;
+        var craft = (player.craftLevel && player.craftLevel[v]) || 0;
+        player.equipment[s] = { id: v, dur: dur, upg: upg, craft: craft };
+      } else {
+        var t2 = getTemplate(v.id);
+        if (!t2) { delete player.equipment[s]; return; }
+        if (v.dur === undefined) v.dur = getMaxDurability(t2);
+        if (v.upg === undefined) v.upg = 0;
+        if (v.craft === undefined) v.craft = 0;
+      }
+    });
+  }
+  delete player.durability;
+  delete player.upgrades;
+  delete player.craftLevel;
+  delete player.craftMods;
+  recalcMaxHp();
+  if (!player.maxHp || player.maxHp <= 0) player.maxHp = 20 + player.end * 6;
+  if (player.hp === undefined || player.hp <= 0) player.hp = Math.max(1, Math.floor(player.maxHp * 0.3));
+  if (player.hp > player.maxHp) player.hp = player.maxHp;
+}
+
+function todayKey() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function pickDailyQuests() { var sh = DAILY_QUESTS_POOL.slice().sort(function() { return Math.random() - 0.5; }); return sh.slice(0, 3).map(function(q) { return q.id; }); }
+function checkDailyReset() {
+  var today = todayKey();
+  if (player.lastDailyReset !== today) {
+    player.lastDailyReset = today;
+    player.dailyProgress = { kills: 0, blocks: 0, dodges: 0, streak: 0, duelWins: 0, upgrades: 0, workShifts: 0, purchases: 0, crits: 0, heals: 0 };
+    player.dailyClaimed = [];
+    player.dailyQuests = pickDailyQuests();
+    addLog("<span class='heal'>📅 Новый день! Ежедневные квесты обновлены.</span>", "sys");
+  }
+}
+function timeTillMidnight() {
+  var now = new Date();
+  var m = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+  var diff = m - now;
+  return Math.floor(diff / 3600000) + "ч " + Math.floor((diff % 3600000) / 60000) + "м";
+}
+function tickHpRegen() {
+  if (!player || player.hp >= player.maxHp) return;
+  if (enemy !== null) return;
+  var now = Date.now();
+  var elapsed = now - player.lastHpRegen;
+  if (elapsed < HP_REGEN_INTERVAL) return;
+  var ticks = Math.floor(elapsed / HP_REGEN_INTERVAL);
+  var hpPct = player.hp / player.maxHp;
+  var mult = hpPct < 0.3 ? 1.5 : (hpPct > 0.7 ? 0.7 : 1.0);
+  var regen = Math.max(1, Math.floor(player.maxHp * HP_REGEN_PERCENT * mult * ticks));
+  player.hp = Math.min(player.maxHp, player.hp + regen);
+  player.lastHpRegen = now;
+  save();
+}
+function tickFatigue() {
+  if (!player || player.fatigue <= 0) return;
+  var now = Date.now();
+  var elapsed = now - player.lastFatigueTick;
+  if (elapsed < FATIGUE_RECOVER_INTERVAL) return;
+  var ticks = Math.floor(elapsed / FATIGUE_RECOVER_INTERVAL);
+  player.fatigue = Math.max(0, player.fatigue - ticks);
+  player.lastFatigueTick = now;
+  save();
+}
+function canClaimDailyReward() { return Date.now() - player.lastDailyReward >= 22 * 3600 * 1000; }
+function claimDailyReward() {
+  if (!canClaimDailyReward()) return;
+  var reward = getDailyReward(player.level);
+  player.money += reward;
+  player.lastDailyReward = Date.now();
+  addLog("<span class='heal'>🎁 Ежедневная награда: +" + reward + " монет!</span>", "heal");
+  save(); renderHome();
+}
+
+function startWork(type) {
+  if (player.workShift) { alert("У тебя уже активна смена! Дождись её окончания."); return; }
+  var hours = type === "short" ? 4 : (type === "medium" ? 6 : 8);
+  player.workShift = type;
+  player.workEndTime = Date.now() + hours * 3600 * 1000;
+  addLog("💼 <span class='heal'>Ты отправился на работу! Смена: " + hours + " часов.</span>", "heal");
+  save(); renderHome();
+}
+function collectWork() {
+  if (!player.workShift) return;
+  if (Date.now() < player.workEndTime) { alert("Смена ещё не закончилась! Подожди."); return; }
+  var rewards = { short: [10, 20], medium: [25, 40], long: [40, 60] };
+  var range = rewards[player.workShift];
+  var reward = range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));
+  player.money += reward;
+  addLog("💰 <span class='heal'>Смена завершена! Получено: " + reward + " монет.</span>", "heal");
+  player.workShift = null;
+  player.workEndTime = 0;
+  player.dailyProgress.workShifts = (player.dailyProgress.workShifts || 0) + 1;
+  save(); renderHome();
+}
+function getWorkTimeLeft() {
+  if (!player.workShift || !player.workEndTime) return 0;
+  return Math.max(0, player.workEndTime - Date.now());
+}
+function formatWorkTime(ms) {
+  var hours = Math.floor(ms / 3600000);
+  var minutes = Math.floor((ms % 3600000) / 60000);
+  return hours + "ч " + minutes + "м";
+}
+
+/* Таймер хода */

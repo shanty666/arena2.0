@@ -10,8 +10,7 @@ const game = vm.createContext({
   window:{}, setInterval:noop, setTimeout:noop, Math:Object.create(Math)
 });
 for (const path of ['data/items.js','data/balance.js']) vm.runInContext(read(path), game);
-const script = [...read('index.html').matchAll(/<script>([\s\S]*?)<\/script>/g)]
-  .find(m => m[1].includes('function strike('))[1];
+const script = require('./load-game.cjs');
 new vm.Script(script);
 vm.runInContext(script.split('(function init()')[0], game);
 Object.assign(game, {addLog:noop, renderBattleScreen:noop, wearSlot:noop, recalcMaxHp:noop,

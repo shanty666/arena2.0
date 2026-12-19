@@ -1,8 +1,7 @@
 // node simulate.cjs [samples per row] [seed] > results.csv
 const vm = require('node:vm');
 const read = f => require('node:fs').readFileSync(__dirname+'/'+f,'utf8');
-const core = [...read('index.html').matchAll(/<script>([\s\S]*?)<\/script>/g)]
-  .find(m=>m[1].includes('function strike('))[1].split('(function init()')[0];
+const core = require('./load-game.cjs');
 const count = Number(process.argv[2] || 500);
 let seed = Number(process.argv[3] || 20260701);
 if (!Number.isSafeInteger(count) || count<1 || !Number.isSafeInteger(seed)) throw Error('Invalid count or seed');

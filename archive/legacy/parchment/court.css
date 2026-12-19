@@ -1,0 +1,51 @@
+#game{padding:3px!important}
+#crown,#game #crown #folio{display:flex!important;align-items:center;gap:clamp(7px,2vw,40px);font:bold 16px Georgia;color:#4b2519;background:none;margin:0;padding:4px 10px}
+#crown{border:3px double #966537;flex-wrap:wrap}
+#crown strong{font:italic bold clamp(18px,1.7vw,32px) Georgia;color:#791f19}
+#game #crown #folio{flex:1;justify-content:center;white-space:nowrap}
+#life{min-width:145px;width:13vw;background:linear-gradient(90deg,#ac2422 var(--pct),#81513c var(--pct));color:white;border:2px solid #e6c690;outline:1px solid #66361a;text-align:center;border-radius:6px;padding:1px;font:bold 14px Arial}
+#game #crown button,#game dialog button,#game #royal button,#game #square .house span{background:linear-gradient(#fff9e3,#efd4a0)!important;color:#591e13!important;border:3px double #774122!important;padding:4px 14px;font:bold 15px Georgia;box-shadow:0 1px 3px #50230044;border-radius:4px}
+#game dialog{margin:auto;background:#fff3d4;color:#512716;border:4px double #794622;max-width:92vw;padding:22px;font:15px/1.6 Georgia}
+dialog::backdrop{background:#2b160b88}
+#game dialog label{display:block;position:static;background:none;color:inherit;font:inherit;margin:12px auto}
+#news{white-space:pre-line;margin-bottom:15px}
+body #game .tabs[aria-label],body #game div.tabs:not(.hidden){display:grid!important;grid-template-columns:repeat(4,1fr)!important;margin:3px 0!important;gap:2px}
+#game .tabs button.tab{max-width:none!important;width:100%;font:bold 16px Georgia!important;padding:6px 1px!important;border:1px solid #9a6a3b!important;background:linear-gradient(#fff8df,#ebcf9c)!important;color:#57291b!important}
+#game .tabs button.tab.active,#game .tabs button.tab:hover{background:#7d231c!important;color:white!important}
+#game #city:not(.hidden){padding:0;gap:0;border:0}
+#pan{flex:1;overflow:auto;min-height:260px;position:relative;border:3px double #734829}
+#square{position:absolute;inset:0;min-width:780px;background:url(square.webp) center/100% 100%}
+#game #square .house{position:absolute;background:transparent!important;color:inherit!important;box-shadow:none;border:0!important;padding:0;display:flex;align-items:end;justify-content:center;overflow:visible}
+#square .house:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#fff5a9 0%,transparent 71%);opacity:0;transition:opacity .18s}
+#square .house:is(:hover,:focus-visible):before,#square:has(#royal:hover) .palace:before{opacity:var(--glow)}
+#game #square .house span{position:relative;font-size:clamp(15px,1.1vw,21px);border-color:#4c2814!important;white-space:nowrap;padding:3px 22px;box-shadow:0 2px 6px #321900aa}
+#square .house:hover span,#royal button:hover{filter:brightness(calc(1 + .25 * var(--glow)))}
+.arena{left:14%;top:24%;width:23%;height:39%}
+.palace{left:38%;top:0;width:26%;height:42%}
+.council{left:67%;top:12%;width:17%;height:47%}
+.smith{left:14%;top:64%;width:24%;height:31%}
+.bazaar{left:60%;top:63%;width:31%;height:33%}
+#royal{position:absolute;left:51%;transform:translateX(-50%);top:43%;white-space:nowrap;display:flex;gap:4px}
+#game #royal button{font-size:14px;padding:3px 9px;position:relative}
+#city .dock .chat-header-mobile{display:none}
+#city .dock .chat-main-panel{flex:1}
+#city .dock .chat-online-panel{flex:0 0 25%;background:#fbefd6}
+#game #allPlayers{color:#254c75!important;background:none!important;border:none!important;text-decoration:underline;box-shadow:none;font:bold 14px Georgia;padding:3px}
+#game .dock .chat-tab{font:bold 14px Georgia;padding:4px 20px}
+#game .dock .online-player-row{font:14px Georgia}
+#game .dock .cm-author{color:#822214}
+#game .dock .cm-time{font-size:12px!important;color:#856c52;margin-right:8px}
+#game .dock .mobile-send-btn{background:#80251c!important;color:white!important;width:auto}
+@media(max-width:800px){
+#game .tabs button.tab{font-size:12px!important;letter-spacing:0}
+#game #city:not(.hidden){flex:none}
+#pan{flex:none;height:330px}
+#game #crown #folio{order:5;font-size:13px;width:100%;padding:2px}
+#crown strong{width:100%}
+#crown{justify-content:center}
+#game #crown button{padding:2px 6px;font-size:13px}
+#life{min-width:100px}
+#game #square .house span{padding:3px 8px}
+#game #royal button{padding:3px;font-size:12px}
+#game #square .house{min-height:0}
+}

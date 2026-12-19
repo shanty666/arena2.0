@@ -1,0 +1,36 @@
+body #game[data-view] div.tabs:not(.hidden){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body #game[data-view=fight]:has(#fight.in-round) div.tabs:not(.hidden){display:none!important}
+@media(min-width:1100px){
+body #game[data-view=fight]:has(#fight.in-round){grid-template-rows:auto 1fr}
+body #game[data-view=fight] #fight.in-round:not(.hidden),body #game[data-view=fight]:has(#fight.in-round) #rail{grid-row:2}
+}
+#bag .pack{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px}
+#bag section{padding:10px;border:3px double #b49565;background:#fff9e885;min-width:0}
+#bag small{font:14px Georgia}
+#bag h3{margin:0 0 12px}
+#game #bag #equipList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#game #bag #equipList .item{display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;margin:0;padding:5px;gap:4px;cursor:pointer;background:#f7e7c2!important}
+#bag #equipList .item .gear{width:min(100%,64px);margin:auto}
+#bag #equipList .item .meta,#bag #equipList .item>div:last-child,#bag #equipList .item b .pen{display:none}
+#bag #equipList .item b{font: bold 13px Georgia}
+#bag #equipList .item.vacant .gear{opacity:.23;filter:sepia(1)}
+#bag #equipList .item.wornPick{outline:2px solid #873722;outline-offset:-2px}
+#bag #slotInfo{margin-top:12px;padding:12px;background:#fff9e3;border:1px solid #c9ab7f;line-height:1.55;font:14px/1.5 Arial}
+#slotInfo>.gear{float:left;width:49px;margin-right:12px}
+#slotInfo>div:last-child{clear:both;display:flex;gap:4px;flex-wrap:wrap;padding-top:6px}
+#game #bag #slotInfo button{font-size:13px;padding:6px 9px}
+#bag #tools{display:flex;gap:5px;margin-bottom:10px}
+#tools input,#tools select{min-width:0;flex:1;background:#fffcf1;padding:7px;border:1px solid #b39261;color:#542b1c;font:14px Arial}
+#game #bag #invList{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:12px}
+#game #bag #invList .item[hidden]{display:none}
+#game #bag #invList .item{margin:0}
+#game #bag #invList .item button:last-child{margin-left:auto;background:#812e1e!important}
+@media(min-width:1900px){#game #bag #invList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1099px){#bag .pack{grid-template-columns:1fr}#game #bag #equipList{grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}}
+@media(max-width:550px){#bag section{padding:6px}#game #bag #equipList{grid-template-columns:repeat(4,minmax(0,1fr))}#bag #equipList .item b{font-size:11px}}
+@media(min-width:1100px){
+#game #bag #invList{max-height:max(350px,calc(var(--boxH) - 332px));overflow:auto;padding:3px 6px 3px 3px;scrollbar-color:#b08a57 #f8ebcf}
+#game #bag #equipList .item .gear{width:min(100%,7vh,64px)}
+#game #bag #equipList .item{gap:1px}
+#game #bag #slotInfo{padding:7px}
+}
