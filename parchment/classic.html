@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -91,21 +91,19 @@
   }
 </script>
 <div id="game">
-  <header class="sky"><h1>Когда есть<br>время</h1><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label></header>
-  <div id="folio">Классика</div>
-  <div class="tabs" aria-label="Разделы игры">
-    <div class="tab" data-tab="city">Город</div><div class="tab active" data-tab="home">Персонаж</div>
-    <div class="tab" data-tab="fight">Арена</div>
-    <div class="tab" data-tab="quests">Квесты<span id="questBadge" class="badge hidden">!</span></div>
-    <div class="tab" data-tab="inv">Инвентарь</div>
-    <div class="tab" data-tab="equip">Экипировка</div>
-    <div class="tab" data-tab="forge">Кузница</div>
-    <div class="tab" data-tab="shop">Магазин</div>
-<div class="tab" data-tab="online">Онлайн</div>
-<div class="tab" data-tab="leaderboard">Рейтинг</div>
-  </div>
-
-  <div id="city" class="panel hidden"><h2>Городская площадь</h2><div id="townMap"></div><div id="streets"></div></div><div id="home" class="panel">
+<header id="crown"><strong>♜ Когда есть время</strong><div id="folio"></div><time id="clock"></time><button onclick="document.getElementById('prefs').showModal()">⚙ Настройки</button><button id="leave">Выход</button></header>
+<dialog id="prefs"><h3>Настройки игры</h3><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
+<dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
+<dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
+<div class="tabs"><button class="tab" data-tab="city">Город</button><button class="tab" data-tab="home">Персонаж</button><button class="tab" data-tab="inv">Инвентарь</button><button class="tab" data-tab="equip">Экипировка</button></div>
+<div id="city" class="panel hidden"><div id="pan"><div id="square">
+<button class="house arena" onclick="switchTab('fight')"><span>Арена</span></button>
+<button class="house palace" onclick="switchTab('quests')"><span>Замок</span></button>
+<div id="royal"><button onclick="switchTab('quests')">Квесты<span id="questBadge" class="badge hidden">!</span></button><button onclick="switchTab('leaderboard')">Рейтинг игроков</button></div>
+<button class="house council" id="council"><span>Ратуша</span></button>
+<button class="house smith" onclick="switchTab('forge')"><span>Кузница</span></button>
+<button class="house bazaar" onclick="switchTab('shop')"><span>Торговые ряды</span></button>
+</div></div></div><div id="home" class="panel">
     <h2>Мой персонаж</h2><div id="portrait"></div>
     <div id="homeInfo"></div>
     <div id="dailyRewardSection"></div>
@@ -347,7 +345,7 @@ function crest(name){
 }
 function requestedTab(){
   var key=location.hash.slice(1);
-  return Array.from(document.querySelectorAll(".tab")).some(function(t){return t.dataset.tab===key;}) ? key : "home";
+  return ["city","fight","shop","forge","leaderboard","quests","online","home","equip","inv"].includes(key)?key:"city";
 }
 window.onhashchange=function(){if(player)switchTab(requestedTab());};
 var currentQuestTab = "daily";
@@ -362,7 +360,7 @@ var turnDeadline = 0;
 
 function updateFolio(){
   if(!player)return;
-  document.getElementById("folio").innerHTML="<b>"+esc(player.name)+" · "+player.level+" ур.</b><span>Здоровье "+player.hp+"/"+player.maxHp+"</span><span>Монеты "+player.money+"</span><small>Классика · симуляция</small>";
+  document.getElementById("folio").innerHTML='<b>'+esc(player.name)+' ['+player.level+']</b><span id="life" style="--pct:'+Math.max(0,100*player.hp/player.maxHp)+'%">'+player.hp+' / '+player.maxHp+'</span><b title="Монеты">🪙 '+Number(player.money).toLocaleString('ru')+'</b>';
 }
 function save() { updateFolio(); localStorage.setItem("book_classic_save", JSON.stringify(player)); }
 function loadSave() { try { return JSON.parse(localStorage.getItem("book_classic_save")); } catch (e) { return null; } }
@@ -1284,6 +1282,7 @@ function switchTab(tab) {
   if (!player) return;
   document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === tab); });
   currentTab = tab;
+  if(window.fitTown)window.fitTown();
   syncDock();
   if (location.hash !== "#"+tab) history.replaceState(null,"","#"+tab);
   updateFolio();
@@ -3618,7 +3617,7 @@ function chatRenderMinibar() {
   var badge = document.getElementById("chatFloatBadge"); // Новый ID
   if (!badge) return;
 
-  var unread = msgs.filter(function(m) { return !m.read; }).length;
+  var unread = msgs.filter(function(m) { return m.channel!=="system" && !m.read; }).length;
   if (unread > 0) {
     badge.textContent = unread > 99 ? "99+" : unread;
     badge.classList.remove("hidden");
@@ -3633,7 +3632,7 @@ function chatRenderTabs() {
   var msgs = chatLoad();
   var tabs = [
     { id: "general", label: "Общий" },
-    { id: "system", label: "Система" },
+    { id:"trade",label:"Торговля" }, { id:"clan",label:"Клан" },
     { id: "pm", label: "Личные" }
   ];
   var html = "";
@@ -3791,8 +3790,8 @@ function sendChatMessage() {
     setTimeout(function() {
       chatAdd("pm", to, CHAT_PM_PHRASES[Math.floor(Math.random() * CHAT_PM_PHRASES.length)]);
     }, 3000 + Math.random() * 3000);
-  } else if (CHAT_ACTIVE_TAB === "general") {
-    chatAdd("general", player.name, text);
+  } else if (["general","trade","clan"].includes(CHAT_ACTIVE_TAB)) {
+    chatAdd(CHAT_ACTIVE_TAB, player.name, text);
   } else {
     // в системном канале писать нельзя
     return;
@@ -3908,7 +3907,7 @@ function renderChatOnlineList() {
       html += "<div class='online-player-row" + (p.isMe ? " me" : "") + "' " +
               "onclick=\"startPMWith('" + safeName.replace(/'/g, "\\'") + "')\">" +
               crest(p.name) +
-              "<span class='online-player-name'>" + safeName + "</span>" +
+              "<span class='online-player-name'>" + safeName + " [" + p.level + "]</span>" +
               "</div>";
     });
   }
@@ -4006,9 +4005,8 @@ setInterval(function() {
     <div class="online-list-scrollable" id="chatOnlineList">
       <div class="online-player-row"><span class="online-player-icon">⚔</span><span class="online-player-name">Тестовый_Бот</span></div>
       <div class="online-player-row me"><span class="online-player-icon">🛡</span><span class="online-player-name">Мой_Ник</span></div>
-    </div>
+    </div><button id="allPlayers" onclick="closeChatForce();switchTab('online')">Все игроки »</button>
   </div>
-
 </div>
 <!-- КОНЕЦ ОБЕРТКИ -->
 
@@ -4016,7 +4014,7 @@ setInterval(function() {
 <div class="chat-input-row-mobile">
   <select id="chatPmSelect" class="hidden mobile-select"></select>
   <input type="text" id="chatInput" maxlength="200" placeholder="Сообщение..." autocomplete="off">
-  <button onclick="sendChatMessage()" class="mobile-send-btn">➤</button>
+  <button onclick="sendChatMessage()" class="mobile-send-btn">Отправить</button>
 </div>
   </div> <!-- Закрываем chat-window-mobile -->
 </div> <!-- Закрываем chatOverlay -->
@@ -4041,4 +4039,4 @@ setInterval(function() {
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="town.js"></script></body></html>
+<script src="town.js?v=court"></script></body></html>

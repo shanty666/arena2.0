@@ -1,30 +1,14 @@
 (()=>{
 const id=x=>document.getElementById(x), root=document.documentElement;
-const places=[
- ['home','Дом',20,39,5,'Параметры героя'],
- ['forge','Кузница',26,73,3,'Улучшение вещей'],
- ['fight','Арена',37,32,1,'Бои и дуэли'],
- ['shop','Торговые ряды',49,69,12,'Оружие и броня'],
- ['quests','Собор',56,22,15,'Задания'],
- ['leaderboard','Ратуша',67,52,4,'Рейтинг'],
- ['online','Мост',85,78,8,'Игроки онлайн']
-];
 function art(n){return '<i aria-hidden="true" class="pen" style="background-position:'+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%"></i>'}
-for(const [tab,name,x,y,n,note] of places){
- for(const host of ['townMap','streets']){
-  const b=document.createElement('button');
-  b.innerHTML=host==='townMap'?name:art(n)+'<span>'+name+'<small>'+note+'</small></span>';
-  b.title=note;b.style.setProperty('--mobileX',x*10.4+'px');b.style.left=x+'%';b.style.top=y+'%';b.onclick=()=>switchTab(tab);id(host).append(b);
- }
-}
 const select=id('scaleUI'),bar=id('grip');
 select.value=localStorage.getItem('classicScale')||'100%';
-let ratio=Number(localStorage.getItem('classicSplit'))||.3;
-function adjust(){
+let ratio=Number(localStorage.getItem('classicSplit'))||.265;
+window.fitTown=adjust;function adjust(){
  const z=parseInt(select.value)/100||1;
  root.style.setProperty('--mag',z);
  root.style.setProperty('--boxH',innerHeight/z+'px');
- const max=Math.min(.55,Math.max(.22,1-540*z/innerHeight));
+ const max=Math.min(.55,Math.max(.22,1-(currentTab==="city"?370:540)*z/innerHeight));
  const r=Math.min(max,Math.max(.16,ratio));
  root.style.setProperty('--dockH',Math.max(145,innerHeight*r/z)+'px');
  bar.setAttribute('aria-valuenow',Math.round(r*100));
@@ -34,8 +18,23 @@ addEventListener('resize',adjust);adjust();
 function change(v){ratio=Math.min(.55,Math.max(.16,v));adjust();localStorage.setItem('classicSplit',ratio)}
 bar.onpointerdown=e=>{bar.setPointerCapture(e.pointerId);e.preventDefault()};
 bar.onpointermove=e=>{if(bar.hasPointerCapture(e.pointerId))change(1-e.clientY/innerHeight)};
-bar.ondblclick=()=>change(.30);
-bar.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();change(e.key==='Home'?.3:ratio+(e.key==='ArrowUp'?.03:-.03))}};
+bar.ondblclick=()=>change(.265);
+bar.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();change(e.key==='Home'?.265:ratio+(e.key==='ArrowUp'?.03:-.03))}};
+const light=id('light');
+light.value=localStorage.getItem('classicGlow')??55;
+function glow(){
+ root.style.setProperty('--glow',light.value/100);
+ id('brightness').value=light.value+'%';
+}
+light.oninput=()=>{glow();localStorage.setItem('classicGlow',light.value)};glow();
+function tick(){id('clock').textContent=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}
+tick();setInterval(tick,10000);
+id('leave').onclick=()=>{if(enemy){switchTab('fight');alert('Сначала заверши бой.');return}if(player){save();id('pause').showModal()}};
+id('council').onclick=()=>{
+ const news=chatLoad().filter(m=>m.channel==='system').slice(-5);
+ id('news').textContent=news.map(m=>m.text).join('\n')||'Пока новых объявлений нет.';
+ id('hall').showModal();
+};
 const icons={'🏟':1,'🏢':15,'🤖':5,'🏆':13,'🔧':3,'🥊':9,'💍':12,'🏃':8,'💎':13,'📅':15,'🎉':13,'💔':14,'💥':2,'😵':5,'🎯':0,'🔰':4,'🗺':15,'🪓':2,'🪖':5,'🪢':7,'👢':8,'🦿':11,'👂':13,'📿':13,'💼':7,'👩':5,'👨':5,'⚔':1,'🗡':0,'💀':2,'💨':8,'🌀':9,'👤':5,'🛡':4,'🔨':3,'💚':14,'🏰':5,'🌲':8,'🕳':0,'👻':13,'👑':12,'🏫':15,'🔒':7,'🟢':12,'🎁':13,'🧪':14,'📜':15,'💰':12,'🔥':3,'🎒':7,'✨':13};
 const drawings={
  '🔒':'<path d="M6 11V7a6 6 0 0 1 12 0v4h-3V7a3 3 0 0 0-6 0v4Z"/><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M12 14v5" stroke-width="3"/>',
