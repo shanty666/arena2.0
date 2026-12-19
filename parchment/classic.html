@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -96,7 +96,7 @@
 <dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
 <dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
 <div class="tabs"><button class="tab" data-tab="city">Город</button><button class="tab" data-tab="home">Персонаж</button><button class="tab" data-tab="inv">Инвентарь</button><button class="tab" data-tab="equip">Экипировка</button></div>
-<div id="city" class="panel hidden"><div id="pan"><div id="square">
+<aside id="rail"><button id="railClose">Закрыть</button><section id="detail"></section></aside><button id="railOpen">Сводка</button><div id="city" class="panel hidden"><div id="pan"><div id="square">
 <button class="house arena" onclick="switchTab('fight')"><span>Арена</span></button>
 <button class="house palace" onclick="switchTab('quests')"><span>Замок</span></button>
 <div id="royal"><button onclick="switchTab('quests')">Квесты<span id="questBadge" class="badge hidden">!</span></button><button onclick="switchTab('leaderboard')">Рейтинг игроков</button></div>
@@ -1282,6 +1282,7 @@ function switchTab(tab) {
   if (!player) return;
   document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === tab); });
   currentTab = tab;
+  if(window.placeRail)window.placeRail();
   if(window.fitTown)window.fitTown();
   syncDock();
   if (location.hash !== "#"+tab) history.replaceState(null,"","#"+tab);
@@ -1945,7 +1946,7 @@ function renderForge() {
 
     var curLv = inst.craft || 0;
     var div = document.createElement("div");
-    div.className = "item";
+    div.className = "item"; div.dataset.slot=s;
     var html = "<div><b>" + item.name + "</b> <span style='color:#862d19;font-weight:bold'>[Крафт +" + curLv + "/3]</span>";
     html += "<div class='meta'>" + bonusText(item.bonus) + "</div>";
 
@@ -2264,7 +2265,7 @@ function renderShop() {
       var div = document.createElement("div");
       div.className = "item" + ((locked || player.money < p.price) ? " locked" : "");
       div.innerHTML = "<div><span style='font-size:20px'>" + p.icon + "</span> <b>" + p.name + "</b> " + (owned > 0 ? "<span class='meta'>(есть: " + owned + ")</span>" : "") + "<div class='meta'>" + p.desc + " · " + p.price + " монет · только вне боя" + (locked ? " · <span style='color:#205678'>нужен " + p.minLvl + " ур.</span>" : "") + "</div></div><div><button onclick='buyPotion(\"" + p.id + "\")'" + ((locked || player.money < p.price) ? " disabled" : "") + ">Купить</button></div>";
-      div.insertAdjacentHTML("afterbegin",gearImage({slot:"potion"}));
+      div.insertAdjacentHTML("afterbegin",gearImage({slot:"potion"})); div.dataset.potion=p.id;
     list.appendChild(div);
     });
     container.appendChild(list); return;
@@ -2276,7 +2277,7 @@ function renderShop() {
       var div = document.createElement("div");
       div.className = "item" + (player.money < s.price ? " locked" : "");
       div.innerHTML = "<div><span style='font-size:20px'>" + s.icon + "</span> <b>" + s.name + "</b> " + (owned > 0 ? "<span class='meta'>(есть: " + owned + ")</span>" : "") + "<div class='meta'>" + s.desc + " · " + s.price + " монет</div></div><div><button onclick='buyScroll(\"" + s.id + "\")'" + (player.money < s.price ? " disabled" : "") + ">Купить</button></div>";
-      div.insertAdjacentHTML("afterbegin",gearImage({slot:"scroll"}));
+      div.insertAdjacentHTML("afterbegin",gearImage({slot:"scroll"})); div.dataset.scroll=s.id;
     list.appendChild(div);
     });
     container.appendChild(list); return;
@@ -2293,7 +2294,7 @@ function renderShop() {
     var available = reqCheck.ok && lvlOk;
     var div = document.createElement("div");
     div.className = "item" + (available ? "" : " locked");
-    var reqHtml = "";
+    var reqHtml = ""; div.dataset.goods=d.id;
     if (d.req) reqHtml = reqCheck.ok ? "<div class='req-ok'>✓ " + reqText(d) + "</div>" : "<div class='req-fail'>✗ Нужно: " + reqCheck.missing.join(", ") + "</div>";
     if (!lvlOk) reqHtml += "<div class='req-fail'>🔒 Требуется " + d.minLvl + " уровень</div>";
     var extra = "";
@@ -2351,7 +2352,7 @@ function renderInv() {
     var reqCheck = checkRequirements(d);
     var div = document.createElement("div");
     div.className = "item" + (reqCheck.ok ? "" : " locked");
-    var reqHtml = "";
+    var reqHtml = ""; div.dataset.index=idx;
     if (d.req) reqHtml = reqCheck.ok ? "<div class='req-ok'>✓ Требования: " + reqText(d) + "</div>" : "<div class='req-fail'>✗ Нужно: " + reqCheck.missing.join(", ") + "</div>";
     var extra = d.slot === "weapon" ? ("Урон " + d.dmgMin + "-" + d.dmgMax + " · Прочность " + d.dur + (d.twoHand ? " · 2Р" : "")) : bonusText(d.bonus);
     if (isWeapon(d)) extra += " · " + weaponNote(d);
@@ -2410,7 +2411,7 @@ function renderEquip() {
     var inst = player.equipment[s];
     var d = inst ? getTemplate(inst.id) : null;
     var div = document.createElement("div");
-    div.className = "item";
+    div.className = "item"; div.dataset.slot=s;
     var content = "<div><b>" + handLabel(s,d) + "</b>";
     if (d && inst) {
       var maxDur = getMaxDurability(d);
@@ -4039,4 +4040,4 @@ setInterval(function() {
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="town.js?v=court"></script></body></html>
+<script src="town.js?v=court"></script><script src="side.js"></script></body></html>
