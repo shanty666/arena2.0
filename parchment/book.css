@@ -1,0 +1,226 @@
+:root{--ink:#392718;--red:#812716;--blue:#174e4a;--rim:#bc9056;--sand:#f5e5c1;--page:#fff4d9;--paper:radial-gradient(ellipse at 42% 0%,#fff8e4b0,transparent 72%),url("grain.svg"),#f5e4bd}
+*{box-sizing:border-box;min-width:0}
+body{background:repeating-linear-gradient(45deg,#ffffff06 0 1px,transparent 1px 5px),#302c24;color:var(--ink);font:14px/1.45 Verdana,Arial,sans-serif;margin:0}
+#game{max-width:1120px;padding:0 12px 32px;background:var(--paper);min-height:100vh;border:4px double #936535;box-shadow:0 0 46px #160a03}
+#game:before,#game:after{display:none}
+.sky{height:clamp(110px,13vw,164px);margin:0 -12px;background:linear-gradient(90deg,#f9e4b8 0%,#ffefcced 17%,transparent 42%),url(atlas.webp) center 3.8% / 100% auto;display:flex;align-items:center;border-bottom:3px double #703d22}
+h1,.panel h2,h3,.modal-card h3,.side-header,.shop-category-title,.turn-indicator{font:bold 24px/1.1 Georgia,serif;text-shadow:none;color:var(--red);letter-spacing:0;text-align:center;margin:0;padding:0;border:none;background:none}
+.sky h1{font-size:clamp(30px,4vw,48px);margin-left:4%;color:#51210e;line-height:.96;text-shadow:0 1px #fff3da}
+h1:after{content:"❧";display:block;font:28px/1 Georgia;color:var(--red)}
+#folio{display:flex;justify-content:center;align-items:center;gap:4%;color:#ffebbe;background:#542b1c;padding:6px;margin:0 -12px;font: bold 15px Georgia}
+#folio small{color:#edc980;letter-spacing:1px}
+.tabs{display:grid;grid-template-columns:repeat(9,1fr);gap:0;margin:10px 0;padding:0;border:1px solid var(--rim);background:none}
+.tab,.shop-tab,.quest-tab,.level-tab,.chat-tab{background:linear-gradient(#fff4d7,#ead2a3);border:1px solid #c7a168;color:#582714;font:bold 16px Georgia;cursor:pointer;border-radius:0;text-align:center;padding:9px 3px;box-shadow:inset 0 0 0 1px #fff3cb}
+.tabs .tab{position:relative;white-space:normal;overflow:visible}
+.tab.active,.shop-tab.active,.quest-tab.active,.level-tab.active,.chat-tab.active{background:#842e1d;color:#fff4d6;box-shadow:inset 0 0 0 1px #daaf61;border-color:#712111}
+.tab:hover:not(.active),.shop-tab:hover:not(.active),.quest-tab:hover:not(.active),.level-tab:hover:not(.active){background:#ffefb6;color:#74200d}
+.panel,.modal-card,.chat-window-mobile{background:var(--paper);border:3px double var(--rim);border-radius:2px;box-shadow:inset 0 0 35px #985c171c;padding:14px}
+.panel h2,.modal-card h3,.panel h3{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 14px;font-size:26px}
+.panel h2:before,.panel h2:after,.modal-card h3:before,.modal-card h3:after{content:"";flex:1;height:4px;border-block:1px solid var(--rim)}
+.panel h3{font-size:19px;margin:9px 0;color:var(--red)!important}
+p{margin:6px 0}
+button,button.btn-duel,#game button:not(.zone-btn):not(.stat-btn){background:linear-gradient(#24665e,#113f3d)!important;color:#ffefcc!important;box-shadow:inset 0 0 0 1px #daa963;border:1px solid #54321c!important;padding:8px 14px;border-radius:3px;font:bold 15px Georgia;cursor:pointer;text-shadow:none}
+button:hover:not(:disabled){filter:brightness(1.16)}
+button:disabled,#game button:disabled{opacity:.63;cursor:default}
+input,select,input[type=number],#chatInput{background:#fff8df;color:var(--ink);padding:7px;border:1px solid var(--rim);max-width:100%}
+.modal-overlay,.chat-modal{background:#271709ad;backdrop-filter:blur(3px)}
+.modal-card{max-height:94dvh;color:var(--ink);width:min(94vw,540px)}
+#avatarBlock{display:grid!important;grid-template-columns:repeat(4,1fr)}
+#avatarBlock button{padding:3px;background:#d3b27a}
+#avatarBlock button[aria-pressed=true]{background:#8c2415;outline:2px solid #8c2415}
+.picture,.gear{display:block;width:100%;aspect-ratio:1;background:url(atlas.webp) no-repeat;background-size:408% auto;border:1px solid #825129}
+.gear{background-image:url(kit.webp);background-size:400%;border:0;mix-blend-mode:multiply}
+#modalAvatar{width:100%}
+#sample{width:100%;padding:12px}
+.initial button.modal-close,.initial button[onclick="closeCreateModalForce()"]{display:none}
+#createOverlay.initial{background:linear-gradient(#39241050,#2f1e0eab),url(atlas.webp) center top / auto 470vh}
+#createOverlay .modal-card{padding:22px;max-width:510px}
+#statsBlock .stat-row{padding:2px 6px}
+#home:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#home h2,#homeInfo,#homeButtons,#dailyRewardSection{grid-column:1/-1}
+#home h2{margin-bottom:0}
+#portrait{grid-column:1;grid-row:2;align-self:center;justify-self:start;width:35%;padding:6px;background:#eed7ad;outline:3px double var(--rim)}
+#portrait button{width:100%;margin-top:5px}
+#homeInfo{grid-row:2;margin-left:20%;align-self:center}
+#homeInfo p:first-child{font:bold 20px Georgia;color:var(--red)}
+#homeInfo p{margin:9px 0}
+#home>div:empty{display:none}
+#home>div:not(#portrait,#homeInfo,#homeButtons)>div:first-child,.item,.quest,.fighter-side,.center-col,.shop-panel,.online-list,.leaderboard-row,.log,.skill-panel{background:#fff6dd9c!important;border:1px solid var(--rim)!important;box-shadow:inset 0 0 12px #9f6b2b14;border-radius:1px;color:var(--ink);padding:12px;margin:0}
+#home>div:not(#portrait,#homeInfo,#homeButtons)>div:first-child{height:100%}
+#dailyRewardSection{text-align:center}
+#combatStatsSection{grid-row:4;grid-column:2}
+.combat-stats-grid{display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+.combat-stats-grid .cs-val{color:var(--blue)!important}
+.work-panel,.action-buttons{display:flex;flex-flow:row wrap;gap:8px;align-content:center;justify-content:center}
+.work-panel h3{width:100%}
+.shop-tabs,.level-tabs,.quest-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:0;margin:10px 0;border:none;background:none}
+.shop-tab,.level-tab,.quest-tab{flex:auto;font-size:15px;padding:8px}
+#shop>p{text-align:center}
+#shop .shop-tabs{display:grid;grid-template-columns:repeat(6,1fr)}
+.shop-category-title{font-size:21px}
+.shop-category-desc{text-align:center;color:#61452d;margin:6px 0 12px}
+#shopContent>div:last-child:has(.item),#invList,#equipList,#forgeList,#dailyQuestList,#questActiveList,#locationQuestList,#questCompletedList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.item{display:grid;grid-template-columns:78px 1fr;gap:7px 14px;align-content:center;opacity:1!important;overflow-wrap:anywhere}
+.item>.gear{grid-row:1/3;align-self:center}
+.item b,.quest-title{font:bold 18px Georgia;color:#712011}
+.item .meta,.quest-desc,.quest-progress-text{color:#53371e;font-size:13px;margin:5px 0}
+.item>div:last-child{grid-column:2;display:flex;flex-wrap:wrap;gap:4px}
+.item.locked{background:#eadab99e!important}
+.item:hover,.quest:hover{outline:1px solid #a36930}
+.req-ok,.heal,.quest-reward{color:#195c42}
+.req-fail,.dmg{color:#982516}
+.quest{display:block}
+.quest-progress-bar,.xpbar,.hpbar{background:#d6be94;border:1px solid #94632c}
+.quest-progress-bar>div,.xpbar>div{background:#21625b!important}
+.hpbar>div:first-child{background:linear-gradient(#bf4931,#902817)!important}
+.hpbar .hp-text{color:white;text-shadow:0 1px 2px #321}
+.battle-grid{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:9px}
+.side-header{font-size:20px;margin-bottom:8px}
+.doll{grid-template-columns:1fr 2.45fr 1fr;grid-template-rows:repeat(6,43px);gap:3px}
+.doll .avatar{align-self:center}
+.doll .slot{background:#e8cfa0;border:1px solid var(--rim)}
+.doll .slot.filled{background:#fff3d4}
+.slot .gear{width:39px}
+.slot:not(.filled) .gear{opacity:.21;filter:sepia(1)}
+.waiting{display:block;text-align:center;font:90px Georgia;color:#bf9255}
+.side-stats,.turn-timer,.zone-title,.log,.log-time{color:#64381c;text-shadow:none}
+.turn-indicator{font-size:19px}
+.zone-btns{display:grid!important;grid-template-columns:1fr!important;gap:4px}
+.zone-btn{background:linear-gradient(#fff5d9,#ebd1a3);color:#542917;border:1px solid #b68b53;box-shadow:none;padding:7px}
+.zone-btn.active,.zone-btn:hover:not(:disabled){background:var(--red);color:white}
+.cols-2>div+div .zone-btn.active{background:var(--blue)}
+#fightBtn{width:100%;margin-top:5px}
+.log{font:14px/1.7 Verdana, sans-serif;height:160px}
+.online-row,.leaderboard-row,.online-player-row{padding:9px 13px;border-bottom:1px solid #d5b886}
+.leaderboard-row,.online-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.leaderboard-row:nth-child(even),.online-row:nth-child(even){background:#ecd3a677!important}
+.leaderboard-row.me,.online-row.me{background:#dbe4c4!important}
+.online-name,.leaderboard-name,.online-title,.chat-title{color:var(--red)}
+.chat-floating-btn{background:#215550;border:2px solid #dcb97a}
+#chatOverlay .chat-online-panel,.chat-header-mobile,.chat-input-row-mobile,.chat-messages-mobile,.chat-tabs-mobile{background:#fff1cf!important;color:var(--ink)}
+#chatOverlay .chat-window-mobile{padding:5px;background:var(--paper)}
+@media(max-width:900px){
+.tabs{grid-template-columns:repeat(3,1fr)}
+.tab{padding:7px 1px;font-size:15px}
+#shop .shop-tabs{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:800px){
+#game .battle-grid{display:grid!important;grid-template-columns:1fr 1fr}
+#game .center-col{grid-column:1/-1;grid-row:2;margin:0}
+#game .doll{display:block!important;transform:none!important;margin:4px auto!important;width:86px;height:86px!important}
+#game .doll .slot,.side-stats,.doll-equip-btn,.hp-num{display:none!important}
+#game .zone-btns{grid-template-columns:1fr!important}
+#game .zone-btn{padding:7px!important;min-height:34px}
+.side-header{font-size:16px}
+#home:not(.hidden),#shopContent>div:last-child:has(.item),#invList,#equipList,#forgeList,#dailyQuestList,#questActiveList,#locationQuestList,#questCompletedList{display:block}
+#home>div,.item,.quest{margin:0 0 10px}
+#home #portrait{float:left;width:32%;margin:0 14px 6px 0}
+#homeInfo{margin:0;font-size:13px}
+#homeInfo p:first-child{font-size:17px}
+#dailyRewardSection{clear:both}
+#game .panel{padding:8px}
+#game{padding:0 6px 64px!important;border:none}
+.sky{background-size:100% 100%,auto 525px;margin:0 -6px}
+.sky h1{font-size:29px;background:#faeacbdb;padding:6px 12px}
+h1:after,#folio small{display:none}
+#folio{font-size:13px;gap:8px;flex-wrap:wrap;margin:0 -6px}
+#game .shop-tab{font-size:13px;padding:7px 1px}
+.item{grid-template-columns:54px 1fr;gap:6px;padding:8px}
+.item>div:last-child{grid-column:1/-1}
+.item>.gear{grid-row:1}
+#game .item button,#game #portrait button{font-size:13px;padding:7px}
+.panel h2,.modal-card h3{font-size:21px}
+#shop .shop-panel{padding:5px}
+.online-row,.leaderboard-row{font-size:12px;flex-wrap:wrap}
+#createOverlay .modal-card{padding:12px}
+}
+#home .hero-name{font:bold 30px Georgia;color:var(--red)}
+.hero-name small{font-size:17px}
+.attributes{display:grid;grid-template-columns:repeat(4,1fr);margin:10px 0;padding:8px 0;gap:6px;border-block:1px solid var(--rim);font:bold 16px Georgia}
+.attributes b{color:var(--red)}
+#home:not(.hidden){grid-auto-flow:dense}
+#dailyRewardSection{grid-row:3}
+#homeButtons{order:10}
+#portrait{grid-row:2}
+#combatStatsSection{grid-column:1;grid-row:auto}
+#workshopSection{grid-column:2;grid-row:4}
+#workSection{order:5}
+#home .combat-stats-grid,.stat-row,.side-stats{background:transparent!important;border:none;color:#562f1e}
+.stat-row{border-bottom:1px solid #d5b67b;justify-content:center}
+.workshop-item{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #e1c18b;padding:4px 0;gap:6px}
+.workshop-item>div:last-child{white-space:nowrap}
+#home .combat-stats-grid{padding:0}
+#home .combat-stats-grid span{font-size:14px}
+#game .zone-btn{background:linear-gradient(#fff5d9,#ebd1a3)!important;color:#532917!important;border:1px solid #b68b53!important;text-shadow:none;justify-content:center;font: bold 15px Georgia}
+#game .zone-btn.active{background:#932e1c!important;color:white!important}
+#game .cols-2>div+div .zone-btn.active{background:#155551!important}
+#game .zone-btn:before{display:none}
+#game .zone-btn.active:before{display:inline;content:'✓';background:none;box-shadow:none;border:0;color:white;margin-right:8px}
+.ability{display:flex;gap:6px;padding:4px 0;text-align:left;justify-content:space-between;font-size:12px;border-top:1px solid #dec08a}
+.ability>b{min-width:32px;text-align:right;color:var(--blue)}
+#game .ability button{font-size:12px;padding:4px 7px;min-width:70px}
+#skillPanel small{color:#755339}
+#game .turn-indicator{font-size:19px}
+#game .side-stats{margin:0;padding:2px;text-align:center}
+#game .side-stats div{display:inline-block;margin-inline:3px}
+#game .hpbar{height:20px}
+#game .hpbar .hp-text{line-height:18px}
+#game .item>div:first-of-type{overflow-wrap:anywhere}
+#game .item .gear{max-width:76px}
+#game .item{transition:none}
+#shop .shop-tabs .shop-tab:first-child{grid-column:span 2}
+#chatOverlay{position:fixed;inset:0;z-index:11000}
+#chatOverlay .chat-window-mobile{bottom:6vh;animation:none}
+#chatOverlay .chat-title{color:var(--red)}
+.modal-overlay{z-index:12000}
+body:has(.initial:not(.hidden)) #chatFloatingBtn{display:none}
+#home #homeInfo{padding-right:10px}
+#homeInfo .xpbar{max-width:640px}
+@media(max-width:800px){
+#home #homeInfo{padding:0}
+#home .hero-name{font-size:23px}
+#home .hero-name small{display:block;font-size:15px}
+.attributes{clear:both;grid-template-columns:repeat(2,1fr);font-size:15px}
+#homeInfo .quick{display:flex;justify-content:center;gap:5px}
+#game .side-header{min-height:34px}
+#game .center-col{padding:6px!important}
+#game .zone-title{font-size:12px}
+#game .zone-btn{padding:5px!important}
+#game .ability{font-size:12px}
+#game .turn-indicator{font-size:17px}
+#chatFloatingBtn{right:5px;bottom:6px;width:40px;height:40px}
+#game .online-row{gap:4px}
+#game .doll{width:72px;height:72px!important}
+}
+.brand,.or,#createOverlay .modal-card>p:first-of-type{text-align:center}
+.brand{font:bold 17px Georgia;color:#725333;letter-spacing:1px;margin-bottom:8px}
+.or{border-top:1px solid #bc9056;padding:8px 0 2px;color:var(--blue);font:italic 16px Georgia}
+#home #workSection{grid-column:1/-1}
+#home #workSection p{flex-basis:100%;text-align:center}
+#home .work-panel h3{margin:0}
+#home .workshop-item{font-size:12px}
+#home .workshop-item>div:last-child{white-space:normal}
+#home .workshop-item>div:first-child{max-width:76%}
+#home .workshop-item button{padding:5px!important}
+#shop .shop-tabs .shop-tab:first-child{grid-column:auto}
+#home .combat-stats-grid{grid-template-columns:1fr minmax(0,40%)}
+#home .combat-stats-grid .cs-val{overflow-wrap:anywhere;white-space:normal}
+#chatOverlay .chat-body-split{min-height:0}
+#chatInput{min-width:40px}
+#game .tab:focus-visible,button:focus-visible{outline:2px solid #0b675c}
+@media(max-width:800px){
+#home #portrait{margin-bottom:10px}
+#home #homeInfo{margin-left:0}
+#homeInfo .attributes{margin-top:14px}
+#homeInfo .hero-name{padding:5px 0}
+#homeInfo .xpbar{margin-left:36%}
+#home #homeInfo p{margin:5px 0}
+#home .workshop-item{display:flex}
+#game #home .workshop-item button{font-size:11px}
+#game #home .quick button{padding:9px}
+#game .tab{font-size:14px}
+#chatFloatingBtn{opacity:.9;width:34px;height:34px;bottom:2px;right:2px}
+#chatOverlay .chat-window-mobile{bottom:0}
+#game .cols-2{gap:6px!important}
+#game .shop-tab{overflow-wrap:anywhere}
+}
