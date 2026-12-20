@@ -216,3 +216,13 @@
 #game #fight:not(.in-round) #locationTabs:not(.outside){order:2;width:100%}
 }
 @media(max-width:750px){#game #fight:not(.in-round):has(#createRoom)>:is(h3,#log){order:3}}
+#portrait .identity .heroTitle{
+ display:inline-block;background:none;border:0;box-shadow:none;padding:3px 4px;
+ min-width:0;min-height:26px;margin:0;color:#754817;font:italic 16px Georgia,serif;
+ text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer;
+}
+#portrait .identity .heroTitle:hover{color:#492413}
+#titleForm{max-width:100%;text-align:center}
+#titleForm select,#titleProgress{display:block;width:100%;box-sizing:border-box;margin:8px auto;accent-color:#886027}
+#titleForm select{font:16px Georgia,serif;padding:6px;color:#492d17;background:#fff2cf;border:1px solid #aa8455}
+#titleGoal{font-size:14px}
