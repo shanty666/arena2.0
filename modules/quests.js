@@ -172,7 +172,7 @@ var SHOP_CATEGORIES = {
   axes: { title: "🪓 Топоры и секиры", desc: "Мощное оружие для силы.", filter: function(d) { return d.slot === "weapon" && d.type === "axes"; } },
   clubs: { title: "🔨 Дубины и булавы", desc: "Тяжёлое дробящее оружие.", filter: function(d) { return d.slot === "weapon" && d.type === "clubs"; } },
   helmet: { title: "🪖 Шлемы", desc: "Защита головы.", filter: function(d) { return d.slot === "head"; } },
-  shield: { title: "🛡 Щиты", desc: "Защита +1 зона блока. Нельзя с двуручным оружием.", filter: function(d) { return d.slot === "shield"; } },
+  shield: { title: "🛡 Щиты", desc: "Броня всех пяти зон. Третий блок даёт «Глухая оборона».", filter: function(d) { return d.slot === "shield"; } },
   wrists: { title: "🥊 Рукавицы", desc: "Защита и бонусы для кистей рук.", filter: function(d) { return d.slot === "wrists"; } },
   bracers: { title: "🥊 Наручи", desc: "Дополнительные бонусы для рук.", filter: function(d) { return d.slot === "bracers"; } },
   chest: { title: "🛡 Нагрудники", desc: "Основная защита корпуса.", filter: function(d) { return d.slot === "chest"; } },

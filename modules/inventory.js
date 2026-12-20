@@ -142,7 +142,6 @@ function buyItem(id) {
   var d = getTemplate(id);
   if (!d || player.money < d.price) return;
   if (!checkMinLevel(d)) { alert("Нужен " + d.minLvl + " уровень!"); return; }
-  if (!checkMinLevel(d)) return alert("Недостаточный уровень");
   var reqCheck = checkRequirements(d);
   if (!reqCheck.ok) { alert("Не хватает характеристик: " + reqCheck.missing.join(", ")); return; }
   if (d.slot === "shield") {

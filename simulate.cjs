@@ -12,7 +12,7 @@ const nodes = {};
 const element = id => nodes[id] ??= {style:{},classList:{add:noop, remove:noop},addEventListener:noop};
 const dom = {getElementById:element,querySelector:element,querySelectorAll:()=>[],addEventListener:noop};
 // Run the actual game code with a local DOM, timers and RNG.
-vm.compileFunction([read('data/items.js'),read('data/balance.js'),core,
+vm.compileFunction(['const matchMedia=()=>({matches:false,addEventListener:noop});',read('data/items.js'),read('data/balance.js'),core,
   '('+simulate.toString()+')();'].join('\n'),
   ['document','window','setTimeout','setInterval','Math','noop','count','emit'])
   (dom,{},noop,noop,rng,noop,count,console.log);
@@ -47,6 +47,7 @@ function simulate(){
     const secondary=main==='end'?'str':'end';
     p[main]+=Math.ceil(points*0.65);
     p[secondary]+=Math.floor(points*0.35);
+    syncEndurance();
     const pool=SHOP_TABLE.filter(t=>checkMinLevel(t)&&checkRequirements(t).ok);
     if(gear) for(const slot of SLOTS){
       if(slot==='shield' && getTemplate(p.equipment.weapon?.id)?.twoHand) continue;
@@ -56,14 +57,14 @@ function simulate(){
       if(best) p.equipment[slot]={id:best.id,dur:getMaxDurability(best),upg:slot==='weapon'?upg:0};
     }
     p.cached=originalBonus();
-    p.hp=p.maxHp=20+p.end*6+p.cached.hpFlat;
+    p.hp=p.maxHp=50+(p.end+p.cached.end)*6+p.cached.hpFlat;
     return p;
   }
   function mirror(p){
     player=p;
     const wr=getWeaponRange(p);
     player=null;
-    const bot={...p,equipMap:p.equipment,equipBonus:p.cached,dmgMin:wr.min,dmgMax:wr.max};
+    const bot={...p,baseStats:p,equipMap:p.equipment,equipBonus:p.cached,dmgMin:wr.min,dmgMax:wr.max};
     for(const key of names) bot[key]+=p.cached[key];
     return bot;
   }
@@ -77,7 +78,7 @@ function simulate(){
     enemy=b?{...b}:mode==='pvp'?makePvPEnemy():getBossConfig(currentLocation)?makeBossEnemy():makeEnemy();
     if(!enemy) throw Error(currentLocation);
     combatState={dodgeBoost:0}; battleRounds=0; skillState=null;
-    if(!b) initSkillState();
+    initSkillState();
     
     while(!outcome && battleRounds<500){
       const n=maxBlockZones();
@@ -124,7 +125,7 @@ function simulate(){
       const make=(second,name)=>{
         player={...p,name,equipment:{weapon:makeItemInstance(right.id),shield:makeItemInstance(second)},cached:null};
         player.cached=originalBonus();
-        player.hp=player.maxHp=20+player.end*6+player.cached.hpFlat;
+        player.hp=player.maxHp=50+(player.end+player.cached.end)*6+player.cached.hpFlat;
         return player;
       };
       const pair=make(left.id,left.id), guard=make('p_s_legkiy_krugly','guard');

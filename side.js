@@ -96,7 +96,7 @@ function compare(a,b,slot,delta=false){
  let out='';
  for(const k of new Set([...Object.keys(before),...Object.keys(after)])){
   const x=before[k]||0,y=after[k]||0;
-  const val=v=>k==='critDmg'?fmt(v*100)+'%':fmt(v)+(['crit','dodge','counter','block','antiCrit','antiDodge','parry','armorPierce'].includes(k)?'%':'');
+  const val=v=>k==='critDmg'?fmt(v*100)+'%':['crit','dodge','antiCrit','antiDodge'].includes(k)?fmt(v/10)+'%':k==='counter'?fmt(v)+' МФ':fmt(v)+(['block','parry','armorPierce'].includes(k)?'%':'');
   if(x||y)out+=row(names[k]||k,val(x)+' → <em class="'+(y>x?'gain':y<x?'loss':'')+'">'+val(y)+(delta&&y!==x?' ('+(y>x?'+':'')+val(y-x)+')':'')+'</em>');
  }
  return out||'<p>Нет числовых бонусов</p>'

@@ -67,8 +67,9 @@ if (player.dailyProgress.heals === undefined) player.dailyProgress.heals = 0;
   if (player.level > MAX_LEVEL) { player.level = MAX_LEVEL; player.ap = 0; }
   if (player.level < 0) player.level = 0;
     /* === МИГРАЦИЯ СТАРЫХ СЕЙВОВ НА ЭКЗЕМПЛЯРЫ === */
-  if (player.inventory && player.inventory.length > 0 && typeof player.inventory[0] === "string") {
+  if (player.inventory && player.inventory.some(x => typeof x === "string")) {
     player.inventory = player.inventory.map(function(iid) {
+      if (typeof iid !== "string") return iid;
       var t = getTemplate(iid);
       if (!t) return null;
       return { id: iid, dur: getMaxDurability(t), upg: 0, craft: 0 };

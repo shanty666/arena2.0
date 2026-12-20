@@ -119,13 +119,13 @@ function bonusText(b) {
   if (b.agi) p.push("+" + b.agi + " ловк.");
   if (b.intu) p.push("+" + b.intu + " инту.");
   if (b.end) p.push("+" + b.end + " вын.");
-  if (b.crit) p.push("+" + b.crit + "% крит");
+  if (b.crit) p.push("+" + (b.crit / 10) + "% крит");
   if (b.critDmg) p.push("+" + Math.round(b.critDmg * 100) + "% крит.урон");
-  if (b.dodge) p.push("+" + b.dodge + "% уворот");
-  if (b.counter) p.push("+" + b.counter + "% контрудар");
+  if (b.dodge) p.push("+" + (b.dodge / 10) + "% уворот");
+  if (b.counter) p.push("+" + b.counter + " МФ контрудара");
   if (b.block) p.push("+" + b.block + "% блок");
-  if (b.antiCrit) p.push("+" + b.antiCrit + "% анти-крит");
-  if (b.antiDodge) p.push("+" + b.antiDodge + "% анти-уворот");
+  if (b.antiCrit) p.push("+" + (b.antiCrit / 10) + "% анти-крит");
+  if (b.antiDodge) p.push("+" + (b.antiDodge / 10) + "% анти-уворот");
   if (b.hpFlat) p.push("+" + b.hpFlat + " HP");
   return p.join(", ");
 }

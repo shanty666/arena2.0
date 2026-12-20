@@ -8,7 +8,7 @@
 
 - ../arena.js управляет заявками, распределением по командам и началом боя.
 - combat/exchanges.js хранит состояние пар, очереди, таймеры и переключение целей в замыкании exchanges.
-- combat/skills.js, combat/abilities.js и combat/weapons.js отвечают за заряды, эффекты и оружие.
+- combat/skills.js, combat/abilities.js и combat/weapons.js отвечают за требования приёмов, перезарядку, эффекты и оружие.
 - combat/opponents.js создаёт противников и выбирает портреты.
 - combat/match.js, combat/clock.js, combat/damage.js и combat/results.js управляют матчем, временем, ударами и наградами.
 - combat/view.js отрисовывает общую панель. Разметка команд, выбор цели и цветовые состояния находятся в combat/exchanges.js.

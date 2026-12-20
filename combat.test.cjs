@@ -46,9 +46,15 @@ for (const item of game.SHOP_TABLE) {
   const b = game.calcEquipBonusFromMap({[item.slot]:{id:item.id,dur:1}});
   for(const [key,value] of Object.entries(item.bonus||{}))
     assert.equal(b[key],value,item.id+' '+key);
-  for(const [key,value] of Object.entries(item.zoneArmor||{})){
+  for(const [key,value] of Object.entries(item.ranges||{})){
     assert.ok(Object.values(game.ARMOR_KEY).includes(key));
-    assert.equal(b.zoneArmor[key],value,item.id);
+    const random=game.Math.random;
+    game.Math.random=()=>0;
+    assert.equal(b.rollArmor(key),value[0],item.id);
+    game.Math.random=()=>0.999999;
+    assert.equal(b.rollArmor(key),value[1],item.id);
+    game.Math.random=random;
+    assert.equal(b.zoneArmor[key],(value[0]+value[1])/2,item.id);
   }
 }
 let result = '';

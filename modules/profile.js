@@ -44,6 +44,7 @@ function showXpTable() {
       if (i === MAX_LEVEL && j === 0) rewText = "<b style='color:#862d19'>MAX</b>";
       else if (rew > 0) rewText = "<span style='color:#16604d;font-weight:bold'>+" + rew + "</span>";
       else rewText = "<span class='empty-ap'>—</span>";
+      if (i || j) rewText += " · +" + (j ? 1 : 3) + " вын.";
       var apLabel = j === 0 ? "<b>0</b> <span style='color:#725333;font-size:10px'>(вход)</span>" : j;
       html += "<tr class='" + (isCurrent ? "current-row" : "") + "'><td>" + i + "</td><td>" + apLabel + "</td><td>" + xpArr[j].toLocaleString() + "</td><td>" + rewText + "</td></tr>";
     }

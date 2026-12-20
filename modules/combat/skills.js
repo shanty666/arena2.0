@@ -37,7 +37,7 @@ function validateLoadout(){
     if(!eq[s]) continue;
     const t=getTemplate(eq[s].id);
     const conflict=s==="shield" && (getTemplate(eq.weapon?.id)?.twoHand || t.twoHand || (isWeapon(t)&&!eq.weapon));
-    if(conflict||!checkMinLevel(t)||!checkRequirements(t).ok){
+    if(!t||conflict||!checkMinLevel(t)||!checkRequirements(t).ok){
       player.inventory.push(eq[s]);
       delete eq[s];
     }
