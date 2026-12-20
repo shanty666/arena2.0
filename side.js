@@ -67,6 +67,8 @@ function compare(a,b,slot){
  }
  return out||'<p>Нет числовых бонусов</p>'
 }
+window.shopCompare=compare;
+if(player&&currentTab==="shop")renderShop();
 function inspect(tab){
  const items=Array.from(id(listNames[tab]).querySelectorAll('.item:not([hidden])'));
  if(!items.length)return '<p>'+({forge:'Надень броню или щит для улучшения.',inv:'В рюкзаке пока пусто.'}[tab]||'В этом разделе пока нет предметов.')+'</p>'+link(tab==='forge'?'inv':'shop',tab==='forge'?'В рюкзак':'В магазин');
@@ -130,7 +132,7 @@ detail.addEventListener('keydown',e=>{if(e.key==='Enter')jump(e)});
 function render(){
  if(!player)return;
  const t=currentTab==='bag'?refreshBag():currentTab;
- if(t==='fight')return;
+ if(t==='fight'||t==='shop')return;
  if(t==='online'&&detail.querySelector('input'))return;
  let h=title(labels[t]);
  if(t==='city')h=hero();
