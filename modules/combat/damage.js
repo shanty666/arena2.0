@@ -25,10 +25,6 @@ function enemyBlocks(f=enemy) {
   var weapon = eq.weapon && getTemplate(eq.weapon.id);
   var pair = randomTwoZones();
   if (weaponHands(f).length === 2 || (weapon && weapon.twoHand)) return pair.slice(0, 1);
-  if (handItem(eq,"shield") && !isWeapon(handItem(eq,"shield"))) {
-    var rest = ZONES.filter(function(z) { return pair.indexOf(z) < 0; });
-    pair.push(rest[Math.floor(Math.random() * rest.length)]);
-  }
   return pair;
 }
 function playerAttack() {
@@ -51,6 +47,8 @@ function critThroughBlock(bonus) {
 }
 function hurt(f,n,kind,visual){
  if(exchanges.defer(f,n,kind,visual))return;
+ const pressure=Math.min(5,Math.max(0,Math.ceil((battleRounds-20)/5)));
+ n=Math.round(n*(moveState(f).fx===0?.6:1)*(1+pressure*.1));
  if(combatState.damage)combatState.damage[f===player?1:0]+=Math.min(Math.max(0,f.hp),n);
  f.hp-=n;
  if(window.pulse)window.pulse(f,kind,n,visual)
@@ -69,29 +67,21 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
 
   var effAttIntu = att.intu + (isP ? eb.intu : 0);
   var effDefAgi = def.agi + (isP ? 0 : db.agi);
-  var effDefEnd = def.end + (isP ? 0 : db.end);
-  var defDodgeBase = Math.min(45, effDefAgi * 0.3 + Math.floor(db.dodge / 10));
-  var attAntiDodge = Math.min(40, effAttIntu * 0.3 + Math.floor(eb.antiDodge / 10));
+  var defDodgeBase = Math.min(45, effDefAgi * 0.3 + db.dodge / 10);
+  var attAntiDodge = Math.min(40, eb.antiDodge / 10);
   var effDodge = Math.max(0, defDodgeBase - attAntiDodge);
   if (!isP) effDodge = Math.floor(effDodge * getFatigueLevel().dodgeMult);
-  if (skillState) {
-    if (!isP && skillState.pFx.shadow > 0) effDodge += 10;
-    if (isP && skillState.eFx.shadow > 0) effDodge += 10;
-    if (!isP && skillState.pFx.rush) effDodge = 90;
-    if (isP && skillState.eFx.rush) effDodge = 90;
-  }
+  const offense=moveState(att), defense=moveState(def);
+  effDodge=(effDodge+(defense.fx===6?15:0))*(offense.fx===16?.5:1);
   if (Math.random() * 100 < effDodge) {
     if(window.pulse)window.pulse(def,"Уворот",0,{type,dual,slot});
     addLog(fighterName(att) + " бьёт в «" + zone + "», но " + fighterName(def) + " <span class='heal'>уклоняется</span>!", "sys");
-    if (!isP) {
-      player.dailyProgress.dodges = (player.dailyProgress.dodges || 0) + 1;
-      if (skillState && skillState.build === "dodge") addCharge("player", 1);
-    } else {
-      if (skillState && skillState.eBuild === "dodge") addCharge("enemy", 1);
-    }
+    if (!isP) player.dailyProgress.dodges++;
     var counterChance = Math.min(25, effDefAgi * 0.3 + (defensiveTypes.includes("knives") ? 5 : 0) + Math.floor(db.counter / 3));
-    if (Math.random() * 100 < counterChance) {
-      var cDmg = Math.max(1, Math.floor(1 + (def.str + (def === player ? db.str : 0)) * 0.4));
+    if (defense.fx===12||Math.random()*100<counterChance) {
+      const reply=defense.fx===12;
+      if(reply)defense.fx=-1;
+      var cDmg = counterDamage(def,effDefAgi)*(reply&&(def.level??player.level)===2?5:1);
       hurt(att,cDmg,"Контрудар");
       addLog("<span class='counter'>⚡ " + fighterName(def) + " контрудар: " + cDmg + " урона!</span>");
     }
@@ -105,53 +95,33 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
     var wr = getWeaponRange(att,slot);
     dmg = wr.min + Math.floor(Math.random() * (wr.max - wr.min + 1)) + weaponPower(att, eb, slot);
     if (isP) dmg = Math.max(1, Math.floor(dmg * getFatigueLevel().dmgMult));
-    if (skillState && (isP ? skillState.pFx : skillState.eFx).rush) dmg = Math.floor(dmg * 1.5);
-    if (skillState && (isP ? skillState.pFx : skillState.eFx).series) dmg = Math.floor(dmg * 1.3);
     if (eb.dmgBonus) dmg += eb.dmgBonus;
-    if (dual) dmg = pairedDamage(dmg);
-  }
-  if (skillState && !isP && skillState.pFx.wall) {
-    addLog("🛡️ <span class='heal'>Железная стена! Урон поглощён!</span>", "heal");
-    skillState.pFx.wall = false;
-    window.pulse?.(def,"Блок",0,{type,dual,slot});
-    if (skillState.build === "tank") addCharge("player", 1);
-    return;
-  }
-  if (skillState && isP && skillState.eFx.wall) {
-    addLog("<span class='dmg'>🤖 Бот: Железная стена! Урон поглощён!</span>");
-    skillState.eFx.wall = false;
-    window.pulse?.(def,"Блок",0,{type,dual,slot});
-    if (skillState.eBuild === "tank") addCharge("enemy", 1);
-    return;
+    dmg=scaledHit(dmg,att,slot,dual);
   }
   var pierceActive = false;
-  if (skillState && isP && skillState.pFx.pierce) { pierceActive = true; skillState.pFx.pierce = false; }
-  if (skillState && !isP && skillState.eFx.pierce) { pierceActive = true; skillState.eFx.pierce = false; }
   if (eb.armorPierce > 0 && Math.random() * 100 < eb.armorPierce) {
     pierceActive = true;
     addLog("<span class='pierce-log'>🗡️ Пробитие брони сработало!</span>", "sys");
   }
   var attCrit = Math.min(55, effIntuition(att,eb,type));
-  var defAntiCrit = Math.min(40, effDefEnd * 0.3 + Math.floor(db.antiCrit / 10));
-  var effCrit = Math.max(0, attCrit - defAntiCrit);
-  var crit = false;
-  if (skillState && isP && skillState.pFx.gCrit) { crit = true; skillState.pFx.gCrit = false; }
-  else if (skillState && !isP && skillState.eFx.gCrit) { crit = true; skillState.eFx.gCrit = false; }
-  else crit = Math.random() * 100 < effCrit;
+  var defAntiCrit = Math.min(40, db.antiCrit / 10);
+  var effCrit = Math.max(0, attCrit - (offense.fx===10?0:defAntiCrit));
+  var crit = Math.random()*100 < effCrit;
+  dmg=Math.round(dmg*offense.mult*offense.weak);
+  if(offense.fx===9 && (pierceActive||!blocks.includes(zone))){
+    dmg=Math.round(dmg*.85);
+    crit=true;
+    offense.fx=-1;
+  }
   if (!pierceActive && blocks.indexOf(zone) >= 0) {
     if (crit) {
       var critMult = Math.min(3.0, 1.5 + effAttIntu * 0.02 + eb.critDmg);
-      dmg = Math.max(1, Math.floor(Math.floor(dmg * critMult) * critThroughBlock(db)));
-      if (isP && skillState && skillState.build === "crit") addCharge("player", 1);
-      if (!isP && skillState && skillState.eBuild === "crit") addCharge("enemy", 1);
+      dmg = Math.max(1, Math.floor(Math.floor(dmg * critMult) * (offense.fx===8?(1+critThroughBlock(db))/2:critThroughBlock(db))));
       if (isP) player.dailyProgress.crits = (player.dailyProgress.crits || 0) + 1;
     } else {
-      dmg = 0;
+      dmg = offense.fx===8?Math.round(dmg/2):0;
       if (!isP) {
         player.dailyProgress.blocks = (player.dailyProgress.blocks || 0) + 1;
-        if (skillState && skillState.build === "tank") addCharge("player", 1);
-      } else {
-        if (skillState && skillState.eBuild === "tank") addCharge("enemy", 1);
       }
     }
   } else {
@@ -159,13 +129,9 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
     if (crit) {
       var critMult2 = Math.min(3.0, 1.5 + effAttIntu * 0.02 + eb.critDmg);
       dmg = Math.floor(dmg * critMult2);
-      if (isP && skillState && skillState.build === "crit") addCharge("player", 1);
-      if (!isP && skillState && skillState.eBuild === "crit") addCharge("enemy", 1);
       if (isP) player.dailyProgress.crits = (player.dailyProgress.crits || 0) + 1;
     }
   }
-  if (isP && skillState) addCharge("player", 1);
-  if (!isP && skillState) addCharge("enemy", 1);
 
   if(arena13.mode!=="practice"&&arena13.mode!=="fists"){
   if (isP) {
@@ -190,6 +156,12 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   }
 
   /* ПАРИРОВАНИЕ защитника (шанс снизить урон на 50%) */
+  if(dmg>0&&defense.fx===14){
+    defense.fx=-1;
+    dmg=Math.max(1,Math.floor(dmg*.75));
+    hurt(att,counterDamage(def,effDefAgi),"Контрудар");
+  }
+  if(dmg>0&&offense.fx===1)defense.debuff=battleRounds+1;
   var parried = false;
   var parryChance = db.parry + (defensiveTypes.includes("swords") ? 4 : 0);
   if (dmg > 0 && parryChance > 0 && Math.random() * 100 < parryChance) {
@@ -199,9 +171,10 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   }
 
   /* СНИЖЕНИЕ УРОНА от брони защитника */
-  var armor = db.dmgReduction + (db.zoneArmor[ARMOR_KEY[zone]] || 0);
+  var armor = db.dmgReduction + (db.rollArmor?.(ARMOR_KEY[zone])??db.zoneArmor[ARMOR_KEY[zone]]??0);
+  armor*=(defense.fx===3?.7:defense.fx===15?1.2:1)*(offense.fx===4?.3:offense.fx===16?.5:1);
   if (type === "axes") armor *= 0.8;
-  if (type === "clubs") armor *= 0.7;
+  if (type === "clubs") armor *= weapon.twoHand?.85:.7;
   if (dmg > 0) dmg = Math.max(1, Math.round(dmg * 70 / (70 + armor)));
 
   /* Штраф за пропуск хода */
@@ -220,3 +193,6 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   if (blocks.indexOf(zone) < 0) combatState.dodgeBoost = 0;
 }
 
+function counterDamage(def,agi){
+  return Math.floor(1+agi*.45+(weaponAt(def,"weapon")?.dmgMin||0)*.5);
+}

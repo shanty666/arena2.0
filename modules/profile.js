@@ -64,6 +64,7 @@ function renderResetSection() {
   section.innerHTML = "<div class='reset-panel'><h3>🔄 Сброс характеристик</h3><div class='reset-cost'>Стоимость: " + costText + "</div><div class='reset-info'>Всего сбросов: " + player.resetCount + "</div><button onclick='openResetModal()'>Сбросить характеристики</button></div>";
 }
 function openResetModal() {
+  if(enemy)return alert("Заверши бой перед сбросом.");
   var cost = getResetCost(player.resetCount);
   var isFree = player.resetCount < FREE_RESETS;
   if (!isFree && player.money < cost) { alert("Не хватает монет!"); return; }
@@ -96,7 +97,8 @@ function confirmReset() {
   var isFree = player.resetCount < FREE_RESETS;
   if (!isFree) { if (player.money < cost) { alert("Не хватает монет!"); return; } player.money -= cost; }
   player.resetCount++;
-  player.str = resetStats.str; player.agi = resetStats.agi; player.intu = resetStats.intu; player.end = resetStats.end;
+  player.str = resetStats.str; player.agi = resetStats.agi; player.intu = resetStats.intu; player.end = resetStats.end + automaticEnd(player);
+  validateLoadout();
   player.freePoints = 0;
   recalcMaxHp();
   player.hp = Math.min(player.hp, player.maxHp);
@@ -113,10 +115,10 @@ function sampleHero() {
   document.getElementById("nameInput").value="Лада";
   document.getElementById("genderInput").value="Ж";
   selectedAvatar=4;
-  newStats={str:18,agi:12,intu:10,end:15};
+  newStats={str:18,agi:12,intu:10,end:11};
   left=0;
   document.getElementById("createBtn").click();
-  player.level=5; player.exp=XP_TABLE[5][0]; player.totalEarned=39;
+  player.level=5; player.exp=XP_TABLE[5][0]; player.totalEarned=calcTotalEarned(5,0);syncEndurance();
   player.money=1500; player.materials={t1:60,t2:30,t3:10};
   player.potions={};player.scrolls={scroll_1:5};
   var pool=SHOP_TABLE.filter(function(t){return checkRequirements(t).ok && checkMinLevel(t);});
@@ -207,7 +209,7 @@ document.getElementById("createBtn").onclick = function() {
     workDayCount: { short: 0, medium: 0, long: 0 },
     workResetTime: Date.now() + 2 * 24 * 3600 * 1000
   };
-  player.maxHp = 20 + player.end * 6;
+  player.maxHp = 50 + player.end * 6;
   player.hp = player.maxHp;
   ensureFields();
   var jump=requestedTab(); save(); closeCreateModalForce();
@@ -272,14 +274,14 @@ function showPlayerCard() {
   });
   var cs = getFullCombatStats();
   var fl = getFatigueLevel();
-  var buildNames = { crit: "🗡️ Крит", dodge: "🏃 Ловкач", tank: "🛡️ Танк" };
+
   var w = getEquippedWeapon();
   var wr = getWeaponRange(player);
   document.getElementById("modalStats").innerHTML =
     "<div class='modal-stat'><span class='label'>Пол</span><span class='value'>" + (player.gender === "Ж" ? "👩" : "👨") + "</span></div>" +
     "<div class='modal-stat'><span class='label'>Возраст</span><span class='value'>" + player.age + "</span></div>" +
     "<div class='modal-stat'><span class='label'>Уровень</span><span class='value" + (isMax ? " max-level" : "") + "'>" + player.level + " · ап " + player.ap + (isMax ? " MAX" : "") + "</span></div>" +
-    "<div class='modal-stat'><span class='label'>Билд</span><span class='value'>" + buildNames[getPlayerBuild()] + "</span></div>" +
+    "<div class='modal-stat'><span class='label'>Билд</span><span class='value'>" + styleName() + "</span></div>" +
     "<div class='modal-stat'><span class='label'>HP</span><span class='value'>" + player.hp + " / " + player.maxHp + "</span></div>" +
     "<div class='modal-stat'><span class='label'>Усталость</span><span class='value'>" + fl.emoji + " " + fl.name + " (" + player.fatigue + "%)</span></div>" +
     "<div class='modal-stat'><span class='label'>Оружие</span><span class='value'>" + (w ? wr.min + "-" + wr.max + ((getTemplate(w.id) || {}).twoHand ? " (2Р)" : "") : "кулаки 3-5") + "</span></div>" +
@@ -401,7 +403,7 @@ function showEnemyCard() {
   if (isDuel) statsHtml += "<div class='modal-stat'><span class='label'>Тип</span><span class='value' style='color:#734574'>⚔ Дуэль (статы ×" + DUEL_STAT_MULT + ")</span></div>";
   if (skillState) {
     var bn = { crit: "🗡️ Крит", dodge: "🏃 Ловкач", tank: "🛡️ Танк" };
-    statsHtml += "<div class='modal-stat'><span class='label'>Билд</span><span class='value'>" + bn[skillState.eBuild] + "</span></div>";
+    statsHtml += "<div class='modal-stat'><span class='label'>Билд</span><span class='value'>" + styleName(enemy) + "</span></div>";
   }
   document.getElementById("modalStats").innerHTML = statsHtml;
   document.getElementById("modalEquipSection").innerHTML = "";

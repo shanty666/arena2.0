@@ -97,7 +97,9 @@ function showShopProduct(d,cat,page){
  if(gear){
   const eq=player.equipment,slot=d.slot==='ring1'&&eq.ring1&&!eq.ring2?'ring2':d.slot;
   const old=eq[slot];
-  info='<small>Сейчас · '+(old?esc(getTemplate(old.id).name):'Свободно')+'</small>'+
+  const zones=Object.entries(d.ranges||{}).map(([z,v])=>ZONES[Object.values(ARMOR_KEY).indexOf(z)]+" "+v.join("–"));
+  const notes=[d.line,weaponNote(d),zones.length?"Броня · "+zones.join(", "):"",d.pairDamage?"В паре "+d.pairDamage+" к урону обеих рук":""].filter(Boolean);
+  info='<small>'+esc(notes.join(" · "))+'</small><small>Сейчас · '+(old?esc(getTemplate(old.id).name):'Свободно')+'</small>'+
    (window.shopCompare?.(old,makeItemInstance(d.id),slot)||'')+
    '<small>Прочность '+getMaxDurability(d)+(d.twoHand?' · Двуручное':'')+(reqText(d)?' · '+esc(reqText(d)):'')+'</small>';
  }else info='<p>'+esc(d.desc)+'</p>'+line('В наличии',(cat.isPotions?player.potions:player.scrolls)?.[d.id]||0);

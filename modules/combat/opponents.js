@@ -21,7 +21,7 @@ function makeEnemy() {
   });
   var eqBonus = calcEquipBonusFromMap(eq);
 
-  var hp = 20 + st.end * 6 + eqBonus.hpFlat;
+  var hp = 50 + st.end * 6 + eqBonus.hpFlat;
   var wr = getWeaponRange(player);
   var dmgMin = wr.min;
   var dmgMax = wr.max;
@@ -45,6 +45,7 @@ function makeEnemy() {
     str: st.str, agi: st.agi, intu: st.intu, end: st.end,
     maxHp: hp, hp: hp,
     dmgMin: dmgMin, dmgMax: dmgMax,
+    baseStats: {str:player.str,agi:player.agi,intu:player.intu,end:player.end,autoEnd:player.autoEnd},
     equipMap: eq,
     equipBonus: eqBonus
   };
@@ -55,7 +56,7 @@ function makeDuelEnemy() {
   var dAgi = Math.max(1, Math.floor((player.agi + eb.agi) * DUEL_STAT_MULT));
   var dIntu = Math.max(1, Math.floor((player.intu + eb.intu) * DUEL_STAT_MULT));
   var dEnd = Math.max(1, Math.floor((player.end + eb.end) * DUEL_STAT_MULT));
-  var dHp = 20 + dEnd * 6;
+  var dHp = 50 + dEnd * 6;
   var wr = getWeaponRange(player);
   return {
     name: "Тень " + player.name,
@@ -112,7 +113,7 @@ function makePvPEnemy() {
   var dmgMin = wr.min;
   var dmgMax = wr.max;
 
-  var dHp = 20 + dEnd * 6 + eqBonus.hpFlat;
+  var dHp = 50 + dEnd * 6 + eqBonus.hpFlat;
 
   var name = PVP_NAMES[Math.floor(Math.random() * PVP_NAMES.length)] + " [" + oppLevel + "]";
 
@@ -123,6 +124,7 @@ function makePvPEnemy() {
     str: dStr, agi: dAgi, intu: dIntu, end: dEnd,
     maxHp: dHp, hp: dHp,
     dmgMin: dmgMin, dmgMax: dmgMax,
+    baseStats: {str:player.str,agi:player.agi,intu:player.intu,end:player.end,autoEnd:player.autoEnd},
     equipMap: eq,
     equipBonus: eqBonus
   };
@@ -238,6 +240,7 @@ function makeBossEnemy() {
   var st = allocStats(budget, arch.weights);
   var eq = pickBossEquipment(arch.id);
 
+  var baseStats = {...st};
   var bossBonus = calcEquipBonusFromMap(eq);
   STAT_KEYS.forEach(function(key) { st[key] += bossBonus[key]; });
   var bonHp = bossBonus.hpFlat;
@@ -246,7 +249,7 @@ function makeBossEnemy() {
   var dmgMin = w ? w.dmgMin : 3;
   var dmgMax = w ? w.dmgMax : 5;
 
-  var hp = 20 + st.end * 6 + bonHp;
+  var hp = 50 + st.end * 6 + bonHp;
 
   return {
     name: cfg.name,
@@ -257,6 +260,6 @@ function makeBossEnemy() {
     maxHp: hp, hp: hp,
     dmgMin: dmgMin, dmgMax: dmgMax,
     equipBonus: bossBonus,
-    bossEquipment: eq
+    baseStats, bossEquipment: eq
   };
 }

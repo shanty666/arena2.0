@@ -14,20 +14,10 @@ function timeoutSkip() {
   battleRounds++;
   addLog("⏳ <span class='dmg'>Время вышло! " + fighterName(player) + " пропускает ход (без атаки и блока).</span>", "sys");
   attackZones = []; blockZones = [];
-  if (skillState && skillState.eStun) {
-    skillState.eStun = false;
-    addLog("😵 <span class='heal'>Враг оглушён! Он тоже пропускает ход!</span>", "heal");
-  } else {
-    tryEnemySkill();
-    if (finishIfDead()) return;
-    if (enemy && enemy.hp > 0) {
-      combatState.punishNextHit = PVP_PUNISH_MULT;
-      enemyAttack([]);
-      combatState.punishNextHit = 1;
-      if (finishIfDead()) return;
-    }
-  }
-
+  combatState.punishNextHit=PVP_PUNISH_MULT;
+  resolveMoves(null,{hits:weaponHands(enemy).length===2?randomTwoZones():[randomZone()],blocks:[]});
+  combatState.punishNextHit=1;
+  if(finishIfDead())return;
   if(arena13.advance())return;
   renderBattleScreen();
   resetTurnDeadline();

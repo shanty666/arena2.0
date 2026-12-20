@@ -127,6 +127,7 @@ function checkProgress() {
     var arr = XP_TABLE[player.level];
     if (player.ap + 1 < arr.length) {
       player.ap++;
+      syncEndurance(); recalcMaxHp();
       var p = AP_REWARDS[player.level][player.ap] || 0;
       if (p > 0) {
         player.freePoints += p;
@@ -138,8 +139,8 @@ function checkProgress() {
       }
     } else {
       player.level++;
+      player.ap = 0; syncEndurance();
       window.battleFx?.level(player.level);
-      player.ap = 0;
       var b = AP_REWARDS[player.level] ? AP_REWARDS[player.level][0] : 0;
       if (b > 0) { player.freePoints += b; player.totalEarned += b; }
       recalcMaxHp();
@@ -282,8 +283,8 @@ function getFatigueLevel() {
   return FATIGUE_LEVELS[0];
 }
 function getPlayerBuild() {
-  if (player.intu >= player.agi && player.intu >= player.end && player.intu >= player.str) return "crit";
-  if (player.agi >= player.intu && player.agi >= player.end && player.agi >= player.str) return "dodge";
+  if (player.intu >= player.agi && player.intu >= player.end-(player.autoEnd||0) && player.intu >= player.str) return "crit";
+  if (player.agi >= player.intu && player.agi >= player.end-(player.autoEnd||0) && player.agi >= player.str) return "dodge";
   return "tank";
 }
 

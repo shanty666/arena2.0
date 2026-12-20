@@ -43,8 +43,8 @@ document.getElementById("newEnemyBtn").onclick = function() {
   arena13.teams();
   arena13.startPairs();
   resetTurnDeadline();
-  var bn = { crit: "Крит", dodge: "Ловкач", tank: "Танк" };
-  addLog((enemy.isElite ? "⭐ <span class='rare'>ЭЛИТА! </span>" : "") + "На арену выходит " + fighterName(enemy) + " (билд: " + bn[skillState.eBuild] + ").", "sys");
+
+  addLog((enemy.isElite ? "⭐ <span class='rare'>ЭЛИТА! </span>" : "") + "На арену выходит " + fighterName(enemy) + " (билд: " + styleName(enemy) + ").", "sys");
   attackZones = []; blockZones = [];
   renderBattleScreen();
 };
@@ -145,40 +145,9 @@ document.getElementById("fightBtn").onclick = function() {
   if(exchanges.active)return exchanges.submit();
   if (!enemy || enemy.hp <= 0 || player.hp <= 0) return;
   battleRounds++;
-  var skillType = "none";
-  if (skillState && skillState.selectedSkill !== null) {
-    skillType = applySelectedSkill();
-    renderBattleScreen();
-    if (enemy === null) return;
-    if (enemy.hp <= 0) { victory(); return; }
-    if (player.hp <= 0) { defeat(); return; }
-  }
-  if (skillType !== "instant") {
-    if (skillState && skillState.pStun) { skillState.pStun = false; addLog("😵 <span class='dmg'>Ты оглушён! Пропускаешь ход!</span>", "dmg"); }
-    else {
-      playerAttack();
-      if (finishIfDead()) return;
-      renderBattleScreen();
-    }
-  }
-  if (skillState && skillState.eStun) { skillState.eStun = false; addLog("😵 <span class='heal'>Враг оглушён! Пропускает ход!</span>", "heal"); }
-  else {
-    tryEnemySkill();
-    if (finishIfDead()) return;
-
-    enemyAttack(blockZones);
-    if (finishIfDead()) return;
-    renderBattleScreen();
-
-  }
-  if (skillState) {
-    if (skillState.pFx.shadow > 0) skillState.pFx.shadow--;
-    if (skillState.eFx.shadow > 0) skillState.eFx.shadow--;
-    skillState.pFx.rush = false;
-    skillState.pFx.series = false;
-    skillState.eFx.rush = false;
-    skillState.eFx.series = false;
-  }
+  resolveMoves({hits:attackZones,blocks:blockZones,skill:skillState.selectedSkill},
+    {hits:weaponHands(enemy).length===2?randomTwoZones():[randomZone()],blocks:enemyBlocks()});
+  if(finishIfDead())return;
   if(arena13.advance())return;
   attackZones = []; blockZones = [];
   resetTurnDeadline();

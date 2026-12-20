@@ -12,8 +12,7 @@ function renderHome() {
   var lvlText = isMax
     ? "<span class='max-level'>⭐ Уровень " + player.level + " (MAX) ⭐</span>"
     : "Уровень " + player.level + " · ап " + player.ap + "/" + (XP_TABLE[player.level].length - 1) + " | " + (isLastAp ? "до уровня" : "до апа") + ": " + leftXp.toLocaleString() + " XP";
-  var buildNames = { crit: "🗡️ Крит", dodge: "🏃 Ловкач", tank: "🛡️ Танк" };
-  var html = "<div class='hero-name'>" + esc(player.name) + " <small> · " + buildNames[getPlayerBuild()] + "</small></div>" +
+  var html = "<div class='hero-name'>" + esc(player.name) + " <small> · " + styleName() + "</small></div>" +
     "<p>"+lvlText+"</p><div class='xpbar'><div style='width:"+xpPct+"%'></div></div>"+
     "<p>Здоровье <b>"+player.hp+" / "+player.maxHp+"</b></p>"+
     "<div class='attributes'>"+STAT_KEYS.map(function(k){return "<span>"+STAT_NAMES[k]+" <b>"+player[k]+"</b></span>";}).join("")+"</div>"+

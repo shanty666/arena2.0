@@ -85,8 +85,8 @@ window.stage=()=>{
  for(const who of ['p','e']){
   let target=$(who+'Side'), el=target.querySelector('.effects');
   if(!el){el=document.createElement('div');el.className='effects';target.prepend(el)}
-  const fx=state?.[who+'Fx']||{};
-  el.textContent=enemy&&state?[state[who+'Stun']?'Оглушение':'',fx.wall?'Стена':'',fx.shadow?'Тень · '+fx.shadow:'',fx.rush?'Рывок':'',fx.pierce?'Пронзание':'',fx.series?'Серия':'',fx.gCrit?'Верный крит':''].filter(Boolean).join(' · '):''
+  const fx=state?.[who];
+  el.textContent=enemy&&fx?.fx>=0&&fx.until>battleRounds?TECHNIQUES[fx.fx].name:'';
  }
 };
 window.results=h=>{
@@ -307,7 +307,7 @@ window.passport=()=>{
  record(player);trackHero();
  $('portrait').innerHTML=identity(player,true)+fitting(player.equipment)+btn('Открыть рюкзак',"switchTab('bag')");
  $('aboutMe').innerHTML='<h3>О себе</h3>'+about(player)+btn('Редактировать','editAbout()');
- $('honours').innerHTML=awards(player,true)+btn('История боёв','showHistory()')+btn('Избранные достижения','editHero()')
+ $('honours').innerHTML=btn('Боевые приёмы','openTechniques()')+awards(player,true)+btn('История боёв','showHistory()')+btn('Избранные достижения','editHero()')
 };
 window.publicSelf=()=>publicCard(player);
 window.openVisitor=profile;

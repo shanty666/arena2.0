@@ -88,7 +88,7 @@ function simulate(){
         if(!blockZones.includes(z)) blockZones.push(z);
       }
       if(skillState && mode!=='passive'){
-        for(let i=0;i<3;i++) if(canUseSkill(i)){skillState.selectedSkill=i;break}
+        for(let i=0;i<3;i++) if(canUseSkill(i)){skillState.selectedSkill=moveDeck(player)[i];break}
       }
       turn();
       if(!Number.isFinite(player.hp)|| (enemy&&!Number.isFinite(enemy.hp))) throw Error('Invalid HP');

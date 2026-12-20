@@ -1,71 +1,57 @@
 "use strict";
-function performMultiStrike(count, mult, icon) {
-  if (!enemy || enemy.hp <= 0) return;
-  for (var i = 0; i < count; i++) {
-    if (enemy.hp <= 0) break;
-    var dmg = Math.max(1, Math.floor(calcPlayerDmg() * mult));
-    hurt(enemy,dmg,"Приём");
-    addLog(icon + " Удар " + (i + 1) + ": <span class='dmg'>" + dmg + "</span> урона.");
+function prepareMove(f,action){
+  const state=moveState(f), human=f===player;
+  if(state.until<battleRounds)state.fx=-1;
+  const available=availableMoves(f), deck=moveDeck(f,available);
+  if(action&&state.next<=battleRounds&&deck.length&&arena13.mode!=='fists'){
+    let id=action.skill;
+    if(!human){
+      for(let j=0;j<deck.length;j++){
+        const option=deck[state.cursor++%deck.length];
+        if(!waitForMove(f,option,battleRounds)){id=option;break}
+      }
+    }
+    if(deck.includes(id)&&!waitForMove(f,id,battleRounds)){
+      state.ready[id]=id===17?Infinity:battleRounds+((f.level??player.level)===2&&available.length===1?3:6);
+      state.next=battleRounds+3;
+      state.fx=id;
+      state.until=battleRounds+Number([2,6,10,12,15].includes(id));
+      addLog(fighterName(f)+' · '+TECHNIQUES[id].name,'sys');
+    }
   }
-  renderBattleScreen();
-}
-function performShieldBash() {
-  if (!enemy || enemy.hp <= 0) return;
-  var dmg = Math.max(1, Math.floor(calcPlayerDmg()));
-  hurt(enemy,dmg,"Приём");
-  skillState.eStun = true;
-  addLog("🔨 Удар щитом: <span class='dmg'>" + dmg + "</span> урона. Враг оглушён!", "sys");
-  renderBattleScreen();
-}
-
-function tryEnemySkill() {
-  if(arena13.mode==="fists")return;
-  if (!skillState || !enemy || enemy.hp <= 0) return;
-  var build = skillState.eBuild;
-  var skills = SKILLS[build];
-  for (var i = 0; i < 3; i++) {
-    if (skillState.eCharges[i] >= skillState.eTargets[i]) {
-      var useIdx = i;
-      var hpPct = enemy.hp / enemy.maxHp;
-      var pHpPct = player.hp / player.maxHp;
-      if (hpPct < 0.3) { if (build === "tank" && i === 2) useIdx = 2; else if (build === "tank" && i === 0) useIdx = 0; }
-      else if (pHpPct < 0.3) { if (build === "crit" && i === 0) useIdx = 0; else if (build === "dodge" && i === 1) useIdx = 1; }
-      resetAllCharges("enemy", useIdx);
-      executeEnemySkill(useIdx);
-      return;
+  const id=state.fx;
+  state.mult=({1:1.15,3:1.5,5:1+.7*(1-f.hp/f.maxHp),7:1.35,11:.7,13:.85,15:1.2})[id]||1;
+  if(action){
+    const limit=id===2?3:weaponHands(f).length===2||weaponAt(f)?.twoHand?1:2;
+    action.blocks=action.blocks.slice(0,limit);
+    if(limit===3&&action.blocks.length===2){
+      const pool=ZONES.filter(z=>!action.blocks.includes(z));
+      action.blocks.push(pool[Math.floor(Math.random()*pool.length)]);
     }
   }
 }
-function executeEnemySkill(idx) {
-  var build = skillState.eBuild;
-  if (build === "crit") {
-    if (idx === 0) { skillState.eFx.gCrit = true; addLog("<span class='dmg'>🤖 Бот: 💀 Смертельный удар готов!</span>", "sys"); }
-    else if (idx === 1) { skillState.eFx.pierce = true; addLog("<span class='dmg'>🤖 Бот: 🗡️ Пронзание!</span>", "sys"); }
-    else {
-      addLog("<span class='dmg'>🤖 Бот: ⚔️ Двойной удар!</span>", "sys");
-      var d1 = Math.max(1, Math.floor(calcEnemyDmg() * 0.7));
-      var d2 = Math.max(1, Math.floor(calcEnemyDmg() * 0.7));
-      hurt(player,d1,"Удар");hurt(player,d2,"Удар");
-      addLog("<span class='dmg'>Удар 1: " + d1 + ", Удар 2: " + d2 + "</span>");
-    }
-  } else if (build === "dodge") {
-    if (idx === 0) { skillState.eFx.rush = true; addLog("<span class='dmg'>🤖 Бот: 💨 Рывок!</span>", "sys"); }
-    else if (idx === 1) { skillState.eFx.series = true; addLog("<span class='dmg'>🤖 Бот: 🌀 Серия готова!</span>", "sys"); }
-    else { skillState.eFx.shadow = 2; addLog("<span class='dmg'>🤖 Бот: 👤 Тень!</span>", "sys"); }
-  } else {
-    if (idx === 0) { skillState.eFx.wall = true; addLog("<span class='dmg'>🤖 Бот: 🛡️ Железная стена!</span>", "sys"); }
-    else if (idx === 1) {
-      var d = Math.max(1, Math.floor(calcEnemyDmg()));
-      hurt(player,d,"Оглушение"); skillState.pStun = true;
-      addLog("<span class='dmg'>🤖 Бот: 🔨 Удар щитом! " + d + " урона. Ты оглушён!</span>");
-    } else {
-      var heal = Math.floor(enemy.maxHp * 0.10);
-      var beforeHeal = enemy.hp;
-      enemy.hp = Math.min(enemy.maxHp, enemy.hp + heal);
-      if(enemy.hp>beforeHeal) window.pulse?.(enemy,"Лечение",enemy.hp-beforeHeal);
-      addLog("<span class='dmg'>🤖 Бот: 💚 Регенерация +" + heal + " HP!</span>");
-    }
-  }
-  renderBattleScreen();
+function resolveMoves(a,b){
+  if(!skillState)initSkillState();
+  prepareMove(player,a);
+  prepareMove(enemy,b);
+  skillState.selectedSkill=null;
+  if(a)performMove(player,enemy,a.hits,b?.blocks||[]);
+  if(b&&enemy.hp>0&&player.hp>0)performMove(enemy,player,b.hits,a?.blocks||[]);
 }
-
+function performMove(f,target,hits,blocks){
+  const state=moveState(f),id=state.fx;
+  if(id===17){
+    const gain=Math.min(f.maxHp-f.hp,Math.round(f.maxHp*.09));
+    f.hp+=gain;
+    window.pulse?.(f,'Лечение',gain);
+    addLog(fighterName(f)+' +'+gain+' HP','heal');
+    return;
+  }
+  state.weak=state.debuff>=battleRounds?.75:1;
+  state.debuff=0;
+  const hands=weaponHands(f);
+  const sequence=id===1?[hands[0]]:id===11?[hands[0],hands[0]]:id===13?[hands[0],hands[1],hands[0]]:hands;
+  for(let i=0;i<sequence.length&&f.hp>0&&target.hp>0;i++){
+    strike(f,target,hits[i]||randomZone(),blocks,null,sequence[i],hands.length===2);
+  }
+}

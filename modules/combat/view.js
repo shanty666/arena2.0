@@ -165,18 +165,10 @@ function renderSkillPanel() {
   if (!panel) return;
   if (!skillState || !enemy) { panel.innerHTML = ""; panel.classList.add("hidden"); return; }
   panel.classList.remove("hidden");
-  var build = skillState.build;
-  var skills = SKILLS[build];
-  var buildNames = { crit: "🗡️ Крит", dodge: "🏃 Ловкач", tank: "🛡️ Танк" };
-  var sel = skillState.selectedSkill;
-  var chargeHint = build === "crit" ? "Заряд: попадание +1, крит +1" : (build === "dodge" ? "Заряд: попадание +1, уворот +1" : "Заряд: попадание +1, блок +1");
-  var html = "";
-  for (var i=0;i<skills.length;i++) {
-    var sk=skills[i], picked=sel===i;
-    var instant=(build==="crit"&&i===2)||(build==="tank"&&i!==0);
-    var info=sk.desc+(instant?" · вместо удара":"")+" · "+chargeHint;
-    html+='<button type="button" class="move" title="'+esc(info)+'" aria-pressed="'+picked+'" onclick="usePlayerSkill('+i+')" '+(canUseSkill(i)&&(sel===null||picked)?'':'disabled')+'><span>'+sk.icon+'</span>'+sk.name+'<b>'+skillState.charges[i]+'/'+skillState.targets[i]+'</b></button>';
-  }
-  panel.innerHTML = html;
+  const deck=moveDeck(player);
+  panel.innerHTML=deck.map((id,i)=>{
+    const m=TECHNIQUES[id], wait=waitForMove(player,id,battleRounds+1);
+    const label=wait===Infinity?'Использован':wait?'Через '+wait:'Готов';
+    return '<button type="button" class="move" title="'+esc(m.desc)+'" aria-pressed="'+(skillState.selectedSkill===id)+'" onclick="usePlayerSkill('+i+')" '+(wait?'disabled':'')+'>'+m.name+'<b>'+label+'</b></button>';
+  }).join('')||'<small>'+(player.level<2?'Приёмы со 2 уровня':'Выбор приёмов в паспорте героя')+'</small>';
 }
-

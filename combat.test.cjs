@@ -17,7 +17,7 @@ Object.assign(game, {addLog:noop, renderBattleScreen:noop, wearSlot:noop, recalc
   getFatigueLevel:()=>({dmgMult:1,dodgeMult:1}), combatState:{}, skillState:null});
 const ids = game.SHOP_TABLE.map(x=>x.id);
 assert.equal(new Set(ids).size, ids.length);
-assert.equal(game.getTemplate('p_ri_strannogo_voitelya').price,35);
+assert.equal(game.getTemplate('p_ri_strannogo_voitelya').price,22);
 const pairs = new Set();
 for(let i=0;i<5;i++) for(let j=0;j<4;j++){
   const rolls = [(i+.5)/5,(j+.5)/4];
@@ -38,7 +38,7 @@ for (const playerAttacks of [true,false]) {
     game.player = playerAttacks ? attacker : defender;
     game.enemy = playerAttacks ? defender : attacker;
     game.strike(attacker,defender,zone,[],20);
-    assert.equal(100-defender.hp,[18,17,17,18,18][i],zone);
+    assert.equal(100-defender.hp,[20,18,18,20,20][i],zone);
   }
 }
 assert.equal(fighter({chest:{id:'p_ch_bezumca',dur:0}}).equipBonus.dmgReduction,0);
@@ -59,7 +59,7 @@ for(const mode of ['attack','reply','timeout']){
   game.player=fighter(); game.enemy=fighter();
   const defender=mode==='attack'?game.enemy:game.player;
   defender.agi=100;
-  game.player.hp=game.enemy.hp=1;
+  game.player.hp=game.enemy.hp=1; game.initSkillState();
   game.attackZones=mode==='attack'?['грудь']:[];
   game.blockZones=[];
   if(mode==='timeout') game.timeoutSkip();
@@ -90,7 +90,7 @@ for(const t of game.SHOP_TABLE.filter(t=>t.slot==='weapon')){
 Object.assign(game,{renderHome:noop,renderInv:noop,renderEquip:noop,save:noop,alert:noop});
 game.enemy=null;
 const knife='w_kinjal_demona', sword='w_mech_prohodimca';
-const hero=game.player=Object.assign(fighter(),{str:40,agi:40,intu:40,end:40,level:5,
+const hero=game.player=Object.assign(fighter(),{str:40,agi:40,intu:40,end:70,level:5,
   inventory:[knife,sword,'w_bulava_predka','p_s_legkiy_krugly'].map(game.makeItemInstance)});
 game.equipItem(0);
 game.equipItem(0,true);
@@ -101,7 +101,7 @@ game.equipItem(0);
 assert.equal(hero.equipment.weapon.id,knife);
 assert.equal(hero.inventory.length,2);
 hero.equipment.shield.upg=3;
-assert.equal(game.getWeaponRange(hero,'shield').max,14);
+assert.equal(game.getWeaponRange(hero,'shield').max,12);
 hero.equipment.weapon.dur=0;
 assert.equal(game.maxAttackZones(),1);
 assert.equal(game.getEquippedWeapon().id,sword);
@@ -110,7 +110,7 @@ hero.equipment.weapon.dur=1;
 game.unequip('weapon');
 assert.equal(hero.equipment.weapon.id,sword);
 game.equipItem(1);
-assert.equal(game.maxBlockZones(),3);
+assert.equal(game.maxBlockZones(),2);
 game.equipItem(1,true);
 assert.equal(game.maxBlockZones(),1);
 assert.ok(hero.inventory.some(i=>i.id==='p_s_legkiy_krugly'));
@@ -119,12 +119,12 @@ game.enemy.agi=100;
 game.Math.random=()=>0;
 hero.hp=1;
 game.attackWithHands(hero,game.enemy,['голова','ноги'],[]);
-assert.equal(hero.hp,0);
+assert.ok(hero.hp<=0);
 assert.equal(game.enemy.hp,100);
 game.Math.random=()=>.99;
 hero.hp=100;
 game.enemy.agi=0;
 game.enemy.hp=1;
 game.attackWithHands(hero,game.enemy,['голова','ноги'],[]);
-assert.equal(game.enemy.hp,1-game.pairedDamage(14+game.weaponPower(hero,game.getEquipBonus(),'weapon')+game.getEquipBonus().dmgBonus));
+assert.equal(game.enemy.hp,1-game.scaledHit(12+game.weaponPower(hero,game.getEquipBonus(),'weapon')+game.getEquipBonus().dmgBonus,hero,"weapon",true));
 console.log('OK dual wield, shield swap, upgrade, broken hand, lethal first hit and counter');

@@ -18,7 +18,7 @@ const exchanges=(()=>{
   const ours=[player,...s.ours],foes=s.theirs;
   game={ours,foes,own:s.own,pairs:[],channel:'team-'+now(),next:now()+1200};
   for(const a of ours)for(const b of foes){
-   if(a===player)initSkillState();
+   if(a===player)initSkillState(skillState.p);
    game.pairs.push({a,b,from:null,ready:0,last:0,draft:fresh(),state:a===player?skillState:null})
   }
   skillState=pair(enemy).state;
@@ -130,19 +130,9 @@ const exchanges=(()=>{
   context='mine';addLog('Размен '+battleRounds+' · '+name(p.b),'sys');
   if(!a)p.draft=fresh();
   if(!a)addLog('Время вышло. Вы пропустили ответ без блока.','dmg');
-  const st=skillState;
-  st.selectedSkill=a?.skill??null;
-  const stopA=st.pStun,stopB=st.eStun;
-  st.pStun=false;st.eStun=false;
-  if(a&&!stopA){
-   const kind=applySelectedSkill();
-   if(kind!=='instant')attackWithHands(player,enemy,a.hits,b?.blocks||[])
-  }
-  if(b&&!stopB)attackWithHands(enemy,player,b.hits,a?.blocks||[]);
+  resolveMoves(a,b);
   const damage=staged;staged=null;
   for(const hit of damage)hurt(...hit);
-  for(const fx of [st.pFx,st.eFx]){fx.rush=fx.series=false;if(fx.shadow>0)fx.shadow--}
-  st.selectedSkill=null;
   context='';load(pair(prev))
  }
  function simulate(p,a,b){

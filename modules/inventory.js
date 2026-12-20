@@ -48,6 +48,7 @@ function equipItem(idx, left, slot) {
   if (!inst) return;
   var d = getTemplate(inst.id);
   if (!d) return;
+  if (!checkMinLevel(d)) return alert("Недостаточный уровень");
   var reqCheck = checkRequirements(d);
   if (!reqCheck.ok) { alert("Не хватает характеристик: " + reqCheck.missing.join(", ")); return; }
   if (!player.equipment) player.equipment = {};
@@ -129,9 +130,9 @@ function unequip(slot) {
 }
 function recalcMaxHp() {
   var b = getEquipBonus();
-  var newMax = 20 + player.end * 6 + (b.hpFlat || 0);
+  var newMax = 50 + (player.end + b.end) * 6 + (b.hpFlat || 0);
   if (player.maxHp !== newMax) {
-    var ratio = player.hp / player.maxHp;
+    var ratio = player.maxHp > 0 ? player.hp / player.maxHp : 1;
     player.maxHp = newMax;
     player.hp = Math.max(1, Math.min(player.maxHp, Math.floor(newMax * ratio)));
   }
@@ -141,6 +142,7 @@ function buyItem(id) {
   var d = getTemplate(id);
   if (!d || player.money < d.price) return;
   if (!checkMinLevel(d)) { alert("Нужен " + d.minLvl + " уровень!"); return; }
+  if (!checkMinLevel(d)) return alert("Недостаточный уровень");
   var reqCheck = checkRequirements(d);
   if (!reqCheck.ok) { alert("Не хватает характеристик: " + reqCheck.missing.join(", ")); return; }
   if (d.slot === "shield") {

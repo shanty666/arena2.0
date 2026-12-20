@@ -12,6 +12,7 @@ function buyScroll(id) {
 }
 
 function ensureFields() {
+  player.inventory ??= []; player.equipment ??= {};
   if (!player.questProgress) player.questProgress = { kills: 0, buys: 0 };
   if (player.questProgress.kills === undefined) player.questProgress.kills = 0;
   if (player.questProgress.buys === undefined) player.questProgress.buys = 0;
@@ -108,8 +109,10 @@ if (player.dailyProgress.heals === undefined) player.dailyProgress.heals = 0;
   delete player.upgrades;
   delete player.craftLevel;
   delete player.craftMods;
+  syncEndurance();
+  validateLoadout();
   recalcMaxHp();
-  if (!player.maxHp || player.maxHp <= 0) player.maxHp = 20 + player.end * 6;
+  if (!player.maxHp || player.maxHp <= 0) player.maxHp = 50 + player.end * 6;
   if (player.hp === undefined || player.hp <= 0) player.hp = Math.max(1, Math.floor(player.maxHp * 0.3));
   if (player.hp > player.maxHp) player.hp = player.maxHp;
 }

@@ -1736,3 +1736,11 @@ select {
     border-top: 1px solid #c4a570;
   }
 }
+/* Паспорт — боевые приёмы */
+#pop .bbMove { margin: 6px 0; padding: 9px 12px; text-align:left; border-left:3px solid #a48a65; background:#e9ddc9; line-height:1.35; }
+#pop .bbMove.ready { background:#ffebb0; border-color:#bc7e16; }
+#pop .bbMove.locked { color:#644e3d; }
+#pop .bbMove p { margin:4px 0; }
+#pop .bbMove button[aria-pressed=true] { background:#644019; }
+#pop .bbMove button { min-height:36px; }
+#pop .bbMove small { font-size:13px; }
