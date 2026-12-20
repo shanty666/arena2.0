@@ -9,17 +9,31 @@ function tell(msg,ok=true){toast.textContent=msg;toast.className=ok?'yes':'no';c
 const canvas=$('weather'),ctx=canvas.getContext('2d');
 canvas.width=1800;canvas.height=600;
 const still=$('still'),sky=$('skyMode'),season=$('season');
-let night,winter,quiet;
+season.add(new Option('Новый год','newyear'),2);
+let night,winter,holiday,quiet;
 for(const el of [sky,season,still]){
  const key='classic.'+el.id,v=localStorage.getItem(key);
  if(el===still)el.checked=v===null?matchMedia('(prefers-reduced-motion: reduce)').matches:v==='true';
  else el.value=v||'auto';
  el.onchange=()=>{localStorage.setItem(key,el===still?el.checked:el.value);weather()}
 }
+// Centre the festive plaza on opening or resizing, without interrupting manual panning.
+function centerPlaza(){
+ const pan=$('pan'),square=$('square');
+ if(!holiday||!pan.clientWidth||getComputedStyle(pan).overflowX==='hidden')return;
+ pan.scrollLeft=square.offsetWidth*.515-pan.clientWidth/2;
+}
+new ResizeObserver(centerPlaza).observe($('pan'));
 function weather(){
  const date=new Date(),h=date.getHours();
  const mode=sky.value==='auto'?(h<6||h>=22?'night':h<8||h>=18?'sunset':'day'):sky.value;
- const time=season.value==='auto'?['winter','spring','summer','autumn'][Math.floor(((date.getMonth()+1)%12)/3)]:season.value;
+ const month=date.getMonth(),day=date.getDate();
+ const festive=(month===11&&day>=15)||(month===0&&day<=15);
+ const previous=holiday;
+ holiday=season.value==='newyear'||(season.value==='auto'&&festive);
+ const time=holiday?'winter':season.value==='auto'?['winter','spring','summer','autumn'][Math.floor(((month+1)%12)/3)]:season.value;
+ $('square').toggleAttribute('data-newyear',holiday);
+ if(holiday&&!previous)requestAnimationFrame(centerPlaza);
  $('square').dataset.time=mode;$('square').dataset.season=time;
  root.classList.toggle('still',quiet=still.checked);night=mode!=='day';winter=time==='winter';
  const list=loadOnlineList()?.list||[];
@@ -30,7 +44,7 @@ function weather(){
 const lamps=[[788,170],[816,174],[847,174],[961,167],[994,172],[1038,174],[1100,173],[1290,260],[1320,260],[1406,263],[1440,260],[493,340],[381,338],[471,482],[1220,470],[1512,445]];
 function draw(t){
  const c=ctx;c.clearRect(0,0,1800,600);
- if(night){
+ if(night&&!winter){
   c.fillStyle=$('square').dataset.time==='night'?'#10234d82':'#bd4a1326';c.fillRect(0,0,1800,600);
   for(const [x,y] of lamps){
    c.shadowColor='#ffad20';c.shadowBlur=15+3*Math.sin(t+x);c.fillStyle='#ffdf78';c.fillRect(x,y,5,9);c.shadowBlur=0
@@ -42,12 +56,21 @@ function draw(t){
  }
  for(let i=0;i<5;i++){
   let p=(i/5+t*.56)%1;
-  c.strokeStyle='rgba(255,255,255,'+(1-p)+')';c.lineWidth=2;c.beginPath();c.ellipse(923,375,p*59,p*14,0,0,7);c.stroke();
+  if(!winter){c.strokeStyle='rgba(255,255,255,'+(1-p)+')';c.lineWidth=2;c.beginPath();c.ellipse(923,375,p*59,p*14,0,0,7);c.stroke()}
   c.fillStyle='#ffffff88';c.fillRect(1560+34*i+14*Math.sin(t+i),283+8*i,14,1.5)
  }
  for(const [x,y] of [[914,6],[834,24],[1386,14],[451,157]]){
   c.beginPath();c.moveTo(x,y);for(let i=0;i<=36;i++)c.lineTo(x+i,y+4*Math.sin(i*.18-t*4));
   for(let i=36;i>=0;i--)c.lineTo(x+i,y+9+4*Math.sin(i*.18-t*4));c.closePath();c.fillStyle='#c01f0b';c.fill()
+ }
+ if(holiday){
+  c.save();
+  c.shadowColor='#ffad20';c.fillStyle='#ffefa3';
+  for(const [x,y] of [[928,248],[924,289],[944,306],[910,316],[961,335],[925,350],[889,361],[966,372],[939,383]]){
+   c.globalAlpha=.6+.35*Math.sin(2*t+x);
+   c.shadowBlur=12;c.beginPath();c.arc(x,y,y===248?6:2.6,0,7);c.fill();
+  }
+  c.restore();
  }
  if(winter)for(let i=1;i<200;i++){c.fillStyle='#fffC';c.beginPath();c.arc((i*137+10*Math.sin(i+t))%1800,(i*113+t*(16+i%30))%600,1+i%3,0,7);c.fill()}
 }
