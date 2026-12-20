@@ -5,7 +5,7 @@ const smallForge=matchMedia('(max-width: 899px)');
 smallForge.addEventListener('change',()=>{if(player&&currentTab==='forge')renderForge()});
 
 function renderForge(){
- const list=forgeNode('forgeList'),bench=forgeNode('bench'),all=forgeNode('forgeRepairAll');
+ const list=forgeNode('forgeList'),bench=forgeNode('forgeBench'),all=forgeNode('forgeRepairAll');
  const slots=SLOTS.filter(s=>getTemplate(player.equipment[s]?.id));
  const total=getTotalRepairCost();
  forgeNode('forgeMoney').textContent=player.money.toLocaleString('ru');
