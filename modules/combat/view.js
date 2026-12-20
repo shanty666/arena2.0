@@ -110,6 +110,7 @@ function renderBattleScreen() {
   }
   renderCenter();
   var duelBtn = document.getElementById("duelBtn");
+  window.battleFx?.health();
   var newEnemyBtn = document.getElementById("newEnemyBtn");
   var isArena = (currentLocation === "arena");
   var isBossLoc = (!!getBossConfig(currentLocation));

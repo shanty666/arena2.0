@@ -69,7 +69,9 @@ function applySelectedSkill() {
   if (idx === 0) { skillState.pFx.wall = true; addLog("🛡️ <span class='epic'>Железная стена активирована!</span>", "sys"); return "buff"; }
   if (idx === 1) { addLog("🔨 <span class='epic'>Удар щитом!</span>", "sys"); performShieldBash(); return "instant"; }
   var heal = Math.floor(player.maxHp * 0.10);
+  var beforeHeal = player.hp;
   player.hp = Math.min(player.maxHp, player.hp + heal);
+  if(enemy && player.hp>beforeHeal) window.pulse?.(player,"Лечение",player.hp-beforeHeal);
   addLog("💚 <span class='epic'>Регенерация! +" + heal + " HP!</span>", "heal");
   var pc = document.getElementById("pSide");
   pc.classList.add("heal-pulse");

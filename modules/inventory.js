@@ -1,32 +1,48 @@
 "use strict";
-function renderInv() {
-  var list = document.getElementById("invList");
-  list.innerHTML = "";
-  if (!player.inventory || player.inventory.length === 0) { list.innerHTML = "<p style='color:#725333'>Пусто.</p>"; return; }
-  player.inventory.forEach(function(inst, idx) {
-    var d = getTemplate(inst.id);
-    if (!d) return;
-    var reqCheck = checkRequirements(d);
-    var div = document.createElement("div");
-    div.className = "item" + (reqCheck.ok ? "" : " locked");
-    var reqHtml = ""; div.dataset.index=idx;
-    div.dataset.kind=isWeapon(d)?'arms':(['earring','ring1','ring2','amulet'].includes(d.slot)?'jewels':'armor');
-    div.dataset.name=d.name;
-    if (d.req) reqHtml = reqCheck.ok ? "<div class='req-ok'>✓ Требования: " + reqText(d) + "</div>" : "<div class='req-fail'>✗ Нужно: " + reqCheck.missing.join(", ") + "</div>";
-    var extra = d.slot === "weapon" ? ("Урон " + d.dmgMin + "-" + d.dmgMax + " · Прочность " + d.dur + (d.twoHand ? " · 2Р" : "")) : bonusText(d.bonus);
-    if (isWeapon(d)) extra += " · " + weaponNote(d);
-    var slotName = SLOT_NAMES[d.slot];
-    if (d.slot === "ring1" || d.slot === "ring2") slotName = "💍 Кольцо";
-    var upg = inst.upg || 0;
-    var craftLv = inst.craft || 0;
-    var upgTag = upg > 0 ? " <span class='upg'>+" + upg + "</span>" : "";
-    var craftTag = (d.slot !== "weapon" && craftLv > 0) ? " <span class='upg'>[Крафт +" + craftLv + "/3]</span>" : "";
-    div.innerHTML = "<div><b>" + d.name + "</b>" + upgTag + craftTag + "<div class='meta'>" + slotName + " · " + extra + "</div>" + reqHtml + "</div><div><button onclick='equipItem(" + idx + ")'" + (reqCheck.ok ? "" : " disabled") + ">" + (isWeapon(d) ? "В правую" : "Надеть") + "</button> " + (isWeapon(d) && !d.twoHand ? "<button onclick='equipItem(" + idx + ",true)'>В левую</button> " : "") + "<button onclick='sellItem(" + idx + ")'>Продать</button></div>";
-    div.insertAdjacentHTML("afterbegin",gearImage(d));
+function bagTarget(d,slot){
+  if(/^ring[12]$/.test(d.slot)){
+    if(/^ring[12]$/.test(slot))return slot;
+    return player.equipment.ring1&&!player.equipment.ring2?'ring2':'ring1';
+  }
+  return slot==='shield'&&isWeapon(d)&&!d.twoHand?'shield':d.slot;
+}
+function bagBlock(d,slot){
+  const right=player.equipment.weapon&&getTemplate(player.equipment.weapon.id);
+  const req=checkRequirements(d);
+  if(!req.ok)return 'Нужно: '+req.missing.join(', ');
+  if(slot==='shield'&&right?.twoHand)return 'Сними двуручное оружие';
+  if(slot==='shield'&&isWeapon(d)&&!right)return 'Сначала возьми оружие в правую руку';
+  if(d.twoHand&&player.equipment.shield)return 'Освободи левую руку';
+  return '';
+}
+function renderInv(){
+  const list=document.getElementById('invList');
+  list.replaceChildren();
+  if(!player.inventory?.length){list.textContent='Пусто.';return}
+  player.inventory.forEach((inst,idx)=>{
+    const d=getTemplate(inst.id);
+    if(!d)return;
+    const div=document.createElement('div');
+    div.className='item';
+    Object.assign(div.dataset,{index:idx,name:d.name,kind:isWeapon(d)?'arms':(['earring','ring1','ring2','amulet'].includes(d.slot)?'jewels':'armor')});
+    const mult=getInstUpgMult(inst);
+    const extra=isWeapon(d)?'Урон '+Math.round(d.dmgMin*mult)+'–'+Math.round(d.dmgMax*mult)+(d.twoHand?' · 2Р':''):bonusText(d.bonus)||SLOT_NAMES[d.slot];
+    const power=inst.upg||inst.craft;
+    div.innerHTML=gearImage(d)+'<div class="summary"><b>'+esc(d.name)+(power?' +'+power:'')+'</b>'+
+      '<div class="meta">Ур. '+(d.minLvl||1)+' · '+esc(extra)+'</div><small class="reason"></small></div>'+
+      '<button class="quick">Надеть</button><span class="arrow" aria-hidden="true">⌄</span><div class="unfold" hidden></div>';
     list.appendChild(div);
   });
 }
-function equipItem(idx, left) {
+function stripGear(){
+  if(!confirm('Снять всю экипировку в рюкзак?'))return;
+  for(const slot of SLOTS){
+    if(player.equipment[slot])player.inventory.push(player.equipment[slot]);
+    player.equipment[slot]=null;
+  }
+  resetHandSelection();recalcMaxHp();save();renderInv();renderEquip();renderHome();
+}
+function equipItem(idx, left, slot) {
 
   var inst = player.inventory[idx];
   if (!inst) return;
@@ -43,8 +59,7 @@ function equipItem(idx, left) {
   if (d.slot === "shield" && right && right.twoHand) return alert("Сначала сними двуручное оружие.");
   if (d.twoHand && eq.shield) return alert("Сначала освободи левую руку.");
   if (!player.materials) player.materials = { t1: 0, t2: 0, t3: 0 };
-  var targetSlot = left ? "shield" : d.slot;
-  if (targetSlot === "ring1" && player.equipment["ring1"] && !player.equipment["ring2"]) targetSlot = "ring2";
+  var targetSlot = left ? "shield" : bagTarget(d,slot);
   var old = player.equipment[targetSlot];
   if (old) player.inventory.push(old);
   player.equipment[targetSlot] = inst;
@@ -66,11 +81,12 @@ function renderEquip() {
   var list = document.getElementById("equipList");
   list.innerHTML = "";
   if (!player.equipment) player.equipment = {};
+  list.insertAdjacentHTML("afterbegin",portrait(getPlayerAvatar()));
   SLOTS.forEach(function(s) {
     var inst = player.equipment[s];
     var d = inst ? getTemplate(inst.id) : null;
     var div = document.createElement("div");
-    div.className = "item"; div.dataset.slot=s;
+    div.className = "item"; div.dataset.slot=s; div.style.gridArea=s;
     var content = "<div><b>" + handLabel(s,d) + "</b>";
     if (d && inst) {
       var maxDur = getMaxDurability(d);
@@ -163,7 +179,9 @@ function usePotion(id,approved=false) {
   if (!p || !player.potions || !player.potions[id] || player.potions[id] <= 0) return;
   player.potions[id]--;
   var healed = Math.min(p.heal, player.maxHp - player.hp);
+  var beforeHeal = player.hp;
   player.hp = Math.min(player.maxHp, player.hp + p.heal);
+  if(enemy && player.hp>beforeHeal) window.pulse?.(player,"Лечение",player.hp-beforeHeal);
   addLog("<span class='heal'>🧪 «" + p.name + "»: +" + healed + " HP.</span>", "heal");
   player.dailyProgress.heals = (player.dailyProgress.heals || 0) + 1;
   save(); renderHome(); renderBattleScreen();

@@ -60,7 +60,9 @@ function executeEnemySkill(idx) {
       addLog("<span class='dmg'>🤖 Бот: 🔨 Удар щитом! " + d + " урона. Ты оглушён!</span>");
     } else {
       var heal = Math.floor(enemy.maxHp * 0.10);
+      var beforeHeal = enemy.hp;
       enemy.hp = Math.min(enemy.maxHp, enemy.hp + heal);
+      if(enemy.hp>beforeHeal) window.pulse?.(enemy,"Лечение",enemy.hp-beforeHeal);
       addLog("<span class='dmg'>🤖 Бот: 💚 Регенерация +" + heal + " HP!</span>");
     }
   }
