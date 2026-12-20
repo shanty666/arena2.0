@@ -1,0 +1,60 @@
+/* A leather-bound catalogue with a separate fitting page. */
+body #game[data-view=shop] #rail,body #game[data-view=shop] #railOpen,#shop [hidden],#merchant>*{display:none!important}
+#game[data-view=shop] #shop:not(.hidden){grid-column:1/-1;display:block;padding:7px;background:#401e15 url(grain.svg);color:#472113;border:3px double #dcaf68}
+#shop .marketSign{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;height:clamp(94px,13vh,175px);overflow:hidden;background:linear-gradient(90deg,#391b10,#643019,#200f08);border:1px solid #d6ab6a}
+#shop #merchant{position:absolute;inset:0;z-index:-1;overflow:hidden}
+#shop #merchant:before{content:"";position:absolute;top:0;left:0;width:100%;aspect-ratio:1;transform:translateY(-76%);background:linear-gradient(90deg,transparent 11%,#23100455 35%,#24100666),url(scenes.webp) center/cover}
+@media(max-width:899px){#shop #merchant:before{width:160%;transform:translateY(-75%)}}
+#shop .marketSign strong{font:bold clamp(25px,2.7vw,54px) Georgia;color:#481b0f;background:linear-gradient(105deg,#d9a968,#ffedc2,#daa362),url(grain.svg);box-shadow:0 3px 14px #1a0907,inset 0 0 8px #844320;border:4px double #8e5422;padding:6px 26px;border-radius:20%/45%}
+#shop .marketSign>div:last-child{position:absolute;right:2%;display:flex;align-items:center;gap:12px}
+#shop .marketSign .coins{color:#fff3d5;background:#3b1712;border:2px ridge #c08a42;padding:7px 14px;font-size:20px}
+#shop .coins:before{content:'';display:inline-block;width:.82em;aspect-ratio:1;vertical-align:-.05em;border-radius:50%;margin-right:5px;background:radial-gradient(circle at 30% 20%,white,#aba9a4 55%,#666);border:2px ridge #bbb;box-shadow:0 1px 2px #402316}
+#shop .ledger{display:grid;grid-template-columns:minmax(0,1.93fr) minmax(325px,1fr);gap:8px;padding:8px;background:linear-gradient(90deg,#591f19,#220909 65%,#733730);border:3px ridge #b97e42;border-radius:11px}
+#shop .ledger section{min-width:0;background:url(grain.svg),linear-gradient(105deg,#f9dfae,#fff2d6 45%,#f0d19f);box-shadow:inset 0 0 24px #8e4a2473,0 2px 6px #180707;border:4px double #a46b32;border-radius:14px;padding:clamp(9px,1vw,22px)}
+#shop #departments{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#4d1716;padding:4px;border-radius:8px}
+body #game[data-view] #shop #departments button{padding:7px 2px;margin:0;font:bold clamp(13px,1vw,20px) Georgia;background:linear-gradient(#782f29,#401411)!important;color:#ffefcf!important;border:1px solid #bb884c;box-shadow:none!important;text-shadow:none!important}
+body #game[data-view] #shop #departments button[aria-pressed=true]{background:#f8dfaf!important;color:#502716!important}
+#shop #departments .gear{width:26px;display:inline-block;vertical-align:middle;margin:0 5px 0 0}
+#shop .shopFilters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:16px 0;font:clamp(14px,1vw,19px) Georgia}
+#shop .shopFilters :is(select,input[type=search]){width:auto;min-width:0;max-width:100%;padding:7px;background:#ffefcf;border:1px solid #956338;font:inherit;color:#462111}
+#shop #goodsSearch{flex:1 1 110px}
+#shop .shopFilters input[type=checkbox]{accent-color:#76341c;width:16px;height:16px;vertical-align:middle}
+#shop #shopContent{display:block;max-height:clamp(390px,52vh,840px);overflow:auto;scrollbar-color:#ad763e #f3deba}
+body #game[data-view] #shop #shopContent :is(.goodsRow,.columns){display:grid;grid-template-columns:minmax(0,1fr) 10% 16% 16%;align-items:center;gap:0;width:100%;margin:0;padding:8px 5px;text-align:center;color:#431f11!important;font:clamp(16px,1.2vw,24px) Georgia;border:0!important;border-bottom:1px solid #ab794b!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important}
+#shop .goodsRow span:first-child,#shop .columns span:first-child{display:flex;align-items:center;gap:12px;text-align:left;overflow-wrap:anywhere}
+#shop .goodsRow .gear{width:clamp(42px,4vw,82px);flex:none;border:3px double #946332;border-radius:7px}
+body #game[data-view] #shop #shopContent .columns{position:sticky;top:0;background:#efd4a5!important;font:bold clamp(14px,1vw,20px) Georgia;z-index:1}
+body #game[data-view] #shop #shopContent .goodsRow:is(:hover,[aria-pressed=true]){background:linear-gradient(90deg,#ecb75d99,#ffe6a4,#eeb35188)!important;box-shadow:inset 0 0 0 2px #bc721c,inset 0 0 12px #fff!important;border-radius:7px}
+#shop #tryPage{text-align:center;font:clamp(16px,1.1vw,23px)/1.35 Georgia}
+#shop #tryPage h3,#shop #tryPage h4{font:bold 1.25em Georgia;margin:0 0 10px;color:#5a2014}
+#shop .heroPrint{position:relative;margin:0 auto 10px;border:4px double #97642b;overflow:hidden;height:clamp(105px,17vh,270px);background:#563424 url(square.webp) center/cover}
+#shop .heroPrint .picture{height:100%;width:auto;aspect-ratio:1;display:block;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 16% 84%,transparent)}
+#shop .heroPrint .gear{position:absolute;right:4%;bottom:6%;width:min(21%,12vh);max-width:90px;border:3px double #b27b32}
+#shop #tryPage>.gear{width:100px;margin:auto}
+#shop .pair{display:flex;justify-content:space-between;padding:4px;border-bottom:1px solid #bc925c;text-align:left}
+#shop .gain{color:#24591b}#shop .loss{color:#932311}
+#shop #tryPage footer{display:flex;gap:8px;margin-top:12px}
+body #game[data-view] #shop #tryPage footer button{flex:1;margin:0;font:bold 1.08em Georgia;padding:10px 4px;border:3px ridge #bd8c44;background:#ffe4ad!important;color:#50210e!important;text-shadow:none!important}
+body #game[data-view] #shop #tryPage footer button.buyNow{background:linear-gradient(#286438,#113f2d)!important;color:#fff4d7!important}
+@media(max-width:1150px){#shop #departments .gear{display:none}}
+@media(max-width:899px){
+ #shop .ledger{display:block;padding:3px}
+ #shop #departments{grid-template-columns:repeat(3,1fr)}
+ #shop #shopContent{max-height:none;overflow:visible}
+ #shop .marketSign{align-items:flex-start;padding-top:8px;height:105px}
+ #shop .marketSign strong{font-size:21px;padding:4px 11px}
+ #shop .marketSign>div:last-child{bottom:6px;right:5px}
+ #shop .marketSign .coins{font-size:16px}
+ #shop .shopFilters{gap:6px;padding:9px 0}
+ #shop .shopFilters select{flex:1 1 40%}
+ #shop #goodsSearch{flex-basis:100%}
+ body #game[data-view] #shop #shopContent :is(.goodsRow,.columns){font-size:14px;padding:8px 0;grid-template-columns:minmax(0,1fr) 10% 17% 18%}
+ #shop .goodsRow .gear{width:32px}
+ #shop .goodsRow span:first-child{gap:5px}
+ #shop .goodsRow .coins:before{display:none}
+ #shop #tryPage{padding:9px;margin:4px 0}
+ #shop .heroPrint{height:110px}
+}
+#shop #departments .gear,#shop .heroPrint .gear{mix-blend-mode:normal;border-radius:4px;box-shadow:0 1px 5px #321604}
+#shop .heroPrint:before{content:'';position:absolute;inset:0;background:#50260c33}
+#shop .heroPrint .picture{position:relative}
