@@ -179,7 +179,9 @@ function usePotion(id,approved=false) {
   if (!p || !player.potions || !player.potions[id] || player.potions[id] <= 0) return;
   player.potions[id]--;
   var healed = Math.min(p.heal, player.maxHp - player.hp);
+  var beforeHeal = player.hp;
   player.hp = Math.min(player.maxHp, player.hp + p.heal);
+  if(enemy && player.hp>beforeHeal) window.pulse?.(player,"Лечение",player.hp-beforeHeal);
   addLog("<span class='heal'>🧪 «" + p.name + "»: +" + healed + " HP.</span>", "heal");
   player.dailyProgress.heals = (player.dailyProgress.heals || 0) + 1;
   save(); renderHome(); renderBattleScreen();

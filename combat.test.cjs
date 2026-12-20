@@ -7,7 +7,7 @@ const noop = () => {};
 const element = id => nodes[id] ??= {style:{}, classList:{add:noop, remove:noop}, addEventListener:noop};
 const game = vm.createContext({
   document:{querySelectorAll:()=>[],getElementById:element, querySelector:element, addEventListener:noop},
-  window:{}, setInterval:noop, setTimeout:noop, Math:Object.create(Math)
+  matchMedia:()=>({matches:false,addEventListener:noop}), window:{}, setInterval:noop, setTimeout:noop, Math:Object.create(Math)
 });
 for (const path of ['data/items.js','data/balance.js']) vm.runInContext(read(path), game);
 const script = require('./load-game.cjs');

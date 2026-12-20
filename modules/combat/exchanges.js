@@ -264,7 +264,7 @@ const exchanges=(()=>{
  matchMedia('(min-width:1100px)').addEventListener('change',()=>{if(game||fight.classList.contains('solo'))syncDock()});
  setInterval(tick,250);
  return {start,submit,center,paint,channel,get active(){return !!game},get resolving(){return !!staged},
-  defer(f,n,k){if(!staged)return false;staged.push([f,n,k]);return true},
+  defer(f,n,k,visual){if(!staged)return false;staged.push([f,n,k,visual]);return true},
   log(el){if(game)el.dataset.scope=context||'all'},
   participant(n){return game&&[...game.ours,...game.foes].find(f=>f.name===n)}
  }

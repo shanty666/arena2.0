@@ -138,6 +138,7 @@ function checkProgress() {
       }
     } else {
       player.level++;
+      window.battleFx?.level(player.level);
       player.ap = 0;
       var b = AP_REWARDS[player.level] ? AP_REWARDS[player.level][0] : 0;
       if (b > 0) { player.freePoints += b; player.totalEarned += b; }

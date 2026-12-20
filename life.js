@@ -89,14 +89,10 @@ window.stage=()=>{
   el.textContent=enemy&&state?[state[who+'Stun']?'Оглушение':'',fx.wall?'Стена':'',fx.shadow?'Тень · '+fx.shadow:'',fx.rush?'Рывок':'',fx.pierce?'Пронзание':'',fx.series?'Серия':'',fx.gCrit?'Верный крит':''].filter(Boolean).join(' · '):''
  }
 };
-window.pulse=(f,kind,n)=>{
- const el=document.createElement('b');el.className='flash '+(kind==='Крит'?'fatal':'');
- el.textContent=kind+(n?' −'+n:'');$(f===player?'pSide':'eSide').append(el);
- setTimeout(()=>el.remove(),1050)
-};
 window.results=h=>{
  const [given,lost]=h.damage;
  pop(h.result==='draw'?'Ничья':h.result==='win'?'Победа':'Поражение','<p>Противник · '+h.enemy+'</p><table><tr><th>'+(['chaos','group'].includes(h.mode)?'Разменов':'Раундов')+'</th><th>Нанесено</th><th>Получено</th></tr><tr><td>'+h.rounds+'</td><td>'+given+'</td><td>'+lost+'</td></tr></table><p>Опыт +'+h.xp+' &nbsp; Монеты +'+h.gold+'</p>'+btn('Ход боя',"document.getElementById('popup').close();showHistory()")+btn('На арену',"document.getElementById('popup').close()"));
+ window.battleFx?.result(h.result);
 };
 function banner(n,label,tip){return '<div class="mural" style="background:'+scene(n)+'"></div><div class="words"><strong>'+label+'</strong><p>'+tip+'</p></div>'}
 window.vendor=()=>{

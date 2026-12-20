@@ -49,11 +49,11 @@ function attackWithHands(att, def, zones, blocks) {
 function critThroughBlock(bonus) {
   return Math.max(0.1, 0.30 - bonus.block / 100);
 }
-function hurt(f,n,kind){
- if(exchanges.defer(f,n,kind))return;
+function hurt(f,n,kind,visual){
+ if(exchanges.defer(f,n,kind,visual))return;
  if(combatState.damage)combatState.damage[f===player?1:0]+=Math.min(Math.max(0,f.hp),n);
  f.hp-=n;
- if(window.pulse)window.pulse(f,kind,n)
+ if(window.pulse)window.pulse(f,kind,n,visual)
 }
 function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   slot = slot || weaponHands(att)[0];
@@ -81,7 +81,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
     if (isP && skillState.eFx.rush) effDodge = 90;
   }
   if (Math.random() * 100 < effDodge) {
-    if(window.pulse)window.pulse(def,"Уворот",0);
+    if(window.pulse)window.pulse(def,"Уворот",0,{type,dual,slot});
     addLog(fighterName(att) + " бьёт в «" + zone + "», но " + fighterName(def) + " <span class='heal'>уклоняется</span>!", "sys");
     if (!isP) {
       player.dailyProgress.dodges = (player.dailyProgress.dodges || 0) + 1;
@@ -113,12 +113,14 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   if (skillState && !isP && skillState.pFx.wall) {
     addLog("🛡️ <span class='heal'>Железная стена! Урон поглощён!</span>", "heal");
     skillState.pFx.wall = false;
+    window.pulse?.(def,"Блок",0,{type,dual,slot});
     if (skillState.build === "tank") addCharge("player", 1);
     return;
   }
   if (skillState && isP && skillState.eFx.wall) {
     addLog("<span class='dmg'>🤖 Бот: Железная стена! Урон поглощён!</span>");
     skillState.eFx.wall = false;
+    window.pulse?.(def,"Блок",0,{type,dual,slot});
     if (skillState.eBuild === "tank") addCharge("enemy", 1);
     return;
   }
@@ -140,10 +142,6 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
     if (crit) {
       var critMult = Math.min(3.0, 1.5 + effAttIntu * 0.02 + eb.critDmg);
       dmg = Math.max(1, Math.floor(Math.floor(dmg * critMult) * critThroughBlock(db)));
-      var tc1 = isP ? document.getElementById("eSide") : document.getElementById("pSide");
-      var ag1 = document.querySelector(".battle-grid");
-      tc1.classList.add("crit-flash"); ag1.classList.add("shake");
-      setTimeout(function() { tc1.classList.remove("crit-flash"); ag1.classList.remove("shake"); }, 500);
       if (isP && skillState && skillState.build === "crit") addCharge("player", 1);
       if (!isP && skillState && skillState.eBuild === "crit") addCharge("enemy", 1);
       if (isP) player.dailyProgress.crits = (player.dailyProgress.crits || 0) + 1;
@@ -161,10 +159,6 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
     if (crit) {
       var critMult2 = Math.min(3.0, 1.5 + effAttIntu * 0.02 + eb.critDmg);
       dmg = Math.floor(dmg * critMult2);
-      var tc = isP ? document.getElementById("eSide") : document.getElementById("pSide");
-      var ag = document.querySelector(".battle-grid");
-      tc.classList.add("crit-flash"); ag.classList.add("shake");
-      setTimeout(function() { tc.classList.remove("crit-flash"); ag.classList.remove("shake"); }, 500);
       if (isP && skillState && skillState.build === "crit") addCharge("player", 1);
       if (!isP && skillState && skillState.eBuild === "crit") addCharge("enemy", 1);
       if (isP) player.dailyProgress.crits = (player.dailyProgress.crits || 0) + 1;
@@ -196,8 +190,10 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   }
 
   /* ПАРИРОВАНИЕ защитника (шанс снизить урон на 50%) */
+  var parried = false;
   var parryChance = db.parry + (defensiveTypes.includes("swords") ? 4 : 0);
   if (dmg > 0 && parryChance > 0 && Math.random() * 100 < parryChance) {
+    parried = true;
     dmg = Math.max(1, Math.floor(dmg * 0.5));
     addLog("<span class='heal'>🛡 " + fighterName(def) + " парирует! Урон снижен вдвое.</span>", "sys");
   }
@@ -220,7 +216,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   if (dual) label = (slot === "weapon" ? "Правая · " : "Левая · ") + label;
   if (blocked) label += crit ? "сквозь блок " : "блок ";
   addLog(fighterName(att) + " → «" + zone + "»: " + label + "<span class='dmg'>" + dmg + "</span> урона.", crit ? "crit-log" : "");
-  hurt(def,dmg,crit?"Крит":blocked?"Блок":"Удар");
+  hurt(def,dmg,crit?"Крит":blocked?"Блок":"Удар",{type,blocked,parried,dual,slot});
   if (blocks.indexOf(zone) < 0) combatState.dodgeBoost = 0;
 }
 
