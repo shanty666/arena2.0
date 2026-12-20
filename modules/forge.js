@@ -54,7 +54,7 @@ function renderBench(slot,bench){
  const cost=getRepairCost(slot),max=getMaxDurability(t);
  const after={...inst,[weapon?'upg':'craft']:lv+1};
  const label=weapon?'Заточка':'Укрепление';
- const compare=inst.dur===0?'Сломано. Для сравнения характеристик почини вещь.':window.forgeCompare?.(inst,next?after:inst,slot)||'';
+ const compare=inst.dur===0?'Сломано. Для сравнения характеристик почини вещь.':forgeComparison(inst,next?after:inst,slot)||'';
  bench.innerHTML='<h3>'+esc(t.name)+(lv?' +'+lv:'')+'</h3>'+
   '<div class="draft"><div class="blueprint">'+gearImage(t)+'</div><div class="forgeStats">'+
   '<h4>'+label+' +'+lv+(next?' → <em>+'+(lv+1)+'</em>':' · максимум')+'</h4>'+
@@ -98,4 +98,25 @@ function renderBench(slot,bench){
   action('Укрепить · '+next.cost+' монет',enough,()=>craftUpgrade(slot));
   note.textContent='Материалы — в наличии / нужно. Шанс успеха 100%.'+(player.money<next.cost?' Не хватает '+(next.cost-player.money)+' монет.':'');
  }
+}
+
+// Compare only the selected item's contributions, using the combat bonus calculator.
+function forgeComparison(inst,after,slot){
+ const t=getTemplate(inst.id);
+ const names={...STAT_NAMES,hpFlat:'Здоровье',crit:'Крит',critDmg:'Множитель крита',dodge:'Уворот',counter:'Контратака',block:'Блок',antiCrit:'Антикрит',antiDodge:'Антиуворот',parry:'Парирование',armorPierce:'Пробитие',dmgReduction:'Снижение урона',dmgBonus:'Бонус урона',head:'Броня головы',chest:'Броня груди',belly:'Броня живота',belt:'Броня пояса',legs:'Броня ног'};
+ const stats=item=>{
+  const {zoneArmor,...rest}=calcEquipBonusFromMap({[slot]:item});
+  return {...rest,...zoneArmor};
+ };
+ const before=stats(inst),next=stats(after);
+ const row=(name,a,b)=>'<div class="pair"><span>'+name+'</span><b>'+a+(a===b?'':' → <em>'+b+'</em>')+'</b></div>';
+ const damage=item=>[t.dmgMin,t.dmgMax].map(n=>Math.round(n*getInstUpgMult(item))).join('–');
+ let html=isWeapon(t)?row('Урон',damage(inst),damage(after)):'';
+ for(const key of Object.keys(before)){
+  if(!before[key]&&!next[key])continue;
+  const percent=['crit','critDmg','dodge','counter','block','antiCrit','antiDodge','parry','armorPierce'].includes(key);
+  const format=v=>(v*(key==='critDmg'?100:1)).toLocaleString('ru',{maximumFractionDigits:2})+(percent?'%':'');
+  html+=row(names[key]||key,format(before[key]),format(next[key]));
+ }
+ return html;
 }
