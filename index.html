@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=15"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=17"><link rel="stylesheet" href="modules/ui/components.css"><link rel="stylesheet" href="modules/ui/theme.css"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=15"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=17"><link rel="stylesheet" href="modules/ui/components.css"><link rel="stylesheet" href="modules/ui/theme.css"><link rel="stylesheet" href="forge.css?v=1"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -193,10 +193,19 @@
     </section>
   </div></div>
   <div id="forge" class="panel hidden">
-    <div id="smithy" class="panorama"></div><div id="bench"></div>
-    <p style="color:#725333;font-size:13px;">Улучшай броню и щит материалами, добытыми в боях. Оружие точится свитками (Рюкзак → На герое).</p>
-    <div id="forgeMaterials" style="margin:12px 0;padding:12px;background:#fff4da;border:1px solid #be965c;border-radius:4px;"></div>
-    <div id="forgeList"></div>
+    <div id="smithy" hidden></div><div id="forgeMaterials" hidden></div><div id="bench" hidden></div>
+    <header id="forgeSign">
+      <strong>Верстак Борислава</strong>
+      <div><span class="purse" id="forgeMoney"></span><button onclick="switchTab('bag')">Рюкзак</button></div>
+    </header>
+    <div class="forgeDesk">
+      <section class="wornGear">
+        <h3>На герое</h3>
+        <div id="forgeList"></div>
+        <button id="forgeRepairAll"></button>
+      </section>
+      <section id="forgeBench" aria-live="polite"></section>
+    </div>
   </div>
 
   <div id="shop" class="panel hidden">
@@ -312,6 +321,7 @@
 <script src="modules/equipment.js"></script>
 <script src="modules/combat/view.js?v=17"></script>
 <script src="modules/home.js"></script>
+<script src="modules/forge.js?v=1"></script>
 <script src="modules/quests.js"></script>
 <script src="modules/shop.js?v=19"></script>
 <script src="modules/inventory.js"></script>
