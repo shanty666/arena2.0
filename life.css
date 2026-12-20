@@ -1,7 +1,10 @@
 #square{background:none;isolation:isolate}
 #square:before,#weather{content:"";position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #square:before{background:url(square.webp) center/100% 100%;filter:var(--season,brightness(1)) var(--sun,brightness(1))}
-#square[data-season=winter]{--season:saturate(.38) brightness(1.23) contrast(.9)}
+#square[data-season=winter]:before{background-image:url(square-winter.webp);filter:brightness(1.05)}
+#square[data-season=winter][data-newyear]:before{background-image:url(square-newyear.webp)}
+#square[data-season=winter][data-time=sunset]:before{filter:none}
+#square[data-season=winter][data-time=night]:before{filter:brightness(.79) saturate(.95)}
 #square[data-season=autumn]{--season:sepia(.32) hue-rotate(-14deg) saturate(1.25)}
 #square[data-season=spring]{--season:hue-rotate(10deg) brightness(1.04)}
 #square[data-time=night]{--sun:brightness(.58) saturate(.72)}
@@ -216,3 +219,16 @@
 #game #fight:not(.in-round) #locationTabs:not(.outside){order:2;width:100%}
 }
 @media(max-width:750px){#game #fight:not(.in-round):has(#createRoom)>:is(h3,#log){order:3}}
+#portrait .identity .heroTitle{
+ display:inline-block;background:none;border:0;box-shadow:none;padding:3px 4px;
+ min-width:0;min-height:26px;margin:0;color:#754817;font:italic 16px Georgia,serif;
+ text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer;
+}
+#portrait .identity .heroTitle:hover{color:#492413}
+#titleForm{max-width:100%;text-align:center}
+#titleForm select,#titleProgress{display:block;width:100%;box-sizing:border-box;margin:8px auto;accent-color:#886027}
+#titleForm select{font:16px Georgia,serif;padding:6px;color:#492d17;background:#fff2cf;border:1px solid #aa8455}
+#titleGoal{font-size:14px}
+/* Keep the star and the castle stairs clear of the quest buttons. */
+#square[data-newyear] .palace{height:calc(38% - 34px)}
+#square[data-newyear] #royal{top:calc(38% - 30px)}

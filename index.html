@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css"><link rel="stylesheet" href="bag.css"><link rel="stylesheet" href="life.css?v=15"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=17"><link rel="stylesheet" href="modules/ui/components.css"><link rel="stylesheet" href="modules/ui/theme.css"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="side.css?v=visual1"><link rel="stylesheet" href="bag.css?v=visual1"><link rel="stylesheet" href="life.css?v=visual1"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=17"><link rel="stylesheet" href="modules/ui/components.css"><link rel="stylesheet" href="modules/ui/theme.css"><link rel="stylesheet" href="shop-book.css?v=1"><link rel="stylesheet" href="forge.css?v=1"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -184,45 +184,54 @@
   <h2>Рюкзак</h2>
   <div class="pack">
     <section><h3>На герое <small id="wornCount"></small></h3>
-      <div id="equipList"></div><div id="slotInfo"></div>
+      <div id="equipList"></div><div id="slotInfo"></div><button id="stripGear" onclick="stripGear()">Снять всё</button>
     </section>
     <section><h3>В рюкзаке <small id="bagCount"></small></h3>
       <div id="tools"><input type="search" id="itemSearch" placeholder="Найти вещь" aria-label="Найти вещь"><select id="kind" aria-label="Категория"><option value="">Все вещи</option><option value="arms">Оружие</option><option value="armor">Броня и щиты</option><option value="jewels">Украшения</option></select></div>
+      <div class="bagTools"><label><input id="wearable" type="checkbox"> Могу надеть</label>
+      <select id="bagSort" aria-label="Сортировка"><option value="">По порядку</option><option value="minLvl">По уровню ↓</option><option value="price">По цене ↓</option><option value="name">По названию</option></select>
+      <button id="resetBag">Все вещи</button></div>
       <div id="invList"></div><p id="noMatch" hidden>Ничего не найдено</p>
       <button onclick="switchTab('shop')">В магазин</button> <button onclick="switchTab('forge')">В кузницу</button>
     </section>
   </div></div>
   <div id="forge" class="panel hidden">
-    <div id="smithy" class="panorama"></div><div id="bench"></div>
-    <p style="color:#725333;font-size:13px;">Улучшай броню и щит материалами, добытыми в боях. Оружие точится свитками (Рюкзак → На герое).</p>
-    <div id="forgeMaterials" style="margin:12px 0;padding:12px;background:#fff4da;border:1px solid #be965c;border-radius:4px;"></div>
-    <div id="forgeList"></div>
+    <div id="smithy" hidden></div><div id="forgeMaterials" hidden></div><div id="bench" hidden></div>
+    <header id="forgeSign">
+      <strong>Верстак Борислава</strong>
+      <div><span class="purse" id="forgeMoney"></span><button onclick="switchTab('bag')">Рюкзак</button></div>
+    </header>
+    <div class="forgeDesk">
+      <section class="wornGear">
+        <h3>На герое</h3>
+        <div id="forgeList"></div>
+        <button id="forgeRepairAll"></button>
+      </section>
+      <section id="forgeBench" aria-live="polite"></section>
+    </div>
   </div>
 
   <div id="shop" class="panel hidden">
-    <div id="merchant" class="panorama"></div>
-    <p>Монеты: <b id="shopMoney">0</b></p>
-    <div class="shop-tabs">
-      <div class="shop-tab active" data-shop-tab="weapons"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 0.000%"></i>Всё оружие</div><div class="shop-tab" data-shop-tab="potions"><i aria-hidden="true" class="goods-icon" style="background-position:66.667% 100.000%"></i>Зелья</div>
-      <div class="shop-tab" data-shop-tab="knives"><i aria-hidden="true" class="goods-icon" style="background-position:0.000% 0.000%"></i>Ножи</div>
-      <div class="shop-tab" data-shop-tab="swords"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 0.000%"></i>Мечи</div>
-      <div class="shop-tab" data-shop-tab="axes"><i aria-hidden="true" class="goods-icon" style="background-position:66.667% 0.000%"></i>Топоры</div>
-      <div class="shop-tab" data-shop-tab="clubs"><i aria-hidden="true" class="goods-icon" style="background-position:100.000% 0.000%"></i>Дубины</div>
-      <div class="shop-tab" data-shop-tab="helmet"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 33.333%"></i>Шлемы</div>
-      <div class="shop-tab" data-shop-tab="shield"><i aria-hidden="true" class="goods-icon" style="background-position:0.000% 33.333%"></i>Щиты</div>
-      <div class="shop-tab" data-shop-tab="wrists"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 66.667%"></i>Рукавицы</div>
-      <div class="shop-tab" data-shop-tab="bracers"><i aria-hidden="true" class="goods-icon" style="background-position:66.667% 66.667%"></i>Наручи</div>
-      <div class="shop-tab" data-shop-tab="chest"><i aria-hidden="true" class="goods-icon" style="background-position:66.667% 33.333%"></i>Нагрудники</div>
-      <div class="shop-tab" data-shop-tab="belt"><i aria-hidden="true" class="goods-icon" style="background-position:100.000% 33.333%"></i>Пояса</div>
-      <div class="shop-tab" data-shop-tab="legs"><i aria-hidden="true" class="goods-icon" style="background-position:0.000% 66.667%"></i>Обувь</div>
-      <div class="shop-tab" data-shop-tab="greaves"><i aria-hidden="true" class="goods-icon" style="background-position:100.000% 66.667%"></i>Поножи</div>
-      <div class="shop-tab" data-shop-tab="earrings"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 100.000%"></i>Серьги</div>
-      <div class="shop-tab" data-shop-tab="amulets"><i aria-hidden="true" class="goods-icon" style="background-position:33.333% 100.000%"></i>Амулеты</div>
-      <div class="shop-tab" data-shop-tab="rings"><i aria-hidden="true" class="goods-icon" style="background-position:0.000% 100.000%"></i>Кольца</div>
-      <div class="shop-tab" data-shop-tab="scrolls"><i aria-hidden="true" class="goods-icon" style="background-position:100.000% 100.000%"></i>Свитки</div>
+    <header class="marketSign">
+      <div id="merchant" aria-hidden="true"></div>
+      <strong>Торговая лавка</strong>
+      <div><span class="coins"><b id="shopMoney">0</b></span>
+      <button onclick="switchTab('bag')">Рюкзак</button></div>
+    </header>
+    <div class="ledger">
+      <section class="catalog">
+        <nav id="departments" aria-label="Отделы магазина"></nav>
+        <div class="shopFilters">
+          <select id="goodsType" aria-label="Вид товара"></select>
+          <select id="shopLevelTabs" aria-label="Уровень товара"></select>
+          <input type="search" id="goodsSearch" placeholder="Поиск" aria-label="Поиск по названию">
+          <label><input id="goodsFit" type="checkbox"> Могу надеть</label>
+          <label><input id="goodsBudget" type="checkbox"> Хватает денег</label>
+        </div>
+        <div id="shopContent"></div>
+      </section>
+      <section id="tryPage" aria-label="Примерочная"></section>
     </div>
-    <div class="level-tabs" id="shopLevelTabs"></div>
-    <div class="shop-panel"><div id="shopContent"></div></div>
   </div>
 
 <div id="online" class="panel hidden">
@@ -312,9 +321,10 @@
 <script src="modules/equipment.js"></script>
 <script src="modules/combat/view.js?v=17"></script>
 <script src="modules/home.js"></script>
+<script src="modules/forge.js?v=1"></script>
 <script src="modules/quests.js"></script>
-<script src="modules/shop.js?v=19"></script>
-<script src="modules/inventory.js"></script>
+<script src="modules/shop.js?v=visual1"></script>
+<script src="modules/inventory.js?v=visual1"></script>
 <script src="modules/combat/opponents.js"></script>
 <script src="modules/combat/match.js"></script>
 <script src="modules/combat/damage.js"></script>
@@ -386,4 +396,4 @@
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="town.js?v=court"></script><script src="side.js?v=15"></script><script src="life.js?v=17"></script></body></html>
+<script src="town.js?v=court"></script><script src="side.js?v=visual1"></script><script src="life.js?v=visual1"></script></body></html>

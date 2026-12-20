@@ -9,17 +9,31 @@ function tell(msg,ok=true){toast.textContent=msg;toast.className=ok?'yes':'no';c
 const canvas=$('weather'),ctx=canvas.getContext('2d');
 canvas.width=1800;canvas.height=600;
 const still=$('still'),sky=$('skyMode'),season=$('season');
-let night,winter,quiet;
+season.add(new Option('Новый год','newyear'),2);
+let night,winter,holiday,quiet;
 for(const el of [sky,season,still]){
  const key='classic.'+el.id,v=localStorage.getItem(key);
  if(el===still)el.checked=v===null?matchMedia('(prefers-reduced-motion: reduce)').matches:v==='true';
  else el.value=v||'auto';
  el.onchange=()=>{localStorage.setItem(key,el===still?el.checked:el.value);weather()}
 }
+// Centre the festive plaza on opening or resizing, without interrupting manual panning.
+function centerPlaza(){
+ const pan=$('pan'),square=$('square');
+ if(!holiday||!pan.clientWidth||getComputedStyle(pan).overflowX==='hidden')return;
+ pan.scrollLeft=square.offsetWidth*.515-pan.clientWidth/2;
+}
+new ResizeObserver(centerPlaza).observe($('pan'));
 function weather(){
  const date=new Date(),h=date.getHours();
  const mode=sky.value==='auto'?(h<6||h>=22?'night':h<8||h>=18?'sunset':'day'):sky.value;
- const time=season.value==='auto'?['winter','spring','summer','autumn'][Math.floor(((date.getMonth()+1)%12)/3)]:season.value;
+ const month=date.getMonth(),day=date.getDate();
+ const festive=(month===11&&day>=15)||(month===0&&day<=15);
+ const previous=holiday;
+ holiday=season.value==='newyear'||(season.value==='auto'&&festive);
+ const time=holiday?'winter':season.value==='auto'?['winter','spring','summer','autumn'][Math.floor(((month+1)%12)/3)]:season.value;
+ $('square').toggleAttribute('data-newyear',holiday);
+ if(holiday&&!previous)requestAnimationFrame(centerPlaza);
  $('square').dataset.time=mode;$('square').dataset.season=time;
  root.classList.toggle('still',quiet=still.checked);night=mode!=='day';winter=time==='winter';
  const list=loadOnlineList()?.list||[];
@@ -30,7 +44,7 @@ function weather(){
 const lamps=[[788,170],[816,174],[847,174],[961,167],[994,172],[1038,174],[1100,173],[1290,260],[1320,260],[1406,263],[1440,260],[493,340],[381,338],[471,482],[1220,470],[1512,445]];
 function draw(t){
  const c=ctx;c.clearRect(0,0,1800,600);
- if(night){
+ if(night&&!winter){
   c.fillStyle=$('square').dataset.time==='night'?'#10234d82':'#bd4a1326';c.fillRect(0,0,1800,600);
   for(const [x,y] of lamps){
    c.shadowColor='#ffad20';c.shadowBlur=15+3*Math.sin(t+x);c.fillStyle='#ffdf78';c.fillRect(x,y,5,9);c.shadowBlur=0
@@ -42,12 +56,21 @@ function draw(t){
  }
  for(let i=0;i<5;i++){
   let p=(i/5+t*.56)%1;
-  c.strokeStyle='rgba(255,255,255,'+(1-p)+')';c.lineWidth=2;c.beginPath();c.ellipse(923,375,p*59,p*14,0,0,7);c.stroke();
+  if(!winter){c.strokeStyle='rgba(255,255,255,'+(1-p)+')';c.lineWidth=2;c.beginPath();c.ellipse(923,375,p*59,p*14,0,0,7);c.stroke()}
   c.fillStyle='#ffffff88';c.fillRect(1560+34*i+14*Math.sin(t+i),283+8*i,14,1.5)
  }
  for(const [x,y] of [[914,6],[834,24],[1386,14],[451,157]]){
   c.beginPath();c.moveTo(x,y);for(let i=0;i<=36;i++)c.lineTo(x+i,y+4*Math.sin(i*.18-t*4));
   for(let i=36;i>=0;i--)c.lineTo(x+i,y+9+4*Math.sin(i*.18-t*4));c.closePath();c.fillStyle='#c01f0b';c.fill()
+ }
+ if(holiday){
+  c.save();
+  c.shadowColor='#ffad20';c.fillStyle='#ffefa3';
+  for(const [x,y] of [[928,248],[924,289],[944,306],[910,316],[961,335],[925,350],[889,361],[966,372],[939,383]]){
+   c.globalAlpha=.6+.35*Math.sin(2*t+x);
+   c.shadowBlur=12;c.beginPath();c.arc(x,y,y===248?6:2.6,0,7);c.fill();
+  }
+  c.restore();
  }
  if(winter)for(let i=1;i<200;i++){c.fillStyle='#fffC';c.beginPath();c.arc((i*137+10*Math.sin(i+t))%1800,(i*113+t*(16+i%30))%600,1+i%3,0,7);c.fill()}
 }
@@ -149,11 +172,99 @@ function awards(p,own){
   return '<span class="decoration '+(ok?'':'dim')+'" title="'+tip+'">'+emblem(m[2])+(fav.includes(i)?'★ ':'')+(i===0||m[3]?m[0]:m[1]+' побед')+'</span>'
  }).join('')+'</div>'
 }
-function identity(p){
- const rank=medals[p.rankId];
- const title=rank&&won(p,rank)?rank[0]:medals.filter(m=>won(p,m)).at(-1)?.[0]||'Новобранец';
- return '<div class="identity"><i class="cameo" style="'+look(p.equipment,p.gender)+'"></i>'+emblem(6+(p.arms??hashName(p.name)%3))+'<div>'+esc(p.name)+' ['+p.level+']<small>'+title+'</small></div></div>'
+const hour=3600000;
+const titles=[
+ [0,'Странник'],[1,'Гость города'],[5,'Поселенец'],[15,'Горожанин'],
+ [30,'Гражданин'],[75,'Уважаемый гражданин'],[150,'Почётный гражданин'],
+ [300,'Старожил'],[500,'Долгожитель'],[1000,'Хранитель города'],
+ [2000,'Живая легенда'],[5000,'Вне времени']
+];
+function currentTitle(p){
+ const earned=titles.filter(([h])=>h*hour<=(p.activeMs||0));
+ return earned.some(([,name])=>name===p.heroTitle)||p.oldTitles?.includes(p.heroTitle)
+  ?p.heroTitle:earned.at(-1)[1];
 }
+function identity(p,own=false){
+ const title=own?'<button class="heroTitle" type="button" onclick="showTitles()">'+esc(currentTitle(p))+'</button>':esc(currentTitle(p));
+ return '<div class="identity"><i class="cameo" style="'+look(p.equipment,p.gender)+'"></i><div>'+esc(p.name)+' ['+p.level+']<small>'+title+'</small></div></div>'
+}
+let tracked, lastTick, lastInput, lastWrite;
+function trackHero(){
+ if(tracked===player)return;
+ tracked=player;
+ lastTick=lastInput=lastWrite=performance.now();
+ if(!player)return;
+ if(player.activeMs==null){
+  player.activeMs=0;
+  player.oldTitles=medals.filter(m=>won(player,m)).map(m=>m[0]);
+  const chosen=medals[player.rankId]?.[0];
+  if(player.oldTitles.includes(chosen))player.heroTitle=chosen;
+  save();
+ }
+}
+let visible=!document.hidden;
+function tick(flush=false){
+ trackHero();
+ if(!player)return;
+ const now=performance.now(),before=currentTitle(player);
+ if(visible)player.activeMs+=Math.max(0,Math.min(now,lastInput+300000)-lastTick);
+ lastTick=now;
+ if(before!==currentTitle(player)){
+  const button=document.querySelector('#portrait .heroTitle');
+  if(button)button.textContent=currentTitle(player);
+ }
+ if(flush||now-lastWrite>=30000){
+  lastWrite=now;
+  // Only checkpoint the clock, never transient combat state.
+  const stored=loadSave();
+  if(stored?.name===player.name&&(stored.activeMs??0)<player.activeMs){
+   stored.activeMs=player.activeMs;
+   localStorage.setItem('book_classic_save',JSON.stringify(stored));
+  }
+ }
+ if($('popup').open&&$('titleChoice'))refreshTitles();
+}
+for(const type of ['pointerdown','keydown','wheel','touchmove','pointermove']){
+ document.addEventListener(type,e=>{
+  if(!e.isTrusted||document.hidden||!player)return;
+  if(performance.now()-lastInput>300000)tick();
+  lastInput=performance.now();
+ },{passive:true,capture:true});
+}
+document.addEventListener('visibilitychange',()=>{
+ tick(true);
+ visible=!document.hidden;
+ if(visible)lastInput=lastTick;
+});
+window.addEventListener('pagehide',()=>tick(true));
+setInterval(()=>{if(visible)tick()},1000);
+function refreshTitles(){
+ const ms=player.activeMs,choice=$('titleChoice');
+ const next=titles.find(([h])=>h*hour>ms);
+ $('titleTime').textContent=Math.floor(ms/hour)+' ч '+Math.floor(ms/60000)%60+' мин';
+ $('titleGoal').textContent=next?'Далее — '+next[1]+' · '+next[0]+' ч':'Все титулы за время открыты';
+ $('titleProgress').value=next?ms/(next[0]*hour):1;
+ const names=titles.filter(([h])=>h*hour<=ms).map(t=>t[1]).concat(player.oldTitles||[]);
+ if(choice.length!==names.length+1){
+  const selected=choice.length?choice.value:player.heroTitle;
+  choice.replaceChildren(new Option('Автоматически',''),...names.map(n=>new Option(n,n)));
+  choice.value=names.includes(selected)?selected:'';
+ }
+ $('titleCurrent').textContent=currentTitle(player);
+}
+window.showTitles=()=>{
+ tick();
+ pop('Мои титулы','<form id="titleForm"><p>В игре · <b id="titleTime"></b></p>'+
+ '<p>Текущий титул · <b id="titleCurrent"></b></p><progress id="titleProgress" max="1"></progress>'+
+ '<p id="titleGoal"></p><label>Показывать в паспорте<select id="titleChoice"></select></label>'+
+ '<p><button>Сохранить</button></p></form>');
+ refreshTitles();
+ $('titleForm').onsubmit=e=>{
+  e.preventDefault();
+  player.heroTitle=$('titleChoice').value;
+  save();passport();$('popup').close();
+ };
+};
 function about(p){
  const info=p.about||{},[name,city,motto]=p.bio||[];
  const facts=[['Имя',name],['Пол',info.sex],['Возраст',info.age],['Город',city],['Занятие',info.job],['Девиз',motto]];
@@ -181,15 +292,13 @@ window.editAbout=()=>{
 };
 window.editHero=()=>{
  const p=player;
- pop('Герб и награды','<form id="bioForm">'+
- '<label>Титул <select name="rank"><option value="-1">Автоматически</option>'+medals.map((m,i)=>won(p,m)?'<option value="'+i+'" '+(i===p.rankId?'selected':'')+'>'+m[0]+'</option>':'').join('')+'</select></label>'+
- '<p>Герб</p>'+[0,1,2].map(i=>'<label><input type="radio" name="arms" value="'+i+'" '+((p.arms??hashName(p.name)%3)===i?'checked':'')+'>'+emblem(i+6)+'</label>').join('')+
- '<p>Избранные награды · до трёх</p>'+medals.map((m,i)=>won(p,m)?'<label><input type="checkbox" name="medal" value="'+i+'" '+(p.favourites?.includes(i)?'checked':'')+'>'+m[0]+'</label>':'').join('')+
+ pop('Достижения','<form id="bioForm">'+
+ '<p>Избранные достижения · до трёх</p>'+medals.map((m,i)=>won(p,m)?'<label><input type="checkbox" name="medal" value="'+i+'" '+(p.favourites?.includes(i)?'checked':'')+'>'+m[0]+'</label>':'').join('')+
  '<p><button>Сохранить</button></p></form>');
  $('bioForm').onsubmit=e=>{
   e.preventDefault();const d=new FormData(e.target),f=d.getAll('medal').map(Number);
   if(f.length>3)return alert('Выбери не более трёх наград');
-  p.favourites=f;p.arms=+d.get('arms');p.rankId=+d.get('rank');
+  p.favourites=f;
   save();passport();publicCard(p)
  }
 };
@@ -199,10 +308,10 @@ function publicCard(p){
  '<p>Клан · '+['Соколы','Стражи','Рыси'][hashName(p.name)%3]+' (демо)</p>'+emblem(9)+'<p>Характеристики скрыты</p><div id="actions"></div></aside></div>'+awards(p,false))
 }
 window.passport=()=>{
- record(player);
- $('portrait').innerHTML=identity(player)+fitting(player.equipment)+btn('Открыть рюкзак',"switchTab('bag')");
+ record(player);trackHero();
+ $('portrait').innerHTML=identity(player,true)+fitting(player.equipment)+btn('Открыть рюкзак',"switchTab('bag')");
  $('aboutMe').innerHTML='<h3>О себе</h3>'+about(player)+btn('Редактировать','editAbout()');
- $('honours').innerHTML=awards(player,true)+btn('История боёв','showHistory()')+btn('Герб и награды','editHero()')
+ $('honours').innerHTML=awards(player,true)+btn('История боёв','showHistory()')+btn('Избранные достижения','editHero()')
 };
 window.publicSelf=()=>publicCard(player);
 window.openVisitor=profile;

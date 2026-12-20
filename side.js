@@ -10,15 +10,45 @@ const link=(tab,label)=>'<button onclick="switchTab(\''+tab+'\')">'+label+'</but
 const fmt=x=>Number(x.toFixed(2)).toLocaleString('ru');
 const selected={};
 let bagView='inv';
+let filterSlot='', expanded=null;
+function unfold(el,inst,d,slot,reason){
+ const idx=el.dataset.index,old=player.equipment[slot];
+ const action=(target,label)=>'<button onclick="equipItem('+idx+','+(target==='shield'&&isWeapon(d))+',\''+target+'\')" '+(bagBlock(d,target)?'disabled':'')+'>'+label+'</button>';
+ const hands=isWeapon(d)&&!d.twoHand;
+ el.querySelector('.unfold').innerHTML=
+  '<p>Прочность '+(inst.dur??getMaxDurability(d))+' / '+getMaxDurability(d)+' · '+esc(reqText(d)||'Без требований')+'</p>'+
+  '<b>'+esc(SLOT_NAMES[slot])+' · '+(old?esc(getTemplate(old.id).name):'Свободно')+'</b>'+
+  compare(old,inst,slot,true)+(reason?'':'<p class="gain">Требования выполнены</p>')+
+  '<div class="bagActions">'+(hands?action('weapon','В правую')+action('shield','В левую'):action(slot,'Надеть'))+
+  '<button data-send="'+esc(d.id)+'">В чат</button><button onclick="sellItem('+idx+')">Продать · '+Math.floor(d.price/2)+'</button></div>';
+}
 function refreshBag(){
- const slots=[...id('equipList').children], loose=[...id('invList').querySelectorAll('.item')];
+ const slots=[...id('equipList').querySelectorAll('.item')], loose=[...id('invList').querySelectorAll('.item')];
  const q=id('itemSearch').value.toLowerCase().trim(), kind=id('kind').value;
+ const sort=id('bagSort').value;
+ const template=el=>getTemplate(player.inventory[el.dataset.index].id);
+ if(sort)loose.sort((a,b)=>sort==='name'?template(a).name.localeCompare(template(b).name,'ru'):(template(b)[sort]||0)-(template(a)[sort]||0));
  let count=0;
- for(const el of loose){
-  el.hidden=!!((kind&&el.dataset.kind!==kind)||!el.dataset.name.toLowerCase().includes(q));
+ for(const [order,el] of loose.entries()){
+  const inst=player.inventory[el.dataset.index],d=template(el),slot=bagTarget(d,filterSlot);
+  const reason=bagBlock(d,slot);
+  el.hidden=!!((filterSlot&&slot!==filterSlot)||(kind&&el.dataset.kind!==kind)||!el.dataset.name.toLowerCase().includes(q)||(id('wearable').checked&&reason));
+  el.style.order=order;
   if(!el.hidden) count++;
   el.classList.remove('chosen');el.tabIndex=0;
+  el.querySelector('.reason').textContent=reason;
+
+  const quick=el.querySelector('.quick');
+  quick.disabled=!!reason;
+  quick.textContent=reason?'Недоступно':isWeapon(d)?(slot==='shield'?'В левую':'В правую'):'Надеть';
+  quick.onclick=()=>equipItem(+el.dataset.index,slot==='shield'&&isWeapon(d),slot);
+  const open=expanded===inst&&!el.hidden;
+  el.setAttribute('aria-expanded',open);
+  el.querySelector('.unfold').hidden=!open;
+  if(open)unfold(el,inst,d,slot,reason);
  }
+ id('resetBag').textContent=filterSlot?SLOT_NAMES[filterSlot]+' ×':'Все вещи';
+ id('stripGear').disabled=!slots.some(el=>!el.classList.contains('vacant'));
  id('bagCount').textContent=count===loose.length?count:count+' / '+loose.length;
  id('noMatch').hidden=!!count||!loose.length;
  id('wornCount').textContent=slots.filter(el=>!el.classList.contains('vacant')).length+' / '+slots.length;
@@ -34,8 +64,12 @@ function refreshBag(){
  }
  return count?bagView:'equip'
 }
-for(const control of ['kind','itemSearch'])id(control).oninput=()=>{bagView='inv';render()};
+for(const control of ['kind','itemSearch','wearable','bagSort'])id(control).oninput=()=>{bagView='inv';render()};
 
+id('resetBag').onclick=()=>{
+ filterSlot='';expanded=null;id('kind').value=id('itemSearch').value='';
+ id('wearable').checked=false;bagView='inv';render();
+};
 const listNames={shop:'shopContent',forge:'forgeList',inv:'invList',equip:'equipList'};
 const labels={bag:'Осмотр вещи',city:'Мой герой',home:'Боевые показатели',inv:'Осмотр вещи',shop:'Сравнение',forge:'Улучшение',equip:'Экипировка',quests:'Активные задания',leaderboard:'Мой рейтинг',online:'Поиск игроков',fight:'Журнал боя'};
 function hero(){
@@ -57,16 +91,18 @@ function values(inst,slot){
  }
  return {...b,...zoneArmor}
 }
-function compare(a,b,slot){
+function compare(a,b,slot,delta=false){
  const before=values(a,slot),after=values(b,slot);
  let out='';
  for(const k of new Set([...Object.keys(before),...Object.keys(after)])){
   const x=before[k]||0,y=after[k]||0;
   const val=v=>k==='critDmg'?fmt(v*100)+'%':fmt(v)+(['crit','dodge','counter','block','antiCrit','antiDodge','parry','armorPierce'].includes(k)?'%':'');
-  if(x||y)out+=row(names[k]||k,val(x)+' → <em class="'+(y>x?'gain':y<x?'loss':'')+'">'+val(y)+'</em>');
+  if(x||y)out+=row(names[k]||k,val(x)+' → <em class="'+(y>x?'gain':y<x?'loss':'')+'">'+val(y)+(delta&&y!==x?' ('+(y>x?'+':'')+val(y-x)+')':'')+'</em>');
  }
  return out||'<p>Нет числовых бонусов</p>'
 }
+window.shopCompare=compare;
+if(player&&currentTab==="shop")renderShop();
 function inspect(tab){
  const items=Array.from(id(listNames[tab]).querySelectorAll('.item:not([hidden])'));
  if(!items.length)return '<p>'+({forge:'Надень броню или щит для улучшения.',inv:'В рюкзаке пока пусто.'}[tab]||'В этом разделе пока нет предметов.')+'</p>'+link(tab==='forge'?'inv':'shop',tab==='forge'?'В рюкзак':'В магазин');
@@ -84,6 +120,7 @@ function inspect(tab){
  const t=getTemplate(inst.id),eq=player.equipment;
  let slot=d.slot||t.slot;
  if(!d.slot&&slot==='ring1'&&eq.ring1&&!eq.ring2)slot='ring2';
+ if(tab==='inv')slot=bagTarget(t,filterSlot);
  const old=eq[slot], worn=old&&getTemplate(old.id);
  let h=gearImage(t)+'<strong>'+esc(t.name)+'</strong>';
  if(tab==='forge'){
@@ -101,7 +138,7 @@ function inspect(tab){
  h+='<p>Сейчас · '+(worn?esc(worn.name):'свободно')+'</p>'+compare(old,inst,slot);
  if(t.twoHand&&eq.shield)h+='<p class="loss">Освободи левую руку.</p>';
  if(t.slot==='shield'&&eq.weapon&&getTemplate(eq.weapon.id).twoHand)h+='<p class="loss">Сними двуручное оружие.</p>';
- if(isWeapon(t))h+='<p>Сравнение для правой руки. '+weaponNote(t)+'</p>';
+ if(isWeapon(t))h+='<p>Сравнение для '+(slot==='shield'?'левой':'правой')+' руки. '+weaponNote(t)+'</p>';
  if(tab==='shop')h+='<button id="tryKit" data-try="'+esc(t.id)+'">Примерить</button>'+row('Цена' ,t.price)+row('Монеты',player.money)+row('После покупки',player.money>=t.price?player.money-t.price:'Не хватает '+(t.price-player.money));
  return h+'<small>Выбери другую вещь для сравнения.</small>'
 }
@@ -130,7 +167,7 @@ detail.addEventListener('keydown',e=>{if(e.key==='Enter')jump(e)});
 function render(){
  if(!player)return;
  const t=currentTab==='bag'?refreshBag():currentTab;
- if(t==='fight')return;
+ if(t==='fight'||t==='shop')return;
  if(t==='online'&&detail.querySelector('input'))return;
  let h=title(labels[t]);
  if(t==='city')h=hero();
@@ -170,7 +207,22 @@ function choose(e){
  if((!listNames[currentTab]&&currentTab!=='bag')||e.target.closest('button'))return;
  const el=e.target.closest('.item');
  if(!el)return;
- if(currentTab==='bag')bagView=el.closest('#equipList')?'equip':'inv';
+ if(currentTab==='bag'){
+  bagView=el.closest('#equipList')?'equip':'inv';
+  selected[bagView]=key(el);
+  if(bagView==='equip'){
+   filterSlot=filterSlot===key(el)?'':key(el);
+   id('kind').value=id('itemSearch').value='';
+   expanded=null;
+  }else{
+   if(e.target.closest('.unfold'))return;
+   const inst=player.inventory[el.dataset.index];
+   expanded=expanded===inst?null:inst;
+  }
+  render();
+  if(expanded)el.scrollIntoView({block:'nearest'});
+  return;
+ }
  selected[currentTab==='bag'?bagView:currentTab]=key(el);
  if(!desktop.matches)rail.classList.add('opened');
  render()
