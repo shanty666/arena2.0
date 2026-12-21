@@ -96,13 +96,14 @@ function openTechniques(){
   box.scrollTop=scroll;
 }
 function newMoveState(){
-  return {next:3,ready:[],fx:-1,until:0,debuff:0,mult:1,weak:1,cursor:0};
+  return {next:3,ready:[],fx:-1,until:0,debuff:0,mult:1,weak:1,round:0};
 }
 function initSkillState(shared){
-  skillState={p:shared||newMoveState(),e:newMoveState(),selectedSkill:null};
+  if(!shared && enemy) botBrains.delete(enemy);
+  skillState={p:shared||newMoveState(),selectedSkill:null};
 }
 function moveState(f){
-  return (f===player?skillState?.p:skillState?.e)||{fx:-1,mult:1,weak:1};
+  return (f===player?skillState?.p:botMind(f).state)||{fx:-1,mult:1,weak:1};
 }
 function waitForMove(f,id,round){
   const state=moveState(f);

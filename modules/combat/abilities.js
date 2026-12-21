@@ -1,21 +1,16 @@
 "use strict";
 function prepareMove(f,action){
-  const state=moveState(f), human=f===player;
-  if(state.until<battleRounds)state.fx=-1;
+  const state=moveState(f);
+  const round=f===player?battleRounds:++state.round;
+  if(state.until<round)state.fx=-1;
   const available=availableMoves(f), deck=moveDeck(f,available);
-  if(action&&state.next<=battleRounds&&deck.length&&arena13.mode!=='fists'){
-    let id=action.skill;
-    if(!human){
-      for(let j=0;j<deck.length;j++){
-        const option=deck[state.cursor++%deck.length];
-        if(!waitForMove(f,option,battleRounds)){id=option;break}
-      }
-    }
-    if(deck.includes(id)&&!waitForMove(f,id,battleRounds)){
-      state.ready[id]=id===17?Infinity:battleRounds+((f.level??player.level)===2&&available.length===1?3:6);
-      state.next=battleRounds+3;
+  if(action&&state.next<=round&&deck.length&&arena13.mode!=='fists'){
+    const id=action.skill;
+    if(deck.includes(id)&&!waitForMove(f,id,round)){
+      state.ready[id]=id===17?Infinity:round+((f.level??player.level)===2&&available.length===1?3:6);
+      state.next=round+3;
       state.fx=id;
-      state.until=battleRounds+Number([2,6,10,12,15].includes(id));
+      state.until=round+Number([2,6,10,12,15].includes(id));
       addLog(fighterName(f)+' · '+TECHNIQUES[id].name,'sys');
     }
   }
@@ -30,28 +25,35 @@ function prepareMove(f,action){
     }
   }
 }
-function resolveMoves(a,b){
-  if(!skillState)initSkillState();
-  prepareMove(player,a);
-  prepareMove(enemy,b);
-  skillState.selectedSkill=null;
-  if(a)performMove(player,enemy,a.hits,b?.blocks||[]);
-  if(b&&enemy.hp>0&&player.hp>0)performMove(enemy,player,b.hits,a?.blocks||[]);
+function resolveMoves(a,b,left=player,right=enemy){
+  if(!skillState && left===player)initSkillState();
+  const hpLeft=left.hp,hpRight=right.hp;
+  prepareMove(left,a);
+  prepareMove(right,b);
+  if(left===player)skillState.selectedSkill=null;
+  if(a)a.hits=performMove(left,right,a.hits,b?.blocks||[]);
+  if(b)b.hits=right.hp>0&&left.hp>0?performMove(right,left,b.hits,a?.blocks||[]):[];
+  const remember=()=>rememberExchange(left,right,a,b,hpLeft,hpRight);
+  if(exchanges.resolving)return remember;
+  remember();
 }
 function performMove(f,target,hits,blocks){
   const state=moveState(f),id=state.fx;
   if(id===17){
     const gain=Math.min(f.maxHp-f.hp,Math.round(f.maxHp*.09));
     f.hp+=gain;
-    window.pulse?.(f,'Лечение',gain);
+    if(!exchanges.background)window.pulse?.(f,'Лечение',gain);
     addLog(fighterName(f)+' +'+gain+' HP','heal');
-    return;
+    return [];
   }
-  state.weak=state.debuff>=battleRounds?.75:1;
+  state.weak=state.debuff>=(f===player?battleRounds:state.round)?.75:1;
   state.debuff=0;
   const hands=weaponHands(f);
   const sequence=id===1?[hands[0]]:id===11?[hands[0],hands[0]]:id===13?[hands[0],hands[1],hands[0]]:hands;
+  const used=[];
   for(let i=0;i<sequence.length&&f.hp>0&&target.hp>0;i++){
-    strike(f,target,hits[i]||randomZone(),blocks,null,sequence[i],hands.length===2);
+    used.push(hits[i]||randomZone());
+    strike(f,target,used[i],blocks,null,sequence[i],hands.length===2);
   }
+  return used;
 }

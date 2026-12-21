@@ -1,6 +1,6 @@
 const exchanges=(()=>{
  const $=id=>document.getElementById(id),fight=$('fight'),grid=fight.querySelector('.battle-grid');
- const alive=f=>f.hp>0,now=()=>Date.now(),pick=list=>list[Math.floor(Math.random()*list.length)];
+ const alive=f=>f.hp>0,now=()=>Date.now();
  let game=null,staged=null,filter='all',context='',audio;
  const channel=()=>game?.channel;
  const button=(act,txt)=>'<button data-ex="'+act+'">'+txt+'</button>';
@@ -101,9 +101,6 @@ const exchanges=(()=>{
   if(manual)closePanels();
   renderBattleScreen()
  }
- function move(f){
-  return {hits:weaponHands(f).length===2?randomTwoZones():[randomZone()],blocks:enemyBlocks(f)}
- }
  function begin(p,from,choice,t){
   p.from=from;p.move=choice;p.until=t+arena13.seconds*1000;p.warned=false;p.focused=false;
   p.answer=t+2500+Math.random()*3700;
@@ -126,27 +123,26 @@ const exchanges=(()=>{
  }
  // Delay health changes until both sides have performed their committed actions.
  function exchange(p,a,b){
-  const prev=enemy;enemy=p.b;skillState=p.state;staged=[];battleRounds++;
-  context='mine';addLog('Размен '+battleRounds+' · '+name(p.b),'sys');
-  if(!a)p.draft=fresh();
-  if(!a)addLog('Время вышло. Вы пропустили ответ без блока.','dmg');
-  resolveMoves(a,b);
+  const prev=enemy, mine=p.a===player;
+  context=mine?'mine':'team';
+  if(mine){
+   enemy=p.b;skillState=p.state;battleRounds++;
+   addLog('Размен '+battleRounds+' · '+name(p.b),'sys');
+   if(!a){p.draft=fresh();addLog('Время вышло. Вы пропустили ответ без блока.','dmg')}
+  }
+  staged=[];
+  const remember=resolveMoves(a,b,p.a,p.b);
   const damage=staged;staged=null;
   for(const hit of damage)hurt(...hit);
-  context='';load(pair(prev))
- }
- function simulate(p,a,b){
-  // Background exchanges use the lightweight bot model with committed blocks.
-  const hit=(f,x,y)=>!x?0:x.hits.reduce((d,z)=>d+(y?.blocks.includes(z)?0:Math.max(1,Math.round(f.maxHp*f.power*(.07+Math.random()*.07)))),0);
-  const given=hit(p.a,a,b),lost=hit(p.b,b,a);
-  p.a.hp-=lost;p.b.hp-=given;
-  context='team';addLog(name(p.a)+' ↔ '+name(p.b)+' · урон '+given+' / '+lost);context=''
+  remember();
+  context='';
+  if(mine)load(pair(prev))
  }
  function resolve(p,response,t){
   const first=p.from===p.a;
   const a=first?p.move:response,b=first?response:p.move;
   p.from=null;p.last=t;p.ready=t+3500;
-  if(p.a===player)exchange(p,a,b);else simulate(p,a,b);
+  exchange(p,a,b);
   for(const f of [p.a,p.b])if(!alive(f)){
    addLog(name(f)+' выбыл из боя.','sys');
    for(const q of game.pairs)if(q.a===f||q.b===f)q.from=null
@@ -170,7 +166,7 @@ const exchanges=(()=>{
   for(const p of game.pairs){
    if(!p.from)continue;
    const recipient=p.from===p.a?p.b:p.a;
-   if(recipient!==player&&t>=p.answer){resolve(p,move(recipient),t);changed=true}
+   if(recipient!==player&&t>=p.answer){resolve(p,botAction(recipient,p.from),t);changed=true}
    else if(t>=p.until){resolve(p,null,t);changed=true}
    if(!game)return
   }
@@ -180,9 +176,10 @@ const exchanges=(()=>{
     if(game.pairs.some(p=>p.from===bot)||bot.ready>t)continue;
     const options=game.pairs.filter(p=>!p.from&&p.ready<=t&&alive(p.a)&&alive(p.b)&&(p.a===bot||p.b===bot)&&!targetLimit(p.a===bot?p.b:p.a));
     if(!options.length)continue;
-    const oldest=Math.min(...options.map(p=>p.last));
-    const p=pick(options.filter(p=>p.last===oldest));
-    begin(p,bot,move(bot),t);bot.ready=t+6500;changed=true
+    const other=p=>p.a===bot?p.b:p.a;
+    const target=botTarget(bot,options.map(other),game.pairs);
+    const p=options.find(q=>other(q)===target);
+    begin(p,bot,botAction(bot,target),t);bot.ready=t+6500;changed=true
    }
   }
   const urgent=order()[0];
@@ -253,7 +250,7 @@ const exchanges=(()=>{
  });
  matchMedia('(min-width:1100px)').addEventListener('change',()=>{if(game||fight.classList.contains('solo'))syncDock()});
  setInterval(tick,250);
- return {start,submit,center,paint,channel,get active(){return !!game},get resolving(){return !!staged},
+ return {start,submit,center,paint,channel,get active(){return !!game},get resolving(){return !!staged},get background(){return context==='team'},
   defer(f,n,k,visual){if(!staged)return false;staged.push([f,n,k,visual]);return true},
   log(el){if(game)el.dataset.scope=context||'all'},
   participant(n){return game&&[...game.ours,...game.foes].find(f=>f.name===n)}

@@ -79,7 +79,7 @@ function duel(a,b){
     }
     const hits=f=>game.weaponHands(f).length===2?game.randomTwoZones():[game.randomZone()];
     game.resolveMoves({hits:hits(p),blocks:game.randomTwoZones().slice(0,game.maxBlockZones()),skill},
-      {hits:hits(e),blocks:game.enemyBlocks(e)});
+      game.botAction(e,p));
     assert.ok(Number.isFinite(p.hp+e.hp));
     if(p.hp<=0||e.hp<=0)return p.hp>0?1:0;
   }

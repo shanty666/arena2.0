@@ -47,11 +47,11 @@ function critThroughBlock(bonus) {
 }
 function hurt(f,n,kind,visual){
  if(exchanges.defer(f,n,kind,visual))return;
- const pressure=Math.min(5,Math.max(0,Math.ceil((battleRounds-20)/5)));
+ const pressure=Math.min(5,Math.max(0,Math.ceil(((f===player?battleRounds:moveState(f).round)-20)/5)));
  n=Math.round(n*(moveState(f).fx===0?.6:1)*(1+pressure*.1));
- if(combatState.damage)combatState.damage[f===player?1:0]+=Math.min(Math.max(0,f.hp),n);
+ if(!exchanges.background && combatState.damage)combatState.damage[f===player?1:0]+=Math.min(Math.max(0,f.hp),n);
  f.hp-=n;
- if(window.pulse)window.pulse(f,kind,n,visual)
+ if(!exchanges.background && window.pulse)window.pulse(f,kind,n,visual)
 }
 function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   slot = slot || weaponHands(att)[0];
@@ -66,17 +66,17 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   var db = combatBonus(def);
 
   var effAttIntu = att.intu + (isP ? eb.intu : 0);
-  var effDefAgi = def.agi + (isP ? 0 : db.agi);
+  var effDefAgi = def.agi + (def===player ? db.agi : 0);
   var defDodgeBase = Math.min(45, effDefAgi * 0.3 + db.dodge / 10);
   var attAntiDodge = Math.min(40, eb.antiDodge / 10);
   var effDodge = Math.max(0, defDodgeBase - attAntiDodge);
-  if (!isP) effDodge = Math.floor(effDodge * getFatigueLevel().dodgeMult);
+  if (def===player) effDodge = Math.floor(effDodge * getFatigueLevel().dodgeMult);
   const offense=moveState(att), defense=moveState(def);
   effDodge=(effDodge+(defense.fx===6?15:0))*(offense.fx===16?.5:1);
   if (Math.random() * 100 < effDodge) {
-    if(window.pulse)window.pulse(def,"Уворот",0,{type,dual,slot});
+    if(!exchanges.background && window.pulse)window.pulse(def,"Уворот",0,{type,dual,slot});
     addLog(fighterName(att) + " бьёт в «" + zone + "», но " + fighterName(def) + " <span class='heal'>уклоняется</span>!", "sys");
-    if (!isP) player.dailyProgress.dodges++;
+    if (def===player) player.dailyProgress.dodges++;
     var counterChance = Math.min(25, effDefAgi * 0.3 + (defensiveTypes.includes("knives") ? 5 : 0) + Math.floor(db.counter / 3));
     if (defense.fx===12||Math.random()*100<counterChance) {
       const reply=defense.fx===12;
@@ -85,7 +85,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
       hurt(att,cDmg,"Контрудар");
       addLog("<span class='counter'>⚡ " + fighterName(def) + " контрудар: " + cDmg + " урона!</span>");
     }
-    combatState.dodgeBoost = 0;
+    if(!exchanges.background) combatState.dodgeBoost = 0;
     return;
   }
   var dmg;
@@ -120,7 +120,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
       if (isP) player.dailyProgress.crits = (player.dailyProgress.crits || 0) + 1;
     } else {
       dmg = offense.fx===8?Math.round(dmg/2):0;
-      if (!isP) {
+      if (def===player) {
         player.dailyProgress.blocks = (player.dailyProgress.blocks || 0) + 1;
       }
     }
@@ -133,7 +133,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
     }
   }
 
-  if(arena13.mode!=="practice"&&arena13.mode!=="fists"){
+  if((isP||def===player)&&arena13.mode!=="practice"&&arena13.mode!=="fists"){
   if (isP) {
     if (Math.random() < WEAPON_WEAR_CHANCE) {
       wearSlot(slot);
@@ -161,7 +161,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
     dmg=Math.max(1,Math.floor(dmg*.75));
     hurt(att,counterDamage(def,effDefAgi),"Контрудар");
   }
-  if(dmg>0&&offense.fx===1)defense.debuff=battleRounds+1;
+  if(dmg>0&&offense.fx===1)defense.debuff=(def===player?battleRounds:defense.round)+1;
   var parried = false;
   var parryChance = db.parry + (defensiveTypes.includes("swords") ? 4 : 0);
   if (dmg > 0 && parryChance > 0 && Math.random() * 100 < parryChance) {
@@ -178,7 +178,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   if (dmg > 0) dmg = Math.max(1, Math.round(dmg * 70 / (70 + armor)));
 
   /* Штраф за пропуск хода */
-  if (!isP && combatState && combatState.punishNextHit && combatState.punishNextHit !== 1) {
+  if (def===player && combatState && combatState.punishNextHit && combatState.punishNextHit !== 1) {
     dmg = Math.floor(dmg * combatState.punishNextHit);
     addLog("<span class='dmg'>⚡ Штраф за пропуск хода: +20% урона!</span>", "sys");
     combatState.punishNextHit = 1;
@@ -190,7 +190,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   if (blocked) label += crit ? "сквозь блок " : "блок ";
   addLog(fighterName(att) + " → «" + zone + "»: " + label + "<span class='dmg'>" + dmg + "</span> урона.", crit ? "crit-log" : "");
   hurt(def,dmg,crit?"Крит":blocked?"Блок":"Удар",{type,blocked,parried,dual,slot});
-  if (blocks.indexOf(zone) < 0) combatState.dodgeBoost = 0;
+  if (!exchanges.background && blocks.indexOf(zone) < 0) combatState.dodgeBoost = 0;
 }
 
 function counterDamage(def,agi){

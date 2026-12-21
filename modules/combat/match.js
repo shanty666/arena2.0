@@ -111,7 +111,7 @@ document.getElementById("fightBtn").onclick = function() {
   if (!enemy || enemy.hp <= 0 || player.hp <= 0) return;
   battleRounds++;
   resolveMoves({hits:attackZones,blocks:blockZones,skill:skillState.selectedSkill},
-    {hits:weaponHands(enemy).length===2?randomTwoZones():[randomZone()],blocks:enemyBlocks()});
+    botAction(enemy,player));
   if(finishIfDead())return;
   if(arena13.advance())return;
   attackZones = []; blockZones = [];

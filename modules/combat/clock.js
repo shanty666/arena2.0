@@ -15,7 +15,7 @@ function timeoutSkip() {
   addLog("⏳ <span class='dmg'>Время вышло! " + fighterName(player) + " пропускает ход (без атаки и блока).</span>", "sys");
   attackZones = []; blockZones = [];
   combatState.punishNextHit=PVP_PUNISH_MULT;
-  resolveMoves(null,{hits:weaponHands(enemy).length===2?randomTwoZones():[randomZone()],blocks:[]});
+  resolveMoves(null,botAction(enemy,player));
   combatState.punishNextHit=1;
   if(finishIfDead())return;
   if(arena13.advance())return;
