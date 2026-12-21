@@ -85,6 +85,36 @@ function duel(a,b){
   }
   throw Error('Round limit');
 }
+// node power.test.cjs --bots [pairs per level]
+function generatedDuels(count) {
+  function fighter(level,ap){
+    const bot=game.generateBot({level,ap},{ap});
+    const p=game.player={...bot.baseStats,level,ap,equipment:bot.equipMap,
+      hp:bot.hp,maxHp:bot.hp,moves:bot.moves,cached:bot.equipBonus,dailyProgress:{blocks:0,dodges:0}};
+    bot.unlocked=available(bot);
+    p.unlocked=available(p);
+    return {p,bot,power:game.battlePower(bot)};
+  }
+  const groups=[1.05,1.10,1.20,Infinity].map(limit=>({limit,pairs:0,wins:0}));
+  for(let level=1;level<=5;level++){
+    const last=game.XP_TABLE[level].length-1;
+    for(let i=0;i<count;i++){
+      const ap=i%(last+1);
+      const a=fighter(level,ap),b=fighter(level,Math.min(last,Math.max(0,ap+Math.floor(game.Math.random()*3)-1)));
+      const [high,low]=a.power>=b.power?[a,b]:[b,a];
+      const group=groups.find(g=>high.power/low.power<=g.limit);
+      const wins=duel(high,low)+1-duel(low,high);
+      group.pairs++;
+      group.wins+=high.power===low.power?1:wins;
+    }
+  }
+  for(const g of groups)console.log(g.limit,g.pairs,g.wins,(50*g.wins/g.pairs).toFixed(1)+'%');
+}
+if(process.argv[2]==='--bots'){
+  const count=Number(process.argv[3]||200);
+  assert.ok(Number.isSafeInteger(count)&&count>0);
+  generatedDuels(count);
+} else {
 const samples=Number(process.argv[2]||4);
 assert.ok(Number.isSafeInteger(samples)&&samples>0);
 const rows=[];
@@ -125,4 +155,5 @@ for(const label of ['styles','mixed']){
     const ratios=group.map(r=>Math.max(r[column],r[column+1])/Math.min(r[column],r[column+1]));
     console.log(label,column===4?'initial':'calibrated','max ratio',Math.max(...ratios).toFixed(3));
   }
+}
 }

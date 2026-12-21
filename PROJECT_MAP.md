@@ -8,7 +8,7 @@
 | Задача | С чего начать | Когда расширить поиск |
 |---|---|---|
 | БС | ../bots/power.js → battlePower, powerComponents | weapons.js → getWeaponRange, weaponHands, damage.js → combatBonus, skills.js → availableMoves |
-| Генерация | opponents.js → makeEnemy, makePvPEnemy, makeBossEnemy | Для требований см. modules/equipment.js |
+| Генерация | ../bots/generator.js → generateBot, botStats, botEquipment | opponents.js → makeEnemy, makePvPEnemy, makeBossEnemy · требования в modules/core.js |
 | Дуэль по заявке | arena.js → launch | match.js → startPvPFight и отдельный поиск duelBtn |
 | Тренировка и кулаки | arena.js → prepare, training, end | match.js → newEnemyBtn |
 | Группа и хаос | arena.js → teams | exchanges.js → start, tick, simulate |

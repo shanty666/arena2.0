@@ -61,7 +61,7 @@ function availableMoves(f){
   return TECHNIQUES.filter(m=>!moveMissing(f,m).length).map(m=>m.id);
 }
 function moveDeck(f,available=availableMoves(f)){
-  const chosen=f===player&&Array.isArray(f.moves)?f.moves:available;
+  const chosen=Array.isArray(f.moves)?f.moves:available;
   return [...new Set(chosen)].filter(id=>available.includes(id)).slice(0,3);
 }
 function styleName(f=player){

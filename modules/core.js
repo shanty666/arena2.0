@@ -91,16 +91,16 @@ function levelRange() {
 }
 function questExp(q) { return Math.floor(levelRange() * (q.rewardPct || 0) / 100); }
 
-function checkRequirements(item) {
+function checkRequirements(item, stats = player) {
   if (!item || !item.req) return { ok: true, missing: [] };
   var missing = [];
   for (var stat in item.req) {
-    var ps = player[stat] || 0;
+    var ps = stats[stat] || 0;
     if (ps < item.req[stat]) missing.push(STAT_NAMES[stat] + " " + ps + "/" + item.req[stat]);
   }
   return { ok: missing.length === 0, missing: missing };
 }
-function checkMinLevel(item) { if (!item.minLvl) return true; return player.level >= item.minLvl; }
+function checkMinLevel(item, level = player.level) { return !item.minLvl || level >= item.minLvl; }
 
 function nextThreshold() {
   if (player.level >= MAX_LEVEL) return Infinity;
