@@ -1,0 +1,29 @@
+# Карта кода
+
+<a id="bots"></a>
+## Боты и арена
+
+Пути в таблице относительно modules/combat/, кроме корневого arena.js. [План выделения](modules/bots/README.md) · [Аудит](docs/BOT_AI.md)
+
+| Задача | С чего начать | Когда расширить поиск |
+|---|---|---|
+| БС | weapons.js → getWeaponRange, weaponHands | damage.js → combatBonus, skills.js → availableMoves |
+| Генерация | opponents.js → makeEnemy, makePvPEnemy, makeBossEnemy | Для требований см. modules/equipment.js |
+| Дуэль по заявке | arena.js → launch | match.js → startPvPFight и отдельный поиск duelBtn |
+| Тренировка и кулаки | arena.js → prepare, training, end | match.js → newEnemyBtn |
+| Группа и хаос | arena.js → teams | exchanges.js → start, tick, simulate |
+| Цели и зоны | exchanges.js → tick, move | damage.js → enemyBlocks |
+| Приёмы | skills.js → moveMissing, moveDeck | abilities.js → prepareMove, resolveMoves |
+| Урон и награды | damage.js → strike, hurt | results.js → victory, defeat |
+
+## Остальные системы
+
+- `index.html` — точка входа. Модули используют общее состояние и порядок загрузки скриптов. Сборка не требуется.
+- `modules/combat/` — бой, `arena.js` — заявки и составы, `data/` — предметы и баланс.
+- `modules/ui/` — общие стили и компоненты. `modules/profile.js`, `modules/home.js`, `life.js`, `side.js` — профиль, паспорт и боковая панель.
+- `modules/inventory.js`, `modules/equipment.js`, `modules/shop.js`, `modules/quests.js`, `modules/chat.js` — соответствующие разделы.
+- Сохранение основной игры — `book_classic_save` в localStorage. Архив `archive/legacy/` использует отдельное сохранение `arena_save`.
+
+- Рост — modules/progress.js. Город — town.js. Эффекты — modules/combat/effects.js.
+- Проверки боя — combat.test.cjs, баланса — balance.test.cjs, симуляции — simulate.cjs.
+- [Подробности по модулям](modules/README.md)
