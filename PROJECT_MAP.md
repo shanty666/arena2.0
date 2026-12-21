@@ -12,7 +12,7 @@
 | Подбор по БС | ../bots/matchmaking.js → matchOpponent, duelBand | opponents.js → makePvPEnemy, makeEnemy, locationEnemy |
 | Дуэль по заявке | arena.js → launch | match.js → startPvPFight и отдельный поиск duelBtn |
 | Тренировка и кулаки | arena.js → prepare, training, end | match.js → newEnemyBtn |
-| Группа и хаос | arena.js → teams | exchanges.js → start, tick, simulate |
+| Группа и хаос | arena.js → prepare, teams · ../bots/matchmaking.js → balancedGroup | exchanges.js → start, tick, simulate |
 | Цели и зоны | exchanges.js → tick, move | damage.js → enemyBlocks |
 | Приёмы | skills.js → moveMissing, moveDeck | abilities.js → prepareMove, resolveMoves |
 | Урон и награды | damage.js → strike, hurt | results.js → victory, defeat |

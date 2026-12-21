@@ -81,3 +81,43 @@ game.Math.random=()=>.44;
 game.player={level:5,ap:0,str:1e6,end:1e6,intu:1,agi:1,equipment:{}};
 assert.equal(game.makePvPEnemy(),null);
 console.log('Fixed locations, bosses, elite and no match OK');
+
+seed=5241;
+game.Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+arena.mode='group';
+assert.throws(()=>game.balancedGroup(game.player,4),/Формат/);
+assert.equal(game.balancedGroup(game.player,2),null);
+for(const size of [2,3]){
+  const gaps=[];
+  let failed=0;
+  for(let level=0;level<=game.MAX_LEVEL;level++){
+    const last=game.XP_TABLE[level].length-1;
+    const steps=level>=1&&level<=5?Array.from({length:last+1},(_,i)=>i):[0,last];
+    for(const ap of steps)for(const style of vm.runInContext('Object.keys(BOT_PATHS)',game)){
+      for(const outfit of ['bare','partial','full']){
+        const b=game.generateBot({level,ap},{style,ap,outfit});
+        const hero=game.player={level,ap,...b.baseStats,equipment:b.equipMap};
+        const before=JSON.stringify(hero);
+        const teams=game.balancedGroup(hero,size);
+        assert.equal(JSON.stringify(hero),before);
+        if(!teams){failed++;continue;}
+        const {ours,theirs}=teams;
+        assert.equal(ours.length,size-1);
+        assert.equal(theirs.length,size);
+        const bots=[...ours,...theirs];
+        assert.equal(new Set(bots).size,2*size-1);
+        for(const bot of bots){
+          assert.equal(bot.level,level);
+          assert.ok(Math.abs(bot.ap-ap)<=1);
+        }
+        const total=list=>list.reduce((sum,f)=>sum+game.battlePower(f),0);
+        const a=total([hero,...ours]),c=total(theirs);
+        assert.ok(Math.max(a,c)*100<=Math.min(a,c)*105);
+        gaps.push(100*Math.abs(a-c)/Math.min(a,c));
+      }
+    }
+  }
+  assert.equal(failed,0);
+  assert.ok(gaps.filter(x=>x<=1).length>=.95*gaps.length);
+  console.log(size,gaps.length,'failed',failed,'mean',gaps.reduce((a,b)=>a+b)/gaps.length,'max',Math.max(...gaps),'within 1%',gaps.filter(x=>x<=1).length);
+}

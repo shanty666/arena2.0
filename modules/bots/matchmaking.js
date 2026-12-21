@@ -50,3 +50,42 @@ function matchOpponent(hero, band=rollDuelBand()) {
   }
   return null;
 }
+
+// Составы из 2–3 бойцов. Маска исключает попадание одного бота в обе команды.
+function balancedGroup(hero, size) {
+  if(size!==2 && size!==3) throw RangeError("Формат группы 2×2 или 3×3");
+  const target = battlePower(hero);
+  const pool = [], allies = [], opponents = [];
+  let best = null, gap = Infinity;
+  function compare(a,b) {
+    if(a.mask & b.mask) return;
+    const delta = Math.abs(a.sum-b.sum)/Math.min(a.sum,b.sum);
+    if(delta<gap){
+      gap=delta;
+      best={ours:a.members,theirs:b.members};
+    }
+  }
+  // Добавляем только новые сочетания с последним кандидатом.
+  for(let i=0;i<14;i++){
+    const bot = generateBot(hero,i===8||i===11 ? {outfit:"bare"} : {});
+    pool.push({bot,score:battlePower(bot)});
+    function extend(end,mask,sum,members) {
+      if(members.length===size-1){
+        const side={mask,sum:sum+target,members};
+        for(const other of opponents) compare(side,other);
+        allies.push(side);
+      }
+      if(members.length===size){
+        const side={mask,sum,members};
+        for(const other of allies) compare(other,side);
+        opponents.push(side);
+        return;
+      }
+      for(let j=0;j<end;j++)
+        extend(j,mask|(1<<j),sum+pool[j].score,[...members,pool[j].bot]);
+    }
+    extend(i,1<<i,pool[i].score,[bot]);
+    if(gap<=.01) break;
+  }
+  return gap<=.05 ? best : null;
+}

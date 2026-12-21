@@ -42,8 +42,7 @@ document.getElementById("newEnemyBtn").onclick = function() {
   }
 
   if (player.hp <= 0) { player.hp = Math.max(1, Math.floor(player.maxHp * 0.3)); save(); }
-  arena13.prepare();
-  enemy = makeEnemy();
+  enemy = arena13.prepare();
   if(!enemy) return noOpponentFound();
   isDuel = false; combatState = { dodgeBoost: 0 };
   initSkillState(); skillState.selectedSkill = null;

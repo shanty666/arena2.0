@@ -152,6 +152,16 @@ const arena13=(()=>{
   initialHp=player.hp;
   if(active==='practice')player.hp=player.maxHp;
   if(active==='fists')recalcMaxHp()
+  if(active==='group' && match){
+   const lineup=balancedGroup(player,match.limit/2);
+   if(!lineup)return null;
+   const own=match.rows.findIndex(row=>row.includes(player.name));
+   const assign=(bots,names)=>bots.map((bot,i)=>Object.assign(bot,{name:names[i],location:'arena',power:1}));
+   squad={own,round:-1,ours:assign(lineup.ours,match.rows[own].filter(n=>n!==player.name)),
+          theirs:assign(lineup.theirs,match.rows[1-own])};
+   return squad.theirs[0]
+  }
+  return makeEnemy()
  }
  function teams(){
   if(!match)return;
@@ -167,11 +177,11 @@ const arena13=(()=>{
     const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]
    }
    sides=[pool.slice(0,pool.length/2),pool.slice(pool.length/2)]
+   const own=sides.findIndex(side=>side.includes(player.name));
+   const bot=name=>Object.assign(makeEnemy(),{name,power:.9+Math.random()*.2});
+   squad={own,ours:sides[own].filter(n=>n!==player.name).map(bot),theirs:sides[1-own].map(bot),round:-1};
+   enemy=squad.theirs[0];
   }
-  const own=sides.findIndex(side=>side.includes(player.name));
-  const bot=name=>Object.assign(makeEnemy(),{name,power:.9+Math.random()*.2});
-  squad={own,ours:sides[own].filter(n=>n!==player.name).map(bot),theirs:sides[1-own].map(bot),round:-1};
-  enemy=squad.theirs[0];
   addLog(label()+' · '+sides.map(side=>side.map(esc).join(', ')).join(' против '),'sys')
  }
  function drinks(){
