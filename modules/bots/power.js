@@ -33,7 +33,7 @@ function powerComponents(f) {
   return {stats,weapon,protection,hp,mods,moves,agi:unit.agi,intu:unit.intu};
 }
 
-// Кандидат для проверки. Подбор соперников пока не подключён.
+// Скрытая оценка для подбора соперников.
 function battlePower(f) {
   const {stats,weapon,protection,hp,mods,moves} = powerComponents(f);
   // Опорный удар 45, сглаживание +2 для слабых сборок.

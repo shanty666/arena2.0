@@ -10,6 +10,22 @@ const BOT_PATHS = {
 };
 function botStats(level, ap, style) {
   const path = BOT_PATHS[style];
+  const autoEnd = automaticEnd({level,ap});
+  if(level===0 || level>path.length){
+    // Вне эталонов распределяем фактический бюджет в пропорциях ближайшего уровня.
+    const weights = level===0 ? path[0] : path[path.length-1];
+    const points = [1,1,1,1];
+    let budget = 12;
+    for(let i=0;i<=level;i++)
+      for(let j=0;j<=(i===level?ap:XP_TABLE[i].length-1);j++) budget+=AP_REWARDS[i][j]||0;
+    while(budget-- > 0){
+      let best=0;
+      for(let i=1;i<4;i++) if(weights[i]/points[i]>weights[best]/points[best]) best=i;
+      points[best]++;
+    }
+    const [str,agi,intu,end]=points;
+    return {str,agi,intu,end:end+autoEnd,autoEnd};
+  }
   const points = path[level-1].slice();
   // До следующего уровня случайно распределяем лишь уже заработанные очки.
   const pool = [];
@@ -22,12 +38,11 @@ function botStats(level, ap, style) {
     const [key] = pool.splice(Math.floor(Math.random()*pool.length),1);
     points[key]++;
   }
-  const autoEnd = automaticEnd({level,ap});
   const [str,agi,intu,end] = points;
   return {str,agi,intu,end:end+autoEnd,autoEnd};
 }
 
-function botEquipment(level, stats, style, outfit, upg) {
+function botEquipment(level, stats, style, outfit, upg, random=Math.random) {
   const eq = {};
   if(outfit==="bare") return eq;
   const pool = SHOP_TABLE.filter(t=>checkMinLevel(t,level) && checkRequirements(t,stats).ok);
@@ -35,10 +50,10 @@ function botEquipment(level, stats, style, outfit, upg) {
   function choose(slot, items, preferred) {
     if(!items.length) return;
     const profile = items.filter(preferred);
-    const options = profile.length && Math.random()<.85 ? profile : items;
+    const options = profile.length && random()<.85 ? profile : items;
     const best = Math.max(...options.map(t=>t.minLvl));
     const recent = options.filter(t=>t.minLvl===best);
-    const item = recent[Math.floor(Math.random()*recent.length)];
+    const item = recent[Math.floor(random()*recent.length)];
     const inst = makeItemInstance(item.id);
     if(isWeapon(item)) inst.upg = upg;
     eq[slot] = inst;
@@ -50,13 +65,13 @@ function botEquipment(level, stats, style, outfit, upg) {
   const own = t=>t.line===style;
   const right = choose("weapon",weapons,own);
   if(pair) choose("shield",weapons,own);
-  else if(right && !right.twoHand && (tank || Math.random()<.6)){
+  else if(right && !right.twoHand && (tank || random()<.6)){
     const weight = tank?"Тяжёлый":style==="Уворотчик"?"Лёгкий":"Средний";
     choose("shield",pool.filter(t=>t.slot==="shield"),t=>t.armorClass===weight);
   }
-  const coverage = outfit==="full"?1:Math.random()*.55;
+  const coverage = outfit==="full" ? 1 : random()*.55;
   for(const slot of SLOTS){
-    if(slot==="weapon" || slot==="shield" || Math.random()>=coverage) continue;
+    if(slot==="weapon" || slot==="shield" || random()>=coverage) continue;
     choose(slot,pool.filter(t=>t.slot===(slot==="ring2"?"ring1":slot)),own);
   }
   return eq;
@@ -64,7 +79,7 @@ function botEquipment(level, stats, style, outfit, upg) {
 
 function generateBot({level,ap}, options={}) {
   const pick = list=>list[Math.floor(Math.random()*list.length)];
-  if(!Number.isInteger(level)||level<1||level>5) throw RangeError("Уровень бота 1–5");
+  if(!Number.isInteger(level)||level<0||level>MAX_LEVEL) throw RangeError("Недопустимый уровень бота");
   const last = XP_TABLE[level].length-1;
   if(!Number.isInteger(ap)||ap<0||ap>last) throw RangeError("Недопустимый ап");
   const nearby = [ap-1,ap,ap+1].filter(n=>n>=0&&n<=last);
@@ -76,9 +91,13 @@ function generateBot({level,ap}, options={}) {
      !["bare","partial","full"].includes(outfit)||!Number.isInteger(upg)||upg<0||upg>3)
     throw RangeError("Недопустимые параметры бота");
   const baseStats = botStats(level,target,style);
-  const equipMap = botEquipment(level,baseStats,style,outfit,upg);
+  return assembleBot(level,target,style,baseStats,outfit,upg,pick(PVP_NAMES));
+}
+
+function assembleBot(level,target,style,baseStats,outfit,upg,name,random) {
+  const equipMap = botEquipment(level,baseStats,style,outfit,upg,random);
   const equipBonus = calcEquipBonusFromMap(equipMap);
-  const bot = {name:pick(PVP_NAMES),level,ap:target,style,baseStats,equipMap,equipBonus};
+  const bot = {name,level,ap:target,style,baseStats,equipMap,equipBonus};
   for(const key of STAT_KEYS) bot[key] = baseStats[key]+equipBonus[key];
   bot.hp = bot.maxHp = 50+6*bot.end+equipBonus.hpFlat;
   const weapon = handItem(equipMap,"weapon");

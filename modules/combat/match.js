@@ -6,6 +6,12 @@ function startBattleLog() {
   battleRounds = 0;
   battleRecording = true;
 }
+function noOpponentFound() {
+  cancelPvpSearchForce();
+  arena13.end();
+  renderBattleScreen();
+  alert("Подходящего соперника пока нет. Попробуй другую заявку.");
+}
 document.getElementById("newEnemyBtn").onclick = function() {
   if(enemy||!document.getElementById("pvpSearchOverlay").classList.contains("hidden"))return;
   if (!player) return;
@@ -37,7 +43,9 @@ document.getElementById("newEnemyBtn").onclick = function() {
 
   if (player.hp <= 0) { player.hp = Math.max(1, Math.floor(player.maxHp * 0.3)); save(); }
   arena13.prepare();
-  enemy = makeEnemy(); isDuel = false; combatState = { dodgeBoost: 0 };
+  enemy = makeEnemy();
+  if(!enemy) return noOpponentFound();
+  isDuel = false; combatState = { dodgeBoost: 0 };
   initSkillState(); skillState.selectedSkill = null;
   startBattleLog();
   arena13.teams();
@@ -71,51 +79,9 @@ document.getElementById("duelBtn").onclick = function() {
     if (document.getElementById("pvpSearchOverlay").classList.contains("hidden")) return; // отменили
 
     enemy = makePvPEnemy();
-    var status = document.getElementById("pvpSearchStatus");
-
-    if (enemy.isHigherLevel) {
-      status.innerHTML = "Соперник <b>" + esc(enemy.name) + "</b> получил запрос на бой.<br>" +
-        "<span style='color:#205678'>Ждём ответа: <b id='pvpWaitSeconds'>20</b> сек.</span>";
-      var waitLeft = 20;
-      var tickTimer = setInterval(function() {
-        waitLeft--;
-        var el = document.getElementById("pvpWaitSeconds");
-        if (el) el.textContent = waitLeft;
-        if (waitLeft <= 0) clearInterval(tickTimer);
-      }, 1000);
-
-      // Соперник отвечает через 3-15 секунд
-      var respondTime = 3000 + Math.random() * 12000;
-      setTimeout(function() {
-        clearInterval(tickTimer);
-        if (document.getElementById("pvpSearchOverlay").classList.contains("hidden")) return;
-        var roll = Math.random();
-        if (roll < 0.70) {
-          status.innerHTML = "<span style='color:#16604d'>Соперник принял бой!</span>";
-          setTimeout(function(){if(!document.getElementById("pvpSearchOverlay").classList.contains("hidden"))startPvPFight()}, 700);
-        } else if (roll < 0.90) {
-          status.innerHTML = "<span style='color:#205678'>Соперник отказался от боя.</span><br>" +
-            "<span style='color:#725333;font-size:12px'>Можно искать нового</span>";
-          setTimeout(function() {
-            if (document.getElementById("pvpSearchOverlay").classList.contains("hidden")) return;
-            cancelPvpSearchForce();
-            setTimeout(function() { alert("Соперник отказался. Нажми PvP, чтобы найти нового."); }, 200);
-          }, 1500);
-        } else {
-          status.innerHTML = "<span style='color:#205678'>Соперник не ответил (таймаут).</span><br>" +
-            "<span style='color:#725333;font-size:12px'>Можно искать нового</span>";
-          setTimeout(function() {
-            if (document.getElementById("pvpSearchOverlay").classList.contains("hidden")) return;
-            cancelPvpSearchForce();
-            setTimeout(function() { alert("Соперник не ответил. Нажми PvP, чтобы найти нового."); }, 200);
-          }, 1500);
-        }
-      }, respondTime);
-    } else {
-      // равный уровень — сразу в бой
-      status.textContent = "Найден соперник: " + enemy.name;
-      setTimeout(function(){if(!document.getElementById("pvpSearchOverlay").classList.contains("hidden"))startPvPFight()}, 500);
-    }
+    if(!enemy) return noOpponentFound();
+    document.getElementById("pvpSearchStatus").textContent = "Найден соперник: " + enemy.name;
+    setTimeout(function(){if(!document.getElementById("pvpSearchOverlay").classList.contains("hidden"))startPvPFight()}, 500);
   }, searchTime);
 };
 

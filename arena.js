@@ -126,7 +126,9 @@ const arena13=(()=>{
   if(chaos()&&count(pending)%2){pending.extra=recruit(pending);pending.rows[0].push(pending.extra)}
   match=pending;clear();used=false;
   if(selected==='duel'){
-   enemy=makePvPEnemy();enemy.name=match.rows.flat().find(n=>n!==player.name);enemy.level=match.level;enemy.isHigherLevel=enemy.level>player.level;startPvPFight()
+   enemy=makePvPEnemy();
+   if(!enemy)return noOpponentFound();
+   enemy.name=match.rows.flat().find(n=>n!==player.name);startPvPFight()
   }else $('newEnemyBtn').onclick()
  }
  setInterval(()=>{
@@ -155,7 +157,7 @@ const arena13=(()=>{
   if(!match)return;
   if(match.note)addLog(esc(match.note),'sys');
   if(match.limit===2&&active!=='chaos'){
-   enemy.name=match.rows.flat().find(n=>n!==player.name);enemy.level=match.level;return
+   enemy.name=match.rows.flat().find(n=>n!==player.name);return
   }
   let sides=match.rows;
   if(active==='chaos'){
@@ -167,7 +169,7 @@ const arena13=(()=>{
    sides=[pool.slice(0,pool.length/2),pool.slice(pool.length/2)]
   }
   const own=sides.findIndex(side=>side.includes(player.name));
-  const bot=name=>Object.assign(makeEnemy(),{name,level:match.level,power:.9+Math.random()*.2});
+  const bot=name=>Object.assign(makeEnemy(),{name,power:.9+Math.random()*.2});
   squad={own,ours:sides[own].filter(n=>n!==player.name).map(bot),theirs:sides[1-own].map(bot),round:-1};
   enemy=squad.theirs[0];
   addLog(label()+' · '+sides.map(side=>side.map(esc).join(', ')).join(' против '),'sys')

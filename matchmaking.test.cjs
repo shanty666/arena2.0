@@ -1,0 +1,83 @@
+// node matchmaking.test.cjs
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const read = file => require('node:fs').readFileSync(__dirname + '/' + file, 'utf8');
+const nodes = {};
+const noop = () => {};
+const element = id => nodes[id] ??= {style:{}, classList:{add:noop, remove:noop}, addEventListener:noop};
+const game = vm.createContext({
+  document:{querySelectorAll:()=>[],getElementById:element, querySelector:element, addEventListener:noop},
+  matchMedia:()=>({matches:false,addEventListener:noop}), window:{}, setInterval:noop, setTimeout:noop, Math:Object.create(Math)
+});
+for (const path of ['data/items.js','data/balance.js']) vm.runInContext(read(path), game);
+const script = require('./load-game.cjs');
+new vm.Script(script);
+vm.runInContext(script.split('(function init()')[0], game);
+let seed=4801;
+game.Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+for(const [score,band] of [[899,null],[900,'weak'],[949,'weak'],[950,'equal'],[1050,'equal'],[1051,'strong'],[1100,'strong'],[1101,null]]){
+  assert.equal(game.duelBand(1000,score),band);
+}
+const rolls={weak:0,equal:0,strong:0};
+for(let i=0;i<10000;i++)rolls[game.rollDuelBand(i/10000)]++;
+assert.deepEqual(rolls,{weak:2000,equal:6500,strong:1500});
+const arena=vm.runInContext('arena13',game);
+const pick=game.rollDuelBand;
+let count=0,miss=0,changed=0;
+const actual={weak:0,equal:0,strong:0};
+function check(p,band){
+  game.player=p;
+  const before=JSON.stringify(p);
+  const bot=game.matchOpponent(p,band);
+  assert.equal(JSON.stringify(p),before);
+  count++;
+  if(!bot){console.log("miss",p.level,p.ap,arena.mode,game.battlePower(p));miss++;return;}
+  assert.equal(bot.level,p.level);
+  assert.ok(Math.abs(bot.ap-p.ap)<=1);
+  const result=game.duelBand(game.battlePower(p),game.battlePower(bot));
+  assert.ok(result);
+  actual[result]++;
+  if(result!==band)changed++;
+}
+for(const path of require('./balance-paths.json')){
+  const {level,stats,auto,gear}=path;
+  const equipment=Object.fromEntries(Object.entries(gear).map(([slot,id])=>[slot,game.makeItemInstance(id)]));
+  const hero={...stats,level,ap:0,autoEnd:auto,equipment};
+  for(let i=0;i<20;i++)check(hero,pick(i/20));
+}
+console.log('reference',count,actual,miss,changed);
+for(let level=0;level<=game.MAX_LEVEL;level++){
+ for(const ap of [0,game.XP_TABLE[level].length-1]){
+  for(const outfit of ['bare','partial','full']){
+    const b=game.generateBot({level,ap},{ap,outfit});
+    const p={...b.baseStats,level,ap,equipment:b.equipMap};
+    for(const mode of ['duel','practice','fists']){
+      arena.mode=mode;
+      check(p,mode==='duel'?pick():'equal');
+    }
+  }
+ }
+}
+console.log('all',count,actual,miss,changed);
+assert.equal(miss,0);
+assert.ok(changed<30);
+arena.mode='';
+for(const loc of game.LOCATIONS.slice(1)){
+  game.currentLocation=loc.id;
+  for(const roll of [0,.99]){
+    game.Math.random=()=>roll;
+    game.player={level:1,ap:0,str:3,equipment:{}};
+    const first=game.makeEnemy();
+    game.player={level:5,ap:7,str:40,equipment:{weapon:game.makeItemInstance('w_bulava_zlodeya')}};
+    assert.deepEqual(game.makeEnemy(),first);
+    assert.equal(first.location,loc.id);
+    assert.equal(first.isBoss,!!loc.isBoss);
+    assert.equal(first.isElite,!loc.isBoss&&roll<game.ELITE_CHANCE);
+    assert.ok(first.hp>0&&first.dmgMin>0);
+  }
+}
+game.currentLocation='arena';
+game.Math.random=()=>.44;
+game.player={level:5,ap:0,str:1e6,end:1e6,intu:1,agi:1,equipment:{}};
+assert.equal(game.makePvPEnemy(),null);
+console.log('Fixed locations, bosses, elite and no match OK');
