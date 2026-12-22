@@ -190,7 +190,7 @@ function getRepairCost(slot) {
   var curDur = inst.dur !== undefined ? inst.dur : maxDur;
   var lost = maxDur - curDur;
   if (lost <= 0) return 0;
-  return Math.ceil((lost / maxDur) * (t.basePrice ?? t.price) * getRepairCoeff(t));
+  return Math.ceil(lost * (t.basePrice ?? t.price) * Math.round(getRepairCoeff(t) * 100) / (maxDur * 100));
 }
 function getTotalRepairCost() { var t = 0; SLOTS.forEach(function(s) { t += getRepairCost(s); }); return t; }
 function wearSlot(slot) {

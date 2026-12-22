@@ -97,11 +97,15 @@ function victory() {
       addLog("<span class='sys'>Следующий вызов через 4 часа.</span>", "sys");
     }
   }
-  if (!isDuel && Math.random() < (enemy && enemy.isElite ? ELITE_ITEM_DROP : 0.05)) {
+  const monsterLoot = enemy && (enemy.isBoss || dropLocations.includes(enemy.location));
+  // У босса фиксированный уровень: слишком слабый босс не даёт экипировку героя.
+  const eligibleLoot = !monsterLoot || (player.level > 0 && enemy.level >= player.level - (enemy.isBoss ? 1 : 0));
+  const dropChance = monsterLoot ? (enemy.isElite ? ELITE_ITEM_DROP : MONSTER_ITEM_DROP) : 0.05;
+  if (!isDuel && eligibleLoot && Math.random() < dropChance) {
     var loc = LOCATIONS.find(function(l) { return l.id === currentLocation; }) || LOCATIONS[0];
     var locMinLevel = (loc.minLevel || 0) + 1;
     var targetLevel = Math.min(player.level, 5);
-    var dropLevel = Math.max(locMinLevel, targetLevel - 1 + Math.floor(Math.random() * 2));
+    var dropLevel = monsterLoot ? player.level : Math.max(locMinLevel, targetLevel - 1 + Math.floor(Math.random() * 2));
     var DROP_CATEGORIES = [
       { name: "weapon", weight: 3, filter: function(x) { return x.slot === "weapon"; } },
       { name: "armor",  weight: 2, filter: function(x) { return ["head","chest","belt","legs","greaves","shield","wrists","bracers"].indexOf(x.slot) >= 0; } },

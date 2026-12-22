@@ -38,7 +38,7 @@ function makeEnemy() {
   return bot;
 }
 
-// Сила задаётся локацией. Смена героя не влияет на характеристики или приёмы.
+// Локация задаёт сложность; звери растут с уровнем героя, не с его экипировкой или апами. Боссы фиксированы.
 function locationEnemy() {
   const loc = LOCATIONS.find(l=>l.id===currentLocation);
   const boss = getBossConfig(loc.id);
@@ -47,7 +47,7 @@ function locationEnemy() {
   const name = boss ? boss.name : names[Math.floor(Math.random()*names.length)];
   const style = {forest:"Берсерк",caves:"Уворотчик",graveyard:"Критовик",
     castle:"Танк",office:"Берсерк"}[loc.id];
-  const level = loc.minLevel;
+  const level = boss ? loc.minLevel : Math.max(loc.minLevel, player.level);
   const stats = botStats(level,0,style);
   const factor = boss ? boss.levelMult : loc.statMult;
   for(const key of STAT_KEYS) stats[key]=Math.max(1,Math.round(stats[key]*factor));

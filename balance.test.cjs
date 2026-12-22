@@ -131,10 +131,10 @@ for(const item of game.SHOP_TABLE){
  const max=game.getMaxDurability(item);
  const inst={id:item.id,dur:0};
  game.player={level:item.minLvl,equipment:{[item.slot]:inst},money:1000};
- assert.equal(game.getRepairCost(item.slot),Math.ceil(item.basePrice*.6));
- inst.dur=max-1;
- assert.equal(game.getRepairCost(item.slot),Math.ceil(item.basePrice*.6/max));
- inst.dur=max;assert.equal(game.getRepairCost(item.slot),0);
+ for(let lost=0;lost<=max;lost++){
+  inst.dur=max-lost;
+  assert.equal(game.getRepairCost(item.slot),Math.ceil(lost*item.basePrice*55/(max*100)));
+ }
 }
 for(let level=0;level<=5;level++){
  game.player={level};
@@ -158,7 +158,7 @@ assert.equal(game.player.inventory[0].id,t.id);
 game.equipItem(0);assert.equal(game.player.equipment.weapon.id,t.id);
 game.player.equipment.weapon.dur=0;
 const beforeRepair=game.player.money;
-game.repairItem('weapon');assert.equal(game.player.money,beforeRepair-Math.ceil(t.basePrice*.6));
+game.repairItem('weapon');assert.equal(game.player.money,beforeRepair-Math.ceil(t.basePrice*55/100));
 assert.equal(game.player.equipment.weapon.dur,game.getMaxDurability(t));
 game.unequip('weapon');const beforeSale=game.player.money;
 game.sellItem(0);assert.equal(game.player.money,beforeSale+Math.floor(t.price/2));
@@ -219,3 +219,37 @@ capNow+=16*H;assert.equal(game.getWorkQuota().remaining,8);
 game.startWork('long');assert.equal(game.player.workShift,'long');
 game.startWork('short');assert.equal(game.player.workShift,'long');
 console.log('Work limit: rolling 24h, 4+4, 6, 8, midnight, reload, legacy shift, UI OK');
+
+// Real victory rewards use the new monster odds and current hero level.
+game.Date=Date;mode.training=()=>false;mode.end=noop;mode.mode='location';
+Object.assign(game,{showTotals:noop,pushHistory:noop,renderBattleScreen:noop,renderHome:noop,save:noop,
+  getFatigueLevel:()=>({expMult:1,goldMult:1})});
+function lootWin(level,location,elite,roll,bossLevel=null){
+ game.Math.random=()=>roll;
+ game.player={level,ap:0,exp:game.XP_TABLE[level][0],name:'Test',str:10,agi:10,intu:10,end:15,
+  hp:100,maxHp:100,equipment:{},inventory:[],money:0,wins:0,losses:0,fatigue:0,
+  questProgress:{locationKills:{}},dailyProgress:{kills:0,streak:0},materials:{t1:0,t2:0,t3:0}};
+ game.currentLocation=location;game.isDuel=false;
+ game.enemy={level:bossLevel??level,isBoss:bossLevel!==null,isElite:elite,location,name:'Monster'};
+ game.combatState={};
+ game.victory();
+ return game.player;
+}
+assert.equal(game.MONSTER_ITEM_DROP,.025);assert.equal(game.ELITE_ITEM_DROP,.125);
+for(let level=1;level<=5;level++){
+ const win=lootWin(level,'forest',false,.024999);
+ assert.equal(win.inventory.length,1);
+ assert.equal(game.getTemplate(win.inventory[0].id).minLvl,level);
+ assert.equal(lootWin(level,'forest',false,.025).inventory.length,0);
+ const elite=lootWin(level,'forest',true,.124999);
+ assert.equal(elite.inventory.length,1);
+ assert.equal(game.getTemplate(elite.inventory[0].id).minLvl,level);
+ assert.equal(elite.materials.t1,1);
+ assert.equal(lootWin(level,'forest',true,.125).inventory.length,0);
+}
+assert.equal(lootWin(0,'forest',true,0).inventory.length,0);
+assert.equal(lootWin(3,'caves',true,0).materials.t2,1);
+assert.equal(lootWin(3,'forest',true,0).materials.t2,0);
+assert.equal(lootWin(3,'castle',false,0,3).materials.t3,1);
+assert.equal(lootWin(5,'castle',false,0,3).inventory.length,0);
+console.log('Monster loot: half odds, exact hero level, old weak boss, materials and level 0 OK');

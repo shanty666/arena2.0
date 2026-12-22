@@ -62,3 +62,30 @@ for(let level=1;level<=5;level++){
  console.log(level,...Object.values(scores).map(arr=>Math.round(arr.reduce((a,b)=>a+b)/arr.length)));
 }
 console.log(count,'bots OK');
+
+// Location monsters share hero level, never the hero's gear/AP. Bosses stay fixed.
+for(const loc of game.LOCATIONS.filter(x=>['forest','caves','graveyard'].includes(x.id))){
+ game.currentLocation=loc.id;
+ for(let level=loc.minLevel;level<=13;level++){
+  game.Math.random=()=>.9;
+  game.player={level,ap:0,str:1,agi:1,intu:1,end:1,equipment:{}};
+  const normal=game.makeEnemy();
+  assert.equal(normal.level,level);
+  assert.equal(normal.ap,0);
+  assert.equal(normal.isElite,false);
+  game.player={...game.player,ap:game.XP_TABLE[level].length-1,str:100,agi:100,intu:100,end:100};
+  const other=game.makeEnemy();
+  assert.deepEqual(normal.baseStats,other.baseStats);
+  assert.deepEqual(normal.equipMap,other.equipMap);
+  game.Math.random=()=>0;
+  const elite=game.makeEnemy();
+  assert.equal(elite.level,level);assert.equal(elite.isElite,true);
+  assert.ok(elite.maxHp>=Math.floor(normal.maxHp*game.ELITE_HP_MULT));
+ }
+}
+for(const loc of game.LOCATIONS.filter(x=>x.isBoss)){
+ game.currentLocation=loc.id;game.player={level:5};game.Math.random=()=>0;
+ const boss=game.makeBossEnemy();
+ assert.equal(boss.level,loc.minLevel);assert.equal(boss.isBoss,true);assert.equal(boss.isElite,false);
+}
+console.log('Location levels 0–13, elite scaling, gear independence and fixed bosses OK');
