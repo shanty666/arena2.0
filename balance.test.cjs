@@ -163,3 +163,24 @@ assert.equal(game.player.equipment.weapon.dur,game.getMaxDurability(t));
 game.unequip('weapon');const beforeSale=game.player.money;
 game.sellItem(0);assert.equal(game.player.money,beforeSale+Math.floor(t.price/2));
 console.log('Economy: prices, original repair costs, battle earnings, creation, daily gift and trade OK');
+
+// Temporary quest payouts: existing objectives, one claim only, daily quests award no XP.
+const permanentMoney={q_kill1:5,q_kill10:15,q_kill50:50,q_kill200:150,q_kill1000:500,q_lvl2:10,q_lvl5:30,q_buy3:5,q_equip3:5,q_forest20:20,q_caves15:35,q_lvl10:2000,q_lvl13:20000,q_graveyard10:300};
+assert.equal(game.QUEST_TABLE.length,14);
+for(const q of game.QUEST_TABLE)assert.equal(q.rewardMoney,permanentMoney[q.id]);
+assert.equal(game.DAILY_QUESTS_POOL.length,12);
+for(const q of game.DAILY_QUESTS_POOL){
+ assert.ok([1,2].includes(q.rewardMoney));
+ assert.equal(q.rewardPct,0);
+}
+Object.assign(game,{renderQuests:noop});
+game.player.dailyQuests=['d_work1'];game.player.dailyClaimed=[];game.player.dailyProgress.workShifts=1;
+game.player.exp=game.XP_TABLE[1][0];game.player.money=0;game.player.level=1;game.player.ap=0;
+const dailyXp=game.player.exp;
+game.claimDailyQuest('d_work1');assert.equal(game.player.money,1);assert.equal(game.player.exp,dailyXp);
+game.claimDailyQuest('d_work1');assert.equal(game.player.money,1);
+game.player.wins=1;game.player.questsClaimed=[];
+game.claimQuest('q_kill1');assert.equal(game.player.money,6);
+assert.equal(game.player.exp,dailyXp+Math.floor(game.levelRange()*.1));
+game.claimQuest('q_kill1');assert.equal(game.player.money,6);
+console.log('Quest temporary payouts, daily zero XP and duplicate prevention OK');

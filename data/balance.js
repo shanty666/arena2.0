@@ -176,35 +176,35 @@ function allocStats(total, weights) {
 }
 
 var QUEST_TABLE = [
-  { id: "q_kill1", name: "Первая кровь", desc: "Победи 1 противника.", type: "kills", target: 1, rewardMoney: 15, rewardPct: 10 },
-  { id: "q_kill10", name: "Воин арены", desc: "Победи 10 противников.", type: "kills", target: 10, rewardMoney: 50, rewardPct: 10 },
-  { id: "q_kill50", name: "Ветеран боёв", desc: "Победи 50 противников.", type: "kills", target: 50, rewardMoney: 200, rewardPct: 12 },
-  { id: "q_kill200", name: "Гроза арены", desc: "Победи 200 противников.", type: "kills", target: 200, rewardMoney: 1500, rewardPct: 15 },
-  { id: "q_kill1000", name: "Истребитель", desc: "Победи 1 000 противников.", type: "kills", target: 1000, rewardMoney: 2500, rewardPct: 15 },
-  { id: "q_lvl2", name: "Новичок окреп", desc: "Достигни 2-го уровня.", type: "level", target: 2, rewardMoney: 30, rewardPct: 10 },
-  { id: "q_lvl5", name: "Опытный боец", desc: "Достигни 5-го уровня.", type: "level", target: 5, rewardMoney: 100, rewardPct: 10 },
+  { id: "q_kill1", name: "Первая кровь", desc: "Победи 1 противника.", type: "kills", target: 1, rewardMoney: 5, rewardPct: 10 },
+  { id: "q_kill10", name: "Воин арены", desc: "Победи 10 противников.", type: "kills", target: 10, rewardMoney: 15, rewardPct: 10 },
+  { id: "q_kill50", name: "Ветеран боёв", desc: "Победи 50 противников.", type: "kills", target: 50, rewardMoney: 50, rewardPct: 12 },
+  { id: "q_kill200", name: "Гроза арены", desc: "Победи 200 противников.", type: "kills", target: 200, rewardMoney: 150, rewardPct: 15 },
+  { id: "q_kill1000", name: "Истребитель", desc: "Победи 1 000 противников.", type: "kills", target: 1000, rewardMoney: 500, rewardPct: 15 },
+  { id: "q_lvl2", name: "Новичок окреп", desc: "Достигни 2-го уровня.", type: "level", target: 2, rewardMoney: 10, rewardPct: 10 },
+  { id: "q_lvl5", name: "Опытный боец", desc: "Достигни 5-го уровня.", type: "level", target: 5, rewardMoney: 30, rewardPct: 10 },
   { id: "q_lvl10", name: "Мастер клинка", desc: "Достигни 10-го уровня.", type: "level", target: 10, rewardMoney: 2000, rewardPct: 12 },
   { id: "q_lvl13", name: "Легенда арены", desc: "Достигни 13-го уровня (MAX!).", type: "level", target: 13, rewardMoney: 20000, rewardPct: 0 },
-  { id: "q_buy3", name: "Коллекционер", desc: "Купи 3 предмета.", type: "buys", target: 3, rewardMoney: 40, rewardPct: 10 },
-  { id: "q_equip3", name: "Снаряжённый воин", desc: "Надень снаряжение в 3 слота.", type: "equipped", target: 3, rewardMoney: 60, rewardPct: 10 },
-  { id: "q_forest20", name: "Охотник на волков", desc: "Победи 20 противников в Лесу.", type: "locationKills", location: "forest", target: 20, rewardMoney: 80, rewardPct: 8 },
-  { id: "q_caves15", name: "Покоритель пещер", desc: "Победи 15 противников в Пещерах.", type: "locationKills", location: "caves", target: 15, rewardMoney: 150, rewardPct: 10 },
+  { id: "q_buy3", name: "Коллекционер", desc: "Купи 3 предмета.", type: "buys", target: 3, rewardMoney: 5, rewardPct: 10 },
+  { id: "q_equip3", name: "Снаряжённый воин", desc: "Надень снаряжение в 3 слота.", type: "equipped", target: 3, rewardMoney: 5, rewardPct: 10 },
+  { id: "q_forest20", name: "Охотник на волков", desc: "Победи 20 противников в Лесу.", type: "locationKills", location: "forest", target: 20, rewardMoney: 20, rewardPct: 8 },
+  { id: "q_caves15", name: "Покоритель пещер", desc: "Победи 15 противников в Пещерах.", type: "locationKills", location: "caves", target: 15, rewardMoney: 35, rewardPct: 10 },
   { id: "q_graveyard10", name: "Охотник на нежить", desc: "Победи 10 противников на Кладбище.", type: "locationKills", location: "graveyard", target: 10, rewardMoney: 300, rewardPct: 10 }
 ];
 
 var DAILY_QUESTS_POOL = [
-  { id: "d_kill10", name: "Утренняя разминка", desc: "Победи 10 противников за день.", target: 10, rewardMoney: 70, rewardPct: 5 },
-  { id: "d_kill25", name: "Активный день", desc: "Победи 25 противников за день.", target: 25, rewardMoney: 100, rewardPct: 5 },
-  { id: "d_kill50", name: "Марафон бойца", desc: "Победи 50 противников за день.", target: 50, rewardMoney: 200, rewardPct: 5 },
-  { id: "d_noLose10", name: "Без поражений", desc: "Победи 10 раз подряд.", target: 10, rewardMoney: 150, rewardPct: 5 },
-  { id: "d_block20", name: "Защитник", desc: "Заблокируй 20 ударов за день.", target: 20, rewardMoney: 120, rewardPct: 5 },
-  { id: "d_dodge15", name: "Неуловимый", desc: "Уклонись от 15 ударов за день.", target: 15, rewardMoney: 120, rewardPct: 5 },
-  { id: "d_duel3", name: "Дуэлянт", desc: "Победи в 3 дуэлях за день.", target: 3, rewardMoney: 150, rewardPct: 5 },
-  { id: "d_upgrade1", name: "Мастер заточки", desc: "Заточи 1 предмет (любой результат).", target: 1, rewardMoney: 100, rewardPct: 5 },
-  { id: "d_work1", name: "Трудяга", desc: "Заверши 1 рабочую смену.", target: 1, rewardMoney: 80, rewardPct: 5 },
-  { id: "d_buy1", name: "Покупатель", desc: "Купи 1 предмет в магазине.", target: 1, rewardMoney: 60, rewardPct: 5 },
-  { id: "d_crit10", name: "Мастер крита", desc: "Нанеси 10 критических ударов за день.", target: 10, rewardMoney: 130, rewardPct: 5 },
-  { id: "d_heal3", name: "Целитель", desc: "Вылечись 3 раза за день (зельем или у доктора).", target: 3, rewardMoney: 90, rewardPct: 5 }
+  { id: "d_kill10", name: "Утренняя разминка", desc: "Победи 10 противников за день.", target: 10, rewardMoney: 1, rewardPct: 0 },
+  { id: "d_kill25", name: "Активный день", desc: "Победи 25 противников за день.", target: 25, rewardMoney: 2, rewardPct: 0 },
+  { id: "d_kill50", name: "Марафон бойца", desc: "Победи 50 противников за день.", target: 50, rewardMoney: 2, rewardPct: 0 },
+  { id: "d_noLose10", name: "Без поражений", desc: "Победи 10 раз подряд.", target: 10, rewardMoney: 2, rewardPct: 0 },
+  { id: "d_block20", name: "Защитник", desc: "Заблокируй 20 ударов за день.", target: 20, rewardMoney: 1, rewardPct: 0 },
+  { id: "d_dodge15", name: "Неуловимый", desc: "Уклонись от 15 ударов за день.", target: 15, rewardMoney: 1, rewardPct: 0 },
+  { id: "d_duel3", name: "Дуэлянт", desc: "Победи в 3 дуэлях за день.", target: 3, rewardMoney: 2, rewardPct: 0 },
+  { id: "d_upgrade1", name: "Мастер заточки", desc: "Заточи 1 предмет (любой результат).", target: 1, rewardMoney: 1, rewardPct: 0 },
+  { id: "d_work1", name: "Трудяга", desc: "Заверши 1 рабочую смену.", target: 1, rewardMoney: 1, rewardPct: 0 },
+  { id: "d_buy1", name: "Покупатель", desc: "Купи 1 предмет в магазине.", target: 1, rewardMoney: 1, rewardPct: 0 },
+  { id: "d_crit10", name: "Мастер крита", desc: "Нанеси 10 критических ударов за день.", target: 10, rewardMoney: 1, rewardPct: 0 },
+  { id: "d_heal3", name: "Целитель", desc: "Вылечись 3 раза за день (зельем или у доктора).", target: 3, rewardMoney: 1, rewardPct: 0 }
 ];
 
 /* === PVP === */
