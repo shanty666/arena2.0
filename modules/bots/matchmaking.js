@@ -35,6 +35,13 @@ function matchOpponent(hero, band=rollDuelBand()) {
     const bot = generateBot(scope,{style,ap:scope.ap,outfit:"bare"});
     if(duelBand(target,battlePower(bot))) return bot;
   }
+  // Для хорошо экипированных героев проверяем оружие +3 на том же апе.
+  if(!unarmed){
+    for(const style of Object.keys(BOT_PATHS)){
+      const bot=generateBot(scope,{style,ap:scope.ap,outfit:"full",upg:3});
+      if(duelBand(target,battlePower(bot))) return bot;
+    }
+  }
   // Крайние распределения очков без копирования героя и скрытых усилений.
   const {level,ap}=scope;
   const stats=botStats(level,ap,"Универсал");

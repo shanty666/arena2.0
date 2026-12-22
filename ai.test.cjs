@@ -106,3 +106,11 @@ for(let i=1;i<rates.length;i++){
   assert.ok(rates[i][1]<rates[i-1][1]);
 }
 console.log('1000 choices per level (guard head, hit legs)',rates);
+
+const adaptive=make('Танк');
+Object.assign(game.botMind(adaptive),{level:BOT_LEVELS[3],trait:'Тактик'});
+game.Math.random=()=>.75;
+for(const zone of ['голова','ноги']){
+  for(let i=0;i<8;i++)game.rememberOpponent(adaptive,hero,{hits:[zone],blocks:[]},1);
+  assert.ok(game.botAction(adaptive,hero).blocks.includes(zone));
+}
