@@ -170,6 +170,11 @@ function claimDailyReward() {
   save(); renderHome();
 }
 
+var WORK_REWARDS = { short: [5, 10], medium: [13, 20], long: [25, 25] };
+function workRewardText(type) {
+  const [min,max] = WORK_REWARDS[type];
+  return min === max ? String(min) : min + "–" + max;
+}
 function startWork(type) {
   if (player.workShift) { alert("У тебя уже активна смена! Дождись её окончания."); return; }
   var hours = type === "short" ? 4 : (type === "medium" ? 6 : 8);
@@ -181,8 +186,7 @@ function startWork(type) {
 function collectWork() {
   if (!player.workShift) return;
   if (Date.now() < player.workEndTime) { alert("Смена ещё не закончилась! Подожди."); return; }
-  var rewards = { short: [10, 20], medium: [25, 40], long: [40, 60] };
-  var range = rewards[player.workShift];
+  var range = WORK_REWARDS[player.workShift];
   var reward = range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));
   player.money += reward;
   addLog("💰 <span class='heal'>Смена завершена! Получено: " + reward + " монет.</span>", "heal");

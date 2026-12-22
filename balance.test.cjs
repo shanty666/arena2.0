@@ -100,3 +100,24 @@ start(12);game.player.exp=game.XP_LEVELS[13]-5;game.hurt(enemy(12),250,'hit');
 assert.equal(game.awardBattleXp(1),5,'cap XP at final level');
 game.battlePower=oldPower;
 console.log('XP scale, existing saves, personal damage, defeat, anti-farm, training and MAX OK');
+
+// Passive work: displayed rewards match actual bounds, no early or duplicate collection.
+let workNow=1000;
+Object.assign(game,{Date:{now:()=>workNow},save:noop,renderHome:noop,alert:noop});
+for(const [type,hours,min,max] of [['short',4,5,10],['medium',6,13,20],['long',8,25,25]]){
+ for(const [rand,expected] of [[0,min],[.999999,max]]){
+  game.player={money:0,workShift:null,workEndTime:0,dailyProgress:{}};
+  game.Math.random=()=>rand;
+  game.startWork(type);
+  assert.equal(game.player.workEndTime,workNow+hours*3600000);
+  game.collectWork();assert.equal(game.player.money,0);
+  workNow=game.player.workEndTime;
+  game.collectWork();assert.equal(game.player.money,expected);
+  assert.equal(game.player.dailyProgress.workShifts,1);
+  game.collectWork();assert.equal(game.player.money,expected);
+  game.renderWorkSection();
+  const html=element('workSection').innerHTML;
+  assert.ok(html.includes('4 часа (5–10 монет)')&&html.includes('6 часов (13–20 монет)')&&html.includes('8 часов (25 монет)'));
+ }
+}
+console.log('Work: 6 payout bounds, completion, duplicate collection and UI labels OK');

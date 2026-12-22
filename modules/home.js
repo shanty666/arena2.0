@@ -70,7 +70,6 @@ function renderWorkSection() {
   var isWorking = player.workShift !== null;
   var isReady = isWorking && timeLeft <= 0;
   var shiftNames = { short: "4 часа", medium: "6 часов", long: "8 часов" };
-  var shiftRewards = { short: "10-20", medium: "25-40", long: "40-60" };
   var html = "<div class='work-panel'><h3>💼 Работа (пассивный доход)</h3>";
   if (isWorking) {
     html += "<div class='reset-info'>Текущая смена: <b>" + shiftNames[player.workShift] + "</b></div>";
@@ -84,7 +83,7 @@ function renderWorkSection() {
     html += "<div class='reset-info'>Выбери смену. После завершения можно снова идти на любую.</div>";
     html += "<div style='margin-top:10px;'>";
     ["short", "medium", "long"].forEach(function(type) {
-      html += "<button class='work-shift-btn' onclick='startWork(\"" + type + "\")'>" + shiftNames[type] + " (" + shiftRewards[type] + " монет)</button>";
+      html += "<button class='work-shift-btn' onclick='startWork(\"" + type + "\")'>" + shiftNames[type] + " (" + workRewardText(type) + " монет)</button>";
     });
     html += "</div>";
   }
