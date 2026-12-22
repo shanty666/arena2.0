@@ -70,8 +70,23 @@ function updateFolio(){
   if(!player)return;
   document.getElementById("folio").innerHTML='<b>'+esc(player.name)+' ['+player.level+']</b><span id="life" style="--pct:'+Math.max(0,100*player.hp/player.maxHp)+'%">'+player.hp+' / '+player.maxHp+'</span><b title="Монеты">🪙 '+Number(player.money).toLocaleString('ru')+'</b>';
 }
-function save() { updateFolio(); localStorage.setItem("book_classic_save", JSON.stringify(arena13.saved())); }
-function loadSave() { try { return JSON.parse(localStorage.getItem("book_classic_save")); } catch (e) { return null; } }
+function save() { if (player) player.xpVersion = 2; updateFolio(); localStorage.setItem("book_classic_save", JSON.stringify(arena13.saved())); }
+function migrateExperience(saved) {
+  if (!saved || saved.xpVersion === 2) return saved;
+  const level = Math.min(MAX_LEVEL, Math.max(0, saved.level || 0));
+  const old = LEGACY_XP_TABLE[level], next = XP_TABLE[level];
+  const ap = Math.min(old.length-1, Math.max(0, saved.ap || 0));
+  if (level === MAX_LEVEL) saved.exp = next[0];
+  else {
+    const oldEnd = old[ap+1] ?? LEGACY_XP_TABLE[level+1][0];
+    const end = next[ap+1] ?? XP_TABLE[level+1][0];
+    const progress = Math.max(0, Math.min(1, ((saved.exp || 0)-old[ap])/(oldEnd-old[ap])));
+    saved.exp = Math.min(end-1, next[ap]+Math.floor(progress*(end-next[ap])));
+  }
+  saved.xpVersion = 2;
+  return saved;
+}
+function loadSave() { try { return migrateExperience(JSON.parse(localStorage.getItem("book_classic_save"))); } catch (e) { return null; } }
 function two(n) { return n < 10 ? "0" + n : "" + n; }
 
 function getDailyReward(lvl) {
@@ -81,7 +96,7 @@ function getDailyReward(lvl) {
   return 300;
 }
 function getBattleGold() { return 1 + Math.floor(Math.random() * 3); }
-function getXpForBot(l) { return (l < 0 || l >= MAX_LEVEL) ? 0 : (XP_PER_BOT[l] || 0); }
+function getXpForBot(l) { return (l < 0 || l >= MAX_LEVEL) ? 0 : 100+50*l; }
 function getResetCost(rc) { if (rc < FREE_RESETS) return 0; return Math.floor(30 * Math.pow(1.5, rc - FREE_RESETS)); }
 function levelRange() {
   if (!player || player.level >= MAX_LEVEL) return 0;

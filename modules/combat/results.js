@@ -1,4 +1,31 @@
 "use strict";
+function battleXpFactor(f) {
+ const diff=player.level-(f.level??player.level);
+ const ratio=battlePower(f)/Math.max(1,combatState.xpPower);
+ const strength=ratio<.6?.2:ratio<.9?.5:ratio>1.1?1.25:1;
+ if(diff>=2)return 0;
+ if(diff===1)return Math.min(.2,strength);
+ return f.isElite||f.isBoss?Math.min(ELITE_XP_MULT,strength*1.2):strength;
+}
+function recordBattleDamage(f,dealt) {
+ let r=combatState.xp.get(f);
+ if(!r){
+  r={hp:f.maxHp,damage:0,factor:battleXpFactor(f)};
+  combatState.xp.set(f,r);
+ }
+ r.damage=Math.min(r.hp,r.damage+dealt);
+}
+function awardBattleXp(result) {
+ if(!combatState.xp||player.level>=MAX_LEVEL||arena13.mode==="practice")return 0;
+ const base=getXpForBot(player.level);
+ let total=0;
+ for(const r of combatState.xp.values())if(r.hp>0)total+=base*r.damage/r.hp*r.factor;
+ const gain=Math.max(0,Math.min(XP_TABLE[MAX_LEVEL][0]-player.exp,Math.round(total*result*getFatigueLevel().expMult)));
+ combatState.xp.clear();
+ player.exp+=gain;
+ if(gain>0)checkProgress();
+ return gain;
+}
 function showTotals(xp){
  var h=player.battleHistory[0];
  h.xp=xp||0;h.gold=player.money-(combatState.firstCoins??player.money);
@@ -102,17 +129,10 @@ function victory() {
       }
     }
   }
-  if (player.level < MAX_LEVEL) {
-    var gain = getXpForBot(player.level);
-    if (isDuel) gain = Math.floor(gain * PVP_REWARD_MULT);
-    if (enemy && enemy.isElite) gain = Math.floor(gain * ELITE_XP_MULT);
-    gain = Math.floor(gain * fl.expMult);
-    player.exp += gain;
-    addLog("+" + gain + " xp, +" + gold + " монет" + (fl.expMult < 1 ? " " + fl.emoji + " (" + fl.name + ")" : "") + (isDuel ? " <span class='duel-log'>(PvP ×" + PVP_REWARD_MULT + ")</span>" : "") + ".", "heal");
-    checkProgress();
-  } else addLog("+" + gold + " монет. <span class='max-level'>(MAX)</span>", "heal");
+  const gain=awardBattleXp(1);
+  addLog("+" + gain + " xp, +" + gold + " монет" + (fl.expMult < 1 ? " " + fl.emoji + " (" + fl.name + ")" : "") + ".", "heal");
   arena13.end();
-  showTotals(typeof gain==="number"?gain:0);
+  showTotals(gain);
   enemy = null; isDuel = false; skillState = null; combatState = { dodgeBoost: 0 };
   player.lastHpRegen = Date.now();
   renderBattleScreen(); save(); renderHome();
@@ -133,8 +153,10 @@ function defeat() {
     addLog("<span class='epic'>🏆 PvP: поражение. Рейтинг " + PVP_RATING_LOSS + " (всего: " + player.pvpRating + ")</span>", "sys");
   }
 
+  const gain=awardBattleXp(.2);
+  if(gain)addLog("+"+gain+" xp за личный вклад.", "heal");
   arena13.end();
-  showTotals(typeof gain==="number"?gain:0);
+  showTotals(gain);
   enemy = null; isDuel = false; skillState = null; combatState = { dodgeBoost: 0 };
   player.lastHpRegen = Date.now();
   renderBattleScreen(); save(); renderHome();

@@ -12,7 +12,8 @@ var ENEMY_STAT_MULT = 1.0;
 var DUEL_STAT_MULT = 1.3;
 var TURN_TIMEOUT = 180000; /* 3 минуты на ход */
 
-  var XP_TABLE = [
+// Старые пороги нужны для переноса сохранений без потери уровня или апов.
+var LEGACY_XP_TABLE = [
   [0, 100, 200, 350],
   [500, 1500, 2600, 3900, 5300],
   [6500, 7600, 8850, 10300, 11400, 12750],
@@ -28,6 +29,16 @@ var TURN_TIMEOUT = 180000; /* 3 минуты на ход */
   [36670500, 39670500, 42670500, 45670500, 48670500, 51670500, 54670500, 57670500],
   [60670500]
 ];
+
+// Целевые накопительные пороги: пробная кривая +10%.
+// Число апов и их относительное положение сохраняются.
+var XP_LEVELS = [0,660,2640,7150,15950,32450,59400,99000,159500,247500,363000,522500,715000,979000];
+var XP_TABLE = LEGACY_XP_TABLE.map((aps,level)=>{
+  const start=XP_LEVELS[level], next=XP_LEVELS[level+1];
+  if(next===undefined)return [start];
+  const oldStart=aps[0], oldNext=LEGACY_XP_TABLE[level+1][0];
+  return aps.map(x=>start+Math.round((x-oldStart)*(next-start)/(oldNext-oldStart)));
+});
 
 var AP_REWARDS = [
   [0, 1, 1, 1],
@@ -46,7 +57,6 @@ var AP_REWARDS = [
   [0]
 ];
 
-var XP_PER_BOT = [10, 10, 10, 20, 20, 50, 50, 100, 100, 200, 200, 500, 500];
 
 var HP_REGEN_INTERVAL = 10000;
 var HP_REGEN_PERCENT = 0.01;

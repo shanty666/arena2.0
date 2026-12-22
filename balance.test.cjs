@@ -48,3 +48,55 @@ assert.equal(hero.end,38);
 assert.equal(hero.maxHp,278);
 assert.equal(game.getResetCost(5),30);
 console.log('18 techniques and progression OK');
+
+// The new scale keeps the same level/AP/stat budget and migrates a saved hero once.
+assert.deepEqual([...game.XP_LEVELS],[0,660,2640,7150,15950,32450,59400,99000,159500,247500,363000,522500,715000,979000]);
+for(let lvl=0;lvl<game.XP_TABLE.length;lvl++){
+ const old=game.LEGACY_XP_TABLE[lvl],row=game.XP_TABLE[lvl];
+ assert.equal(row.length,old.length);
+ assert.equal(row[0],game.XP_LEVELS[lvl]);
+ for(let ap=0;ap<row.length;ap++){
+  const oldEnd=old[ap+1]??game.LEGACY_XP_TABLE[lvl+1]?.[0];
+  const next=row[ap+1]??game.XP_TABLE[lvl+1]?.[0];
+  if(next!==undefined)assert.ok(next>row[ap]);
+  const saved={level:lvl,ap,exp:oldEnd===undefined?old[ap]:Math.floor((old[ap]+oldEnd)/2),freePoints:7,totalEarned:30,money:23};
+  game.migrateExperience(saved);
+  assert.equal(saved.level,lvl);assert.equal(saved.ap,ap);
+  assert.equal(saved.freePoints,7);assert.equal(saved.totalEarned,30);assert.equal(saved.money,23);
+  assert.ok(saved.exp>=row[ap]&&(next===undefined||saved.exp<next));
+  const once=saved.exp;
+  game.migrateExperience(saved);assert.equal(saved.exp,once);
+ }
+}
+
+// A fixed power fixture isolates the reward logic from matchmaking.
+const mode=vm.runInContext('arena13',game),exchanges=vm.runInContext('exchanges',game);
+const oldPower=game.battlePower;game.battlePower=f=>f.power;
+game.getFatigueLevel=()=>({expMult:1});
+game.checkProgress=noop;
+function start(level=3){
+ game.player={level,ap:0,exp:game.XP_TABLE[level][0],hp:250,maxHp:250,power:1000};
+ game.combatState={xp:new Map(),xpPower:1000,damage:[0,0]};
+ game.battleRounds=0;game.skillState=null;mode.mode='group';exchanges.background=false;
+}
+const enemy=(level=3,power=1000,hp=250,elite=false)=>({level,power,hp,maxHp:hp,isElite:elite});
+start();
+const a=enemy(), b=enemy();
+game.hurt(a,400,'hit');game.hurt(b,250,'hit');
+assert.equal(game.combatState.damage[0],500,'overkill does not inflate real damage');
+assert.equal(game.awardBattleXp(1),500,'two equal opponents');
+assert.equal(game.awardBattleXp(1),0,'no duplicate reward');
+start();const c=enemy();game.hurt(c,200,'hit');c.hp=250;game.hurt(c,250,'hit');
+assert.equal(game.awardBattleXp(.2),50,'loss and healed damage cap');
+start();const weak=enemy(2,1000,250,true), old=enemy(1,1000,250,true);
+game.hurt(weak,250,'hit');game.hurt(old,250,'hit');
+assert.equal(game.awardBattleXp(1),50,'anti-farm applies even to elite');
+start();game.hurt(enemy(3,1200),250,'hit');assert.equal(game.awardBattleXp(1),313,'stronger opponent');
+start();exchanges.background=true;game.hurt(enemy(),250,'ally');
+exchanges.background=false;game.hurt(game.player,25,'incoming');
+assert.equal(game.awardBattleXp(1),0,'allied and incoming damage earn no XP');
+start();mode.mode='practice';game.hurt(enemy(),250,'hit');assert.equal(game.awardBattleXp(1),0,'practice no XP');
+start(12);game.player.exp=game.XP_LEVELS[13]-5;game.hurt(enemy(12),250,'hit');
+assert.equal(game.awardBattleXp(1),5,'cap XP at final level');
+game.battlePower=oldPower;
+console.log('XP scale, existing saves, personal damage, defeat, anti-farm, training and MAX OK');

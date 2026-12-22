@@ -1,6 +1,7 @@
 "use strict";
 function startBattleLog() {
   combatState.damage=[0,0];combatState.firstCoins=player.money;
+  combatState.xp=new Map();combatState.xpPower=battlePower(player);
   document.getElementById("log").innerHTML = "";
   battleEvents = [];
   battleRounds = 0;
@@ -93,7 +94,7 @@ function startPvPFight() {
   initSkillState(); skillState.selectedSkill = null;
   startBattleLog();
   resetTurnDeadline();
-  addLog("<span class='duel-log'>⚔ PVP! " + fighterName(enemy) + " (уровень " + enemy.level + "). Награда ×" + PVP_REWARD_MULT + "!</span>", "sys");
+  addLog("<span class='duel-log'>⚔ PVP! " + fighterName(enemy) + " (уровень " + enemy.level + "). Серебро ×" + PVP_REWARD_MULT + "; опыт за личный урон.</span>", "sys");
   attackZones = []; blockZones = [];
   renderBattleScreen();
 }

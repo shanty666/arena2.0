@@ -49,7 +49,11 @@ function hurt(f,n,kind,visual){
  if(exchanges.defer(f,n,kind,visual))return;
  const pressure=Math.min(5,Math.max(0,Math.ceil(((f===player?battleRounds:moveState(f).round)-20)/5)));
  n=Math.round(n*(moveState(f).fx===0?.6:1)*(1+pressure*.1));
- if(!exchanges.background && combatState.damage)combatState.damage[f===player?1:0]+=Math.min(Math.max(0,f.hp),n);
+ if(!exchanges.background){
+  const dealt=Math.max(0,Math.min(f.hp,n));
+  if(combatState.damage)combatState.damage[f===player?1:0]+=dealt;
+  if(f!==player&&dealt>0&&combatState.xp)recordBattleDamage(f,dealt);
+ }
  f.hp-=n;
  if(!exchanges.background && window.pulse)window.pulse(f,kind,n,visual)
 }
