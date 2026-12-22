@@ -519,6 +519,13 @@ var SHOP_TABLE = [
   {"id":"proto_swords_5","slot":"weapon","minLvl":5,"type":"swords","dur":20,"name":"Меч заставы 5","req":{"str":9,"agi":9,"intu":22,"end":38},"dmgMin":15,"dmgMax":28,"bonus":{},"price":118,"twoHand":true,"group":"Профильная","line":"Критовик","pairDamage":-1.5}
 ];
 
+// Цены экипировки для экономики 1.0; исходная цена остаётся базой ремонта.
+const EQUIPMENT_PRICE_MULT = [1, 1.5, 2.5, 2.3, 1.8, 1.8];
+SHOP_TABLE.forEach(item => {
+  item.basePrice = item.price;
+  item.price = Math.round(item.basePrice * (EQUIPMENT_PRICE_MULT[item.minLvl] ?? 1));
+});
+
 
 var POTIONS = [
   { id: "p_small", name: "Малое зелье", icon: "🧪", heal: 30, price: 25, minLvl: 2, desc: "+30 HP" },

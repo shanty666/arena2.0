@@ -121,3 +121,45 @@ for(const [type,hours,min,max] of [['short',4,5,10],['medium',6,13,20],['long',8
  }
 }
 console.log('Work: 6 payout bounds, completion, duplicate collection and UI labels OK');
+
+// Economy 1.0: all real items get the agreed price; repair uses the base value.
+game.Date=Date;
+Object.assign(game,{save:noop,renderHome:noop,renderInv:noop,renderShop:noop,renderEquip:noop,confirm:()=>true});
+const multipliers=[1,1.5,2.5,2.3,1.8,1.8];
+for(const item of game.SHOP_TABLE){
+ assert.equal(item.price,Math.round(item.basePrice*(multipliers[item.minLvl]??1)));
+ const max=game.getMaxDurability(item);
+ const inst={id:item.id,dur:0};
+ game.player={level:item.minLvl,equipment:{[item.slot]:inst},money:1000};
+ assert.equal(game.getRepairCost(item.slot),Math.ceil(item.basePrice*.6));
+ inst.dur=max-1;
+ assert.equal(game.getRepairCost(item.slot),Math.ceil(item.basePrice*.6/max));
+ inst.dur=max;assert.equal(game.getRepairCost(item.slot),0);
+}
+for(let level=0;level<=5;level++){
+ game.player={level};
+ assert.equal(game.getDailyReward(level),5);
+ for(const [rand,base] of [[0,1],[.5,2],[.999999,3]]){
+  game.Math.random=()=>rand;
+  assert.equal(game.getBattleGold(),Math.round(base*(1+level*.5)));
+ }
+}
+// Actual entry point for character creation and daily reward.
+Object.assign(game,{player:null,newStats:{str:4,agi:4,intu:4,end:4},left:0,requestedTab:()=>'home',switchTab:noop,startFakeChat:noop,renderBattleScreen:noop,closeCreateModalForce:noop});
+element('nameInput').value='Test';element('genderInput').value='М';element('ageInput').value='25';
+element('createBtn').onclick();assert.equal(game.player.money,10);
+game.claimDailyReward();assert.equal(game.player.money,15);
+game.claimDailyReward();assert.equal(game.player.money,15);
+const t=game.SHOP_TABLE.find(t=>t.minLvl===1&&t.slot==='weapon'&&!t.twoHand&&t.line==='Универсал');
+game.player.level=1;game.player.str=game.player.agi=game.player.intu=game.player.end=50;game.player.money=1000;
+const bought=game.player.money;
+game.buyItem(t.id);assert.equal(game.player.money,bought-t.price);
+assert.equal(game.player.inventory[0].id,t.id);
+game.equipItem(0);assert.equal(game.player.equipment.weapon.id,t.id);
+game.player.equipment.weapon.dur=0;
+const beforeRepair=game.player.money;
+game.repairItem('weapon');assert.equal(game.player.money,beforeRepair-Math.ceil(t.basePrice*.6));
+assert.equal(game.player.equipment.weapon.dur,game.getMaxDurability(t));
+game.unequip('weapon');const beforeSale=game.player.money;
+game.sellItem(0);assert.equal(game.player.money,beforeSale+Math.floor(t.price/2));
+console.log('Economy: prices, original repair costs, battle earnings, creation, daily gift and trade OK');

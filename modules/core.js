@@ -90,12 +90,12 @@ function loadSave() { try { return migrateExperience(JSON.parse(localStorage.get
 function two(n) { return n < 10 ? "0" + n : "" + n; }
 
 function getDailyReward(lvl) {
-  if (lvl <= 5) return 30;
+  if (lvl <= 5) return 5;
   if (lvl <= 9) return 80;
   if (lvl <= 12) return 150;
   return 300;
 }
-function getBattleGold() { return 1 + Math.floor(Math.random() * 3); }
+function getBattleGold() { return Math.round((1 + Math.floor(Math.random() * 3)) * (1 + (player?.level ?? 0) * 0.5)); }
 function getXpForBot(l) { return (l < 0 || l >= MAX_LEVEL) ? 0 : 100+50*l; }
 function getResetCost(rc) { if (rc < FREE_RESETS) return 0; return Math.floor(30 * Math.pow(1.5, rc - FREE_RESETS)); }
 function levelRange() {
@@ -190,7 +190,7 @@ function getRepairCost(slot) {
   var curDur = inst.dur !== undefined ? inst.dur : maxDur;
   var lost = maxDur - curDur;
   if (lost <= 0) return 0;
-  return Math.ceil((lost / maxDur) * t.price * getRepairCoeff(t));
+  return Math.ceil((lost / maxDur) * (t.basePrice ?? t.price) * getRepairCoeff(t));
 }
 function getTotalRepairCost() { var t = 0; SLOTS.forEach(function(s) { t += getRepairCost(s); }); return t; }
 function wearSlot(slot) {

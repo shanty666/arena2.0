@@ -197,7 +197,7 @@ document.getElementById("createBtn").onclick = function() {
     avatarUrl: chosenAvatar,
     str: newStats.str, agi: newStats.agi, intu: newStats.intu, end: newStats.end,
     level: 0, ap: 0, exp: 0, freePoints: 0, totalEarned: 0,
-    money: 30, wins: 0, losses: 0,
+    money: 10, wins: 0, losses: 0,
     inventory: [], equipment: {},
     potions: {}, scrolls: {}, durability: {}, upgrades: {},
     questProgress: { kills: 0, buys: 0 }, questsClaimed: [],
