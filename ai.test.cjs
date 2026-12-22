@@ -105,6 +105,11 @@ for(let i=1;i<rates.length;i++){
   assert.ok(rates[i][0]>rates[i-1][0]);
   assert.ok(rates[i][1]<rates[i-1][1]);
 }
+// Контроль той же последовательности решений новичка и мастера при фиксированном seed.
+assert.deepEqual(rates[0],[390,220]);
+assert.deepEqual(rates[3],[967,14]);
+assert.ok(rates[1][0]<700 && rates[1][1]>62);
+assert.ok(rates[2][0]<850 && rates[2][1]>33);
 console.log('1000 choices per level (guard head, hit legs)',rates);
 
 const adaptive=make('Танк');

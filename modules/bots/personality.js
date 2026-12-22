@@ -1,8 +1,8 @@
 "use strict";
 const BOT_LEVELS = [
   {name:"Новичок", depth:0, error:.50},
-  {name:"Обычный", depth:3, error:.30},
-  {name:"Опытный", depth:5, error:.15},
+  {name:"Обычный", depth:3, error:.30, zoneWeight:.15},
+  {name:"Опытный", depth:5, error:.15, zoneWeight:.15},
   {name:"Мастер", depth:8, error:.05}
 ];
 const BOT_TRAITS = ["Агрессивный","Осторожный","Тактик","Непредсказуемый","Мстительный","Уравновешенный"];

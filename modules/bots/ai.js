@@ -41,7 +41,7 @@ function botAction(bot,rival) {
       if(!random && mind.trait!=="Непредсказуемый"){
         const repeats=history.filter(turn=>turn[field].includes(zone)).length;
         const weight=mind.trait==="Тактик"?1:.65;
-        value+=(field==="hits"?1:-1)*weight*repeats;
+        value+=(field==="hits"?1:-1)*weight*repeats*(mind.level.zoneWeight ?? 1);
       }
       return {zone,value};
     });
