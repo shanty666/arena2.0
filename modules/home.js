@@ -67,10 +67,12 @@ function renderWorkSection() {
   var section = document.getElementById("workSection");
   if (!section) return;
   var timeLeft = getWorkTimeLeft();
+  const quota = getWorkQuota();
   var isWorking = player.workShift !== null;
   var isReady = isWorking && timeLeft <= 0;
   var shiftNames = { short: "4 часа", medium: "6 часов", long: "8 часов" };
-  var html = "<div class='work-panel'><h3>💼 Работа (пассивный доход)</h3>";
+  var html = "<div class='work-panel'><h3>💼 Работа (пассивный доход)</h3>" +
+    "<div class='reset-info'>Доступно работы: <b>" + quota.remaining + " из 8 ч</b> за 24 часа.</div>";
   if (isWorking) {
     html += "<div class='reset-info'>Текущая смена: <b>" + shiftNames[player.workShift] + "</b></div>";
     if (isReady) {
@@ -80,10 +82,12 @@ function renderWorkSection() {
       html += "<div class='work-timer'>⏳ Осталось: " + formatWorkTime(timeLeft) + "</div>";
     }
   } else {
-    html += "<div class='reset-info'>Выбери смену. После завершения можно снова идти на любую.</div>";
+    html += quota.remaining < 4
+      ? "<div class='reset-info'>Следующая смена через " + formatWorkTime(quota.nextIn) + ".</div>"
+      : "<div class='reset-info'>Выбери смену в пределах оставшихся часов.</div>";
     html += "<div style='margin-top:10px;'>";
     ["short", "medium", "long"].forEach(function(type) {
-      html += "<button class='work-shift-btn' onclick='startWork(\"" + type + "\")'>" + shiftNames[type] + " (" + workRewardText(type) + " монет)</button>";
+      html += "<button class='work-shift-btn' onclick='startWork(\"" + type + "\")'" + (WORK_HOURS[type] > quota.remaining ? " disabled" : "") + ">" + shiftNames[type] + " (" + workRewardText(type) + " монет)</button>";
     });
     html += "</div>";
   }

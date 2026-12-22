@@ -207,8 +207,7 @@ document.getElementById("createBtn").onclick = function() {
     dailyClaimed: [], lastDailyReset: todayKey(), dailyQuests: pickDailyQuests(),
     battleHistory: [],
     workShift: null, workEndTime: 0,
-    workDayCount: { short: 0, medium: 0, long: 0 },
-    workResetTime: Date.now() + 2 * 24 * 3600 * 1000
+    workHistory: []
   };
   player.maxHp = 50 + player.end * 6;
   player.hp = player.maxHp;

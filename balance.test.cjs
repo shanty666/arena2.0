@@ -184,3 +184,38 @@ game.claimQuest('q_kill1');assert.equal(game.player.money,6);
 assert.equal(game.player.exp,dailyXp+Math.floor(game.levelRange()*.1));
 game.claimQuest('q_kill1');assert.equal(game.player.money,6);
 console.log('Quest temporary payouts, daily zero XP and duplicate prevention OK');
+
+// A rolling 24-hour work budget survives midnight and reloads.
+const H=3600000,DAY=24*H;
+let capNow=Date.UTC(2026,0,1,20);
+game.Date={now:()=>capNow};game.Math.random=()=>0;
+const freshWork=()=>({money:0,workShift:null,workEndTime:0,workHistory:[],dailyProgress:{}});
+game.player=freshWork();const firstStart=capNow;
+game.startWork('short');assert.equal(game.getWorkQuota().remaining,4);
+capNow+=4*H;game.collectWork();assert.equal(game.player.money,5);
+game.startWork('medium');assert.equal(game.player.workShift,null);
+game.startWork('long');assert.equal(game.player.workShift,null);
+game.startWork('short');assert.equal(game.getWorkQuota().remaining,0);
+capNow+=4*H;game.collectWork();assert.equal(game.player.money,10);
+game.player=JSON.parse(JSON.stringify(game.player));
+for(const type of ['short','medium','long']){game.startWork(type);assert.equal(game.player.workShift,null);}
+game.renderWorkSection();assert.ok(element('workSection').innerHTML.includes('0 из 8 ч'));
+assert.equal((element('workSection').innerHTML.match(/ disabled>/g)||[]).length,3);
+capNow=firstStart+DAY-1;game.startWork('short');assert.equal(game.player.workShift,null);
+capNow++;assert.equal(game.getWorkQuota().remaining,4);
+game.startWork('long');assert.equal(game.player.workShift,null);
+game.startWork('short');assert.equal(game.player.workShift,'short');
+assert.equal(game.getWorkQuota().remaining,0);
+// 6 hours leave two, which is not enough for any available shift.
+game.player=freshWork();game.startWork('medium');capNow+=6*H;game.collectWork();
+assert.equal(game.player.money,13);assert.equal(game.getWorkQuota().remaining,2);
+assert.equal(game.getWorkQuota().nextIn,18*H);
+game.startWork('short');assert.equal(game.player.workShift,null);
+// A shift from a previous game version still counts even if collected before rendering.
+game.player={money:0,workShift:'long',workEndTime:capNow,dailyProgress:{}};
+game.collectWork();assert.equal(game.player.money,25);assert.equal(game.getWorkQuota().remaining,0);
+game.startWork('short');assert.equal(game.player.workShift,null);
+capNow+=16*H;assert.equal(game.getWorkQuota().remaining,8);
+game.startWork('long');assert.equal(game.player.workShift,'long');
+game.startWork('short');assert.equal(game.player.workShift,'long');
+console.log('Work limit: rolling 24h, 4+4, 6, 8, midnight, reload, legacy shift, UI OK');

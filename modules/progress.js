@@ -62,8 +62,9 @@ if (player.dailyProgress.heals === undefined) player.dailyProgress.heals = 0;
     delete player.bossCooldownUntil;
   }
   if (!player.workEndTime) player.workEndTime = 0;
-  if (!player.workDayCount) player.workDayCount = { short: 0, medium: 0, long: 0 };
-  if (!player.workResetTime) player.workResetTime = Date.now() + 2 * 24 * 3600 * 1000;
+  recentWork();
+  delete player.workDayCount;
+  delete player.workResetTime;
   if (player.level > MAX_LEVEL) { player.level = MAX_LEVEL; player.ap = 0; }
   if (player.level < 0) player.level = 0;
     /* === МИГРАЦИЯ СТАРЫХ СЕЙВОВ НА ЭКЗЕМПЛЯРЫ === */
@@ -171,21 +172,54 @@ function claimDailyReward() {
 }
 
 var WORK_REWARDS = { short: [5, 10], medium: [13, 20], long: [25, 25] };
+const WORK_HOURS = { short: 4, medium: 6, long: 8 };
+const WORK_WINDOW_MS = 24 * 3600000;
+const WORK_LIMIT_HOURS = 8;
+function recentWork(now = Date.now()) {
+  if (!Array.isArray(player.workHistory)) {
+    const hours = WORK_HOURS[player.workShift];
+    // Сохраняем лимит уже начатой смены и в старом сохранении.
+    player.workHistory = hours && player.workEndTime
+      ? [{startedAt: player.workEndTime - hours * 3600000, hours}]
+      : [];
+  }
+  player.workHistory = player.workHistory.filter(s =>
+    s && Number.isFinite(s.startedAt) && [4,6,8].includes(s.hours) &&
+    now - s.startedAt < WORK_WINDOW_MS);
+  return player.workHistory;
+}
+function getWorkQuota(now = Date.now()) {
+  const entries = recentWork(now);
+  const remaining = Math.max(0, WORK_LIMIT_HOURS - entries.reduce((sum,s)=>sum+s.hours,0));
+  const nextIn = remaining < 4 && entries.length
+    ? Math.max(0, Math.min(...entries.map(s=>s.startedAt + WORK_WINDOW_MS - now)))
+    : 0;
+  return {remaining, nextIn};
+}
+
 function workRewardText(type) {
   const [min,max] = WORK_REWARDS[type];
   return min === max ? String(min) : min + "–" + max;
 }
 function startWork(type) {
   if (player.workShift) { alert("У тебя уже активна смена! Дождись её окончания."); return; }
-  var hours = type === "short" ? 4 : (type === "medium" ? 6 : 8);
+  const hours = WORK_HOURS[type];
+  if (!Number.isFinite(hours)) return;
+  const now = Date.now();
+  if (hours > getWorkQuota(now).remaining) {
+    alert("Лимит работы — 8 часов за 24 часа. Выбери доступную смену позже.");
+    return;
+  }
+  player.workHistory.push({startedAt: now, hours});
   player.workShift = type;
-  player.workEndTime = Date.now() + hours * 3600 * 1000;
+  player.workEndTime = now + hours * 3600000;
   addLog("💼 <span class='heal'>Ты отправился на работу! Смена: " + hours + " часов.</span>", "heal");
   save(); renderHome();
 }
 function collectWork() {
   if (!player.workShift) return;
   if (Date.now() < player.workEndTime) { alert("Смена ещё не закончилась! Подожди."); return; }
+  recentWork();
   var range = WORK_REWARDS[player.workShift];
   var reward = range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));
   player.money += reward;
