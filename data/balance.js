@@ -103,7 +103,7 @@ var ENEMY_GENDERS = { "Пьяный наёмник": "М", "Бродячий б�
 var LOCATIONS = [
   { id: "arena", name: "🏟️ Арена", minLevel: 0, statMult: 1.0, enemies: ["Пьяный наёмник","Бродячий боец","Ветеран арены","Боец в кожаной броне","Загадочный странник","Солдат гильдии","Изгнанник"] },
   { id: "forest", name: "🌲 Лес", minLevel: 0, statMult: 0.8, enemies: ["Дикий волк","Кабан-секач","Лесной медведь","Рысь","Одичавший пёс"] },
-  { id: "caves", name: "🕳️ Пещеры", minLevel: 3, statMult: 1.1, enemies: ["Пещерный паук","Летучая мышь-вампир","Пещерный тролль","Слепой краб"] },
+  { id: "caves", name: "🕳️ Пещеры", minLevel: 3, statMult: 0.95, enemies: ["Пещерный паук","Летучая мышь-вампир","Пещерный тролль","Слепой краб"] },
   { id: "graveyard", name: "💀 Кладбище", minLevel: 6, statMult: 1.2, enemies: ["Скелет-воин","Зомби","Призрак","Костяной маг"] },
   { id: "castle", name: "🏰 Замок Короля", minLevel: 3, statMult: 1.4, enemies: [], isBoss: true },
   { id: "office", name: "🏢 Кабинет Директора", minLevel: 2, statMult: 1.4, enemies: [], isBoss: true }
