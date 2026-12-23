@@ -108,7 +108,7 @@ function confirmReset() {
 function closeResetModal(e) { if (e.target === document.getElementById("resetOverlay")) document.getElementById("resetOverlay").classList.add("hidden"); }
 function closeResetModalForce() { document.getElementById("resetOverlay").classList.add("hidden"); }
 
-var selectedAvatar = null;
+var selectedAvatar = null, creatingSample = false;
 
 function sampleHero() {
   if (player && !confirm("Заменить текущего тестового персонажа?")) return;
@@ -118,7 +118,8 @@ function sampleHero() {
   selectedAvatar=4;
   newStats={str:18,agi:12,intu:10,end:11};
   left=0;
-  document.getElementById("createBtn").click();
+  creatingSample=true;
+  try{document.getElementById("createBtn").click();}finally{creatingSample=false;}
   player.level=5; player.exp=XP_TABLE[5][0]; player.totalEarned=calcTotalEarned(5,0);syncEndurance();
   player.money=1500; player.materials={t1:60,t2:30,t3:10};
   player.potions={};player.scrolls={scroll_1:5};
@@ -212,12 +213,13 @@ document.getElementById("createBtn").onclick = function() {
   player.maxHp = 50 + player.end * 6;
   player.hp = player.maxHp;
   ensureFields();
-  var jump=requestedTab(); save(); closeCreateModalForce();
+  var jump=creatingSample?requestedTab():"city"; save(); closeCreateModalForce();
   enemy = null; isDuel = false; skillState = null; combatState = { dodgeBoost: 0 };
   battleRecording = false; battleEvents = []; battleRounds = 0;
   renderBattleScreen(); renderHome();
   switchTab(jump);
   startFakeChat();
+  if(!creatingSample)greetNewHero();
 };
 function closeCreateModal(e) { if (player && e.target === document.getElementById("createOverlay")) document.getElementById("createOverlay").classList.add("hidden"); }
 function closeCreateModalForce() { if (!player) return; document.getElementById("createOverlay").classList.add("hidden"); }
@@ -240,9 +242,12 @@ function switchTab(tab,outside=false) {
   document.getElementById(tab).classList.remove("hidden");
   renderTab();
   if(tab==="city")renderCityIntroHint();
-  if(tab==="quests")advanceCityIntro("return");
+  if(tab==="home")advanceCityIntro("home");
+  if(tab==="bag")advanceCityIntro("bag");
+  if(tab==="quests"&&!advanceCityIntro("castle"))advanceCityIntro("return");
   if(tab==="forge")advanceCityIntro("forge");
   if(tab==="fight"&&!enemy)advanceCityIntro(currentLocation==="arena"?"arena":"gates");
+  renderMentorGuide();
 }
 function switchQuestTab(tab) {
   currentQuestTab = tab;

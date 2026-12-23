@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css?v=labels1"><link rel="stylesheet" href="side.css?v=visual1"><link rel="stylesheet" href="bag.css?v=polish1"><link rel="stylesheet" href="life.css?v=polish1"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=polish1"><link rel="stylesheet" href="modules/ui/components.css?v=lobby18"><link rel="stylesheet" href="modules/ui/theme.css"><link rel="stylesheet" href="shop-book.css?v=polish1"><link rel="stylesheet" href="forge.css?v=1"><link rel="stylesheet" href="modules/combat/effects.css?v=1"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css?v=labels1"><link rel="stylesheet" href="side.css?v=visual1"><link rel="stylesheet" href="bag.css?v=polish1"><link rel="stylesheet" href="life.css?v=polish1"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=polish1"><link rel="stylesheet" href="modules/ui/components.css?v=lobby18"><link rel="stylesheet" href="modules/ui/mentor.css?v=1"><link rel="stylesheet" href="modules/ui/theme.css"><link rel="stylesheet" href="shop-book.css?v=polish1"><link rel="stylesheet" href="forge.css?v=1"><link rel="stylesheet" href="modules/combat/effects.css?v=1"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -96,8 +96,8 @@
 <dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
 <dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
 <div class="tabs"><button class="tab" data-tab="city"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 21V4h3v3h3V4h2v6h4V4h2v3h3V4h3v17h-7v-5a3 3 0 0 0-6 0v5Z"/></svg>Город</button><button class="tab" data-tab="home"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3 12 1l9 2v8q0 7-9 12-9-5-9-12Zm9 2-1.6 4-4.4.4 3.4 3-1 4.4 3.6-2.4 3.6 2.4-1-4.4 3.4-3-4.4-.4Z"/></svg>Персонаж</button><button class="tab" data-tab="bag"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 5a4 4 0 0 1 8 0h1q4 0 4 5v10q0 2-2 2H5q-2 0-2-2V10q0-5 4-5Zm2 0h4a2 2 0 0 0-4 0ZM5 9v2l6 2v2h2v-2l6-2V9l-7 2Z"/></svg>Рюкзак</button></div>
-<nav id="arenaModes" aria-label="Виды боёв"></nav>
-<aside id="rail"><button id="railClose">Закрыть</button>
+<nav id="arenaModes" aria-label="Виды боёв"></nav><button id="mentorMobile" hidden onclick="openMentor()"></button><dialog id="mentorDialog" aria-label="Старый странник"></dialog>
+<aside id="rail"><button id="railClose">Закрыть</button><section id="mentorGuide" hidden aria-label="Подсказки наставника"></section>
 <section id="arenaLobbyHero" aria-label="Ваш персонаж">
   <header>Ваш персонаж</header><div class="lobbyPortrait"><div class="lobbyIdentity"><b id="lobbyHeroName"></b><div class="lobbyHP"><i id="lobbyHpFill"></i><span id="lobbyHpText"></span></div></div><div id="lobbyFigure"></div></div><footer>Ожидание боя</footer>
 </section><section id="detail"></section></aside><button id="railOpen">Сводка</button><div id="city" class="panel hidden"><div id="pan"><div id="square"><canvas id="weather"></canvas>
@@ -110,7 +110,7 @@
 </div></div><nav id="cityShortcuts" aria-label="Быстрые переходы по городу">
 <button onclick="document.querySelector('#square .arena').click()">Арена</button><button onclick="document.querySelector('#square .palace').click()">Замок</button><button onclick="document.getElementById('council').click()">Ратуша</button>
 <button onclick="document.querySelector('#square .smith').click()">Кузница</button><button onclick="document.querySelector('#square .bazaar').click()">Торговые ряды</button><button onclick="document.getElementById('gates').click()">Ворота</button>
-</nav><button id="cityIntroHint" hidden onclick="switchTab('quests')"></button></div><div id="home" class="panel">
+</nav><button id="cityIntroHint" hidden onclick="openMentor()"></button></div><div id="home" class="panel">
     <h2>Паспорт игрока</h2><div id="portrait"></div>
     <div id="dossier"><div id="homeInfo"></div><div id="resetSection"></div><div id="workshopSection"></div></div>
     <div id="dailyRewardSection"></div>
@@ -329,7 +329,7 @@
 <script src="modules/combat/abilities.js?v=daily1"></script>
 <script src="modules/progress.js?v=daily1"></script>
 <script src="modules/combat/clock.js?v=daily1"></script>
-<script src="modules/profile.js?v=cityintro1"></script>
+<script src="modules/profile.js?v=mentor1"></script>
 <script src="modules/equipment.js?v=bb10"></script>
 <script src="modules/bots/power.js?v=1"></script>
 <script src="modules/bots/generator.js?v=bot4"></script>
@@ -337,7 +337,7 @@
 <script src="modules/combat/view.js?v=bb10"></script>
 <script src="modules/home.js?v=polish1"></script>
 <script src="modules/forge.js?v=cityintro1"></script>
-<script src="modules/quests.js?v=cityintro1"></script>
+<script src="modules/quests.js?v=mentor1"></script>
 <script src="modules/shop.js?v=polish1"></script>
 <script src="modules/inventory.js?v=bb10"></script>
 <script src="modules/combat/opponents.js?v=mob1"></script>

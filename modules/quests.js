@@ -1,6 +1,6 @@
 "use strict";
 const CITY_INTRO_REWARD=3;
-const CITY_INTRO_STEPS=[
+const LEGACY_CITY_INTRO_STEPS=[
   {event:"start",name:"Замок",text:"Управляющий замком: «Добро пожаловать! Прежде чем отправляться в бой, познакомьтесь с нашим городом.»"},
   {event:"hall",name:"Ратуша",text:"Загляните в ратушу и почитайте городские вести.",target:"#council"},
   {event:"try",name:"Торговые ряды",text:"Осмотрите оружие или доспехи и примерьте любую вещь. Покупать ничего не нужно.",target:"#square .bazaar"},
@@ -9,57 +9,135 @@ const CITY_INTRO_STEPS=[
   {event:"gates",name:"Городские ворота",text:"Выйдите к воротам и осмотрите список загородных локаций. Не нужно нападать на зверей.",target:"#gates"},
   {event:"return",name:"Возвращение в замок",text:"Управляющий ждёт вашего возвращения. Зайдите в замок за наградой.",target:"#square .palace"}
 ];
+
+// Новые герои знакомятся также с паспортом, рюкзаком и квестами.
+// Незавершённый старый маршрут остаётся неизменным, а полученная награда не повторяется.
+const CITY_INTRO_STEPS=[
+  {event:"start",name:"Встреча со старцем",text:"Здравствуй, путник! Позволь мне показать тебе наш город."},
+  {event:"home",name:"Персонаж",text:"Начнём с самого главного. Открой паспорт персонажа. Здесь ты увидишь здоровье, опыт и характеристики своего героя. Набирай опыт в боях, распределяй полученные очки, а после ранений дай герою восстановиться.",tab:"home",target:'button[data-tab="home"]'},
+  {event:"bag",name:"Рюкзак",text:"Загляни в рюкзак. Здесь лежат вещи и припасы, а рядом — надетая экипировка. Надеть или снять вещь можно здесь. Пока покупать ничего не нужно.",tab:"bag",target:'button[data-tab="bag"]'},
+  {event:"hall",name:"Ратуша",text:"В ратуше вывешивают городские вести. Загляни туда — там узнаешь, что происходит в городе.",target:"#council"},
+  {event:"castle",name:"Замок и квесты",text:"В замке найдёшь поручения: ежедневные, основные и задания локаций. Выполняй их в своё удовольствие, затем забирай награду.",target:"#square .palace"},
+  {event:"try",name:"Торговые ряды",text:"Торговцы покажут тебе оружие, доспехи и цены. Выбери любую вещь и нажми «Примерить» — это бесплатно и не меняет снаряжение.",target:"#square .bazaar"},
+  {event:"forge",name:"Кузница",text:"У кузнеца чинят изношенные вещи за серебро, затачивают оружие и укрепляют броню. Посмотри, как устроена мастерская. Тратить монеты не нужно.",target:"#square .smith"},
+  {event:"arena",name:"Арена",text:"На арене пять видов боёв: тренировочные без потерь и наград, физические на кулаках, дуэли один на один, групповые 2×2 и 3×3, хаотичные со случайными командами. Посмотри заявки, но не вступай в бой ради поручения.",target:"#square .arena"},
+  {event:"gates",name:"Городские ворота",text:"За воротами — лес с нулевого уровня, пещеры с третьего и кладбище с шестого. Есть и боссы: Директор со второго, Король с третьего. Взгляни на список локаций, не рискуя здоровьем.",target:"#gates"},
+  {event:"return",name:"Возвращение в замок",text:"Вот и всё, путник. Теперь ты знаешь наш город. Вернись в замок — я приготовил тебе маленькую награду.",target:"#square .palace"}
+];
+function cityIntroRoute(){
+  return player?.cityIntroStep>0&&player.cityIntroVersion!==2?LEGACY_CITY_INTRO_STEPS:CITY_INTRO_STEPS;
+}
 function cityIntroStep(){
   const n=player?.cityIntroStep;
-  return Number.isInteger(n)&&n>=0&&n<=CITY_INTRO_STEPS.length+1?n:0;
+  return Number.isInteger(n)&&n>=0&&n<=cityIntroRoute().length+1?n:0;
 }
 function advanceCityIntro(event){
-  const step=cityIntroStep();
-  if(!player||enemy||CITY_INTRO_STEPS[step]?.event!==event)return false;
+  const step=cityIntroStep(),route=cityIntroRoute();
+  if(!player||enemy||route[step]?.event!==event)return false;
+  if(step===0){player.cityIntroVersion=2;player.mentorCollapsed=false;}
   player.cityIntroStep=step+1;
   save();
   renderCityIntro();
   updateQuestBadge();
-  window.questNotice?.("Новый житель · "+(step+1)+"/"+CITY_INTRO_STEPS.length);
+  window.questNotice?.("Новый житель · "+(step+1)+"/"+route.length);
+  return true;
+}
+function mentorAvailable(){
+  if(!player||enemy)return false;
+  if(currentTab==="fight"&&arena13.waiting){alert("Сначала заверши сбор участников или выйди из заявки.");return false;}
   return true;
 }
 function openCityIntroTarget(){
-  if(!player||enemy||currentTab!=="quests")return;
-  const step=CITY_INTRO_STEPS[cityIntroStep()];
+  if(!mentorAvailable())return;
+  const step=cityIntroRoute()[cityIntroStep()];
   if(!step)return;
-  if(step.event==="start"){advanceCityIntro("start");return;}
+  if(step.event==="start"){openMentor();return;}
+  if(step.tab){switchTab(step.tab);return;}
   switchTab("city");
   document.querySelector(step.target)?.click();
 }
 function claimCityIntro(){
-  if(!player||enemy||currentTab!=="quests"||cityIntroStep()!==CITY_INTRO_STEPS.length)return;
-  player.cityIntroStep=CITY_INTRO_STEPS.length+1;
+  const n=cityIntroRoute().length;
+  if(!player||enemy||currentTab!=="quests"||cityIntroStep()!==n)return;
+  player.cityIntroStep=n+1;
   player.money+=CITY_INTRO_REWARD;
   save();renderQuests();renderHome();
+}
+function mentorAction(){
+  if(!mentorAvailable())return;
+  const step=cityIntroStep(),n=cityIntroRoute().length;
+  document.getElementById("mentorDialog")?.close?.();
+  if(step===0){advanceCityIntro("start");return;}
+  if(step===n){if(currentTab!=="quests")switchTab("quests");claimCityIntro();return;}
+  openCityIntroTarget();
+}
+function pauseMentor(){
+  if(!player)return;
+  document.getElementById("mentorDialog")?.close?.();
+  player.mentorCollapsed=true;save();renderMentorGuide();
+}
+function mentorText(route,step){
+  return step===route.length?"Теперь ты знаешь наш город. Пусть он станет твоим домом!":route[step].text;
+}
+function openMentor(){
+  if(!mentorAvailable())return;
+  const route=cityIntroRoute(),step=cityIntroStep(),n=route.length;
+  if(step>n)return;
+  if(player.mentorCollapsed&&step>0){player.mentorCollapsed=false;save();renderMentorGuide();}
+  const dialog=document.getElementById("mentorDialog");
+  if(!dialog)return;
+  const greeting=step===0;
+  dialog.innerHTML='<header class="mentorRibbon">❧ '+(greeting?'Встреча со старцем':'Старый странник')+' ☙</header><div class="mentorBody"><div class="mentorLeft"><img src="mentor.webp" alt="Седой старец с посохом"><strong>Старый странник</strong><small>Хранитель городских историй</small></div><article>'+
+    '<h2>'+(greeting?'Здравствуй, путник!':step===n?'Поздравляю!':route[step].name)+'</h2>'+
+    '<p>'+(greeting?'Вижу, ты впервые в нашем городе. Не спеши хвататься за меч. Позволь мне показать тебе улицы, ремесленников и арену.':mentorText(route,step))+'</p>'+
+    '<div class="mentorQuest"><b>Новый житель</b><p>'+(greeting?'Познакомься с персонажем, рюкзаком, городом и миром за его воротами.':step+' / '+n+' шагов')+'</p><small>Награда: 3 серебра · без покупок и боёв</small></div>'+
+    '<div class="mentorActions"><button id="mentorAccept" onclick="mentorAction()">'+(greeting?'Принять поручение':step===n?'Забрать награду':'Перейти: '+route[step].name)+'</button><button id="mentorLater" onclick="pauseMentor()">Позже</button></div><small class="mentorNote">Ты можешь продолжить знакомство в любое время.</small></article></div>';
+  if(!dialog.open)dialog.showModal?.();
+}
+function greetNewHero(){
+  if(!player||player.mentorWelcomeSeen)return;
+  player.mentorWelcomeSeen=true;
+  save();openMentor();
 }
 function renderCityIntroHint(){
   const hint=document.getElementById("cityIntroHint");
   if(!hint||!player)return;
-  const step=cityIntroStep(),n=CITY_INTRO_STEPS.length;
+  const route=cityIntroRoute(),step=cityIntroStep(),n=route.length;
   hint.hidden=step>n;
-  hint.textContent="Новый житель · "+Math.min(step,n)+"/"+n+" · "+(CITY_INTRO_STEPS[step]?.name||"Награда");
+  hint.textContent="Новый житель · "+Math.min(step,n)+"/"+n+" · "+(route[step]?.name||"Награда");
+}
+function renderMentorGuide(){
+  if(!player)return;
+  const route=cityIntroRoute(),step=cityIntroStep(),n=route.length,active=step>0&&step<=n,paused=!!player.mentorCollapsed;
+  const guide=document.getElementById("mentorGuide"),mobile=document.getElementById("mentorMobile");
+  if(!guide||!mobile)return;
+  mobile.hidden=step>n||currentTab==="city";
+  mobile.textContent="Наставник · "+(route[step]?.name||"Награда");
+  guide.hidden=!active;
+  guide.innerHTML=!active?"":paused?'<button class="mentorResume" onclick="openMentor()">Продолжить знакомство</button>':
+    '<header class="mentorRibbon">❧ Старый странник ☙</header><div class="guideIntro"><img src="mentor.webp" alt=""><div><b>Новый житель</b><small>'+step+' / '+n+' · '+(route[step]?.name||"Награда")+'</small></div></div><p>'+mentorText(route,step)+'</p><button class="guideGo" onclick="mentorAction()">'+(step===n?'Забрать награду':'Перейти: '+route[step].name)+'</button><button class="mentorPause" onclick="pauseMentor()">Свернуть подсказку</button>';
+  document.querySelectorAll(".mentorHighlight").forEach(el=>el.classList.remove("mentorHighlight"));
+  if(!active||paused||enemy||step===n)return;
+  const next=route[step];
+  const target=next.tab||currentTab==="city"?next.target:'button[data-tab="city"]';
+  document.querySelector(target)?.classList.add("mentorHighlight");
 }
 function renderCityIntro(){
-  renderCityIntroHint();
+  renderCityIntroHint();renderMentorGuide();
   const box=document.getElementById("cityIntroQuest");
   if(!box||!player)return;
-  const step=cityIntroStep(),n=CITY_INTRO_STEPS.length,done=step===n;
+  const route=cityIntroRoute(),step=cityIntroStep(),n=route.length,done=step===n;
   box.hidden=step>n;
   if(box.hidden){box.innerHTML="";return;}
-  const next=CITY_INTRO_STEPS[step];
+  const next=route[step];
   box.innerHTML='<article class="quest'+(done?' done':'')+'"><div class="quest-title">Сюжет · Новый житель</div>'+
-    '<p class="quest-desc">'+(done?'Управляющий замком: «Теперь вы знаете наш город. Пусть он станет вашим домом!»':next.text)+'</p>'+
+    '<p class="quest-desc">'+mentorText(route,step)+'</p>'+
     '<div class="quest-reward">Разовая награда: '+CITY_INTRO_REWARD+' серебра</div>'+
     '<div class="quest-progress-bar" role="progressbar" aria-label="Знакомство с городом" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+step+'"><div class="'+(done?'full':'')+'" style="width:'+Math.floor(step/n*100)+'%"></div></div>'+
     '<div class="quest-progress-text">'+step+' / '+n+(done?' · Завершено':' · Далее: '+next.name)+'</div>'+
     '<button id="cityIntroAction" onclick="'+(done?'claimCityIntro()':'openCityIntroTarget()')+'">'+
       (done?'Забрать награду':step===0?'Начать знакомство':'Перейти: '+next.name)+'</button>'+
-    '<details><summary>Маршрут</summary><ol>'+CITY_INTRO_STEPS.map((s,i)=>'<li>'+(i<step?'✓ ':'')+s.name+'</li>').join('')+'</ol></details></article>';
+    '<details><summary>Маршрут</summary><ol>'+route.map((s,i)=>'<li>'+(i<step?'✓ ':'')+s.name+'</li>').join('')+'</ol></details></article>';
 }
 
 function getQuestProgress(q) {
@@ -92,7 +170,7 @@ function getDailyQuestProgress(q) {
   }
 }
 function updateQuestBadge() {
-  var count = cityIntroStep()===CITY_INTRO_STEPS.length?1:0;
+  var count = cityIntroStep()===cityIntroRoute().length?1:0;
   QUEST_TABLE.forEach(function(q) { if (player.questsClaimed.indexOf(q.id) < 0 && getQuestProgress(q) >= q.target) count++; });
   if (player.dailyQuests) player.dailyQuests.forEach(function(qid) {
     var q = dailyQuest(qid);
@@ -177,7 +255,7 @@ function renderQuests() {
   var mainActive = [];
   var locationActive = [];
   var completed = [];
-  if(cityIntroStep()>CITY_INTRO_STEPS.length)completed.push({name:"Новый житель",rewardMoney:CITY_INTRO_REWARD,rewardPct:0});
+  if(cityIntroStep()>cityIntroRoute().length)completed.push({name:"Новый житель",rewardMoney:CITY_INTRO_REWARD,rewardPct:0});
 
   QUEST_TABLE.forEach(function(q) {
     if (player.questsClaimed.indexOf(q.id) >= 0) {

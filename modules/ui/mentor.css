@@ -1,0 +1,45 @@
+#game #mentorDialog{width:min(740px,94vw);max-width:94vw;background:linear-gradient(115deg,#fff9e7,#f1dcb7);padding:0;border:4px double #855a2e;border-radius:7px;box-shadow:0 12px 50px #23160688;color:#53311a;line-height:1.55}
+#mentorDialog::backdrop{background:#2b160b66}
+.mentorRibbon{font:bold 20px Georgia;color:#fff4d8;background:var(--gold-blue);border:3px double #e1af55;text-align:center;padding:11px 8px;letter-spacing:.3px}
+.mentorBody{display:grid;grid-template-columns:202px 1fr;gap:24px;padding:24px;align-items:start}
+.mentorLeft{display:grid;gap:7px;text-align:center;background:#f4dfbb;border:1px solid #ae8250;padding:8px}
+.mentorLeft img{width:100%;aspect-ratio:1;border:3px double #926034;box-shadow:0 3px 4px #4c27152e}
+.mentorLeft strong{font:bold 19px Georgia;color:#742416}
+.mentorLeft small{font:italic 13px/1.35 Georgia;color:#795939}
+#mentorDialog h2{font:bold 29px Georgia;color:#792319;margin:0 0 10px}
+#mentorDialog article>p{font:17px/1.55 Georgia;margin:0 0 14px}
+.mentorQuest{padding:10px 12px;border:1px solid #ae8250;background:#fff3d8;border-radius:4px}
+.mentorQuest b{font:bold 18px Georgia;color:#832b1a}
+.mentorQuest p{font:15px/1.35 Georgia;margin:5px 0}
+.mentorQuest small{font:bold 13px Georgia;color:#245b38}
+.mentorActions{display:flex;gap:8px;margin:17px 0 7px;flex-wrap:wrap}
+#game #mentorDialog #mentorAccept,#game #mentorGuide .guideGo{background:var(--gold-green)!important;color:ivory!important;box-shadow:var(--frame)!important;border-radius:5px}
+#game #mentorDialog button{font:bold 16px Georgia;padding:9px 16px;min-height:40px}
+.mentorNote{font:italic 13px Georgia;color:#795939}
+#mentorGuide{flex:none;padding:3px;border:3px double #936535;background:#fff0d3;border-radius:4px;margin-bottom:5px;text-align:left}
+#mentorGuide .mentorRibbon{font-size:17px;padding:7px 4px}
+#mentorGuide .guideIntro{display:flex;gap:11px;align-items:center;padding:9px 6px}
+#mentorGuide .guideIntro img{width:70px;height:70px;border:2px solid #936535;flex:none}
+#mentorGuide .guideIntro b{font:bold 18px Georgia;color:#742416;display:block}
+#mentorGuide .guideIntro small{font:14px Georgia;color:#795939}
+#mentorGuide p{font:15px/1.45 Georgia;margin:6px 9px 12px}
+#mentorGuide .guideGo,#mentorGuide .mentorResume{display:block;width:94%;font:bold 16px Georgia;padding:8px 5px}
+#mentorGuide .mentorPause{display:block;font:13px Georgia;background:transparent!important;color:#795939!important;box-shadow:none!important;border:none!important;text-decoration:underline;padding:4px}
+#game .mentorHighlight{outline:3px solid #e4ad43!important;outline-offset:-3px!important;filter:brightness(1.12)}
+#game #square .house.mentorHighlight span{outline:3px solid #e4ad43!important;outline-offset:1px}
+#mentorMobile,#mentorGuide[hidden],#mentorMobile[hidden],#game:has(#fight.in-round:not(.hidden)) :is(#mentorGuide,#mentorMobile){display:none!important}
+@media(max-width:1099px){
+ #mentorGuide{display:none!important}
+ #game #mentorMobile:not([hidden]){display:block!important;width:100%;margin:3px 0;padding:6px 8px;font-size:13px}
+ #game:has(#fight.in-round:not(.hidden)) #mentorMobile{display:none!important}
+ #game #mentorDialog{max-height:92dvh;overflow:auto}
+ .mentorBody{grid-template-columns:1fr;gap:10px;padding:14px}
+ .mentorLeft{grid-template-columns:76px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left}
+ .mentorLeft img{grid-row:1/3}
+ #mentorDialog h2{font-size:23px}
+ #mentorDialog article>p{font-size:15px}
+}
+/* Торговая книга и кузница занимают всю ширину, поэтому подсказка открывается из свободной части навигации. */
+@media(min-width:1100px){
+ #game:is([data-view=shop],[data-view=forge]) #mentorMobile:not([hidden]){display:block!important;grid-column:2;grid-row:2;align-self:stretch;width:100%;margin:0;font:14px Georgia;padding:6px 8px}
+}

@@ -376,13 +376,13 @@ console.log("Daily quests: equal-strength personal damage threshold and techniqu
 // City introduction: optional, ordered, persistent and once per hero.
 {
  const before=game.player.money=10;
- game.player.cityIntroStep=undefined;game.player.exp=0;
+ game.player.cityIntroStep=undefined;game.player.cityIntroVersion=undefined;game.player.exp=0;
  game.currentTab="quests";game.enemy=null;
  game.renderHome=noop;game.renderQuests=noop;game.updateQuestBadge=noop;
  assert.equal(game.cityIntroStep(),0);
  assert.equal(game.advanceCityIntro("hall"),false);
  game.claimCityIntro();assert.equal(game.player.money,before);
- const route=["start","hall","try","forge","arena","gates","return"];
+ const route=["start","home","bag","hall","castle","try","forge","arena","gates","return"];
  for(let i=0;i<route.length;i++){
    assert.equal(game.advanceCityIntro(route[(i+1)%route.length]),false);
    assert.equal(game.advanceCityIntro(route[i]),true);
@@ -394,9 +394,17 @@ console.log("Daily quests: equal-strength personal damage threshold and techniqu
  }
  game.currentTab="city";game.claimCityIntro();assert.equal(game.player.money,before);
  game.currentTab="quests";game.claimCityIntro();assert.equal(game.player.money,13);
- assert.equal(game.player.exp,0);assert.equal(game.cityIntroStep(),8);
+ assert.equal(game.player.exp,0);assert.equal(game.cityIntroStep(),11);
  game.player=JSON.parse(JSON.stringify(game.player));
  game.claimCityIntro();assert.equal(game.player.money,13);
  assert.equal(game.advanceCityIntro("start"),false);
+ // A previous version already paid the reward. A partially completed route retains its original steps.
+ game.player.cityIntroVersion=undefined;game.player.cityIntroStep=8;
+ assert.equal(game.cityIntroRoute().length,7);game.claimCityIntro();assert.equal(game.player.money,13);
+ game.player.cityIntroStep=3;
+ assert.equal(game.advanceCityIntro("forge"),true);
+ for(const key of ["arena","gates","return"])assert.equal(game.advanceCityIntro(key),true);
+ assert.equal(game.cityIntroStep(),7);game.claimCityIntro();assert.equal(game.player.money,16);
+ game.claimCityIntro();assert.equal(game.player.money,16);
 }
 console.log("New resident: ordered route, persisted steps, no premature or duplicate payment, zero XP OK");
