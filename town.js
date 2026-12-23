@@ -27,6 +27,15 @@ function glow(){
  id('brightness').value=light.value+'%';
 }
 light.oninput=()=>{glow();localStorage.setItem('classicGlow',light.value)};glow();
+const labelSize=id('cityLabelSize');
+const savedLabelSize=Number(localStorage.getItem('classicCityLabelSize')??80);
+labelSize.value=Number.isFinite(savedLabelSize)?Math.max(70,Math.min(120,savedLabelSize)):80;
+function resizeLabels(){
+ root.style.setProperty('--city-label-scale',Number(labelSize.value)/100);
+ id('cityLabelPercent').textContent=labelSize.value+'%';
+}
+labelSize.oninput=()=>{resizeLabels();localStorage.setItem('classicCityLabelSize',labelSize.value)};
+resizeLabels();
 function tick(){id('clock').textContent=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}
 tick();setInterval(tick,10000);
 id('leave').onclick=()=>{if(enemy){switchTab('fight');alert('Сначала заверши бой.');return}if(player){save();id('pause').showModal()}};
