@@ -49,3 +49,26 @@ body #game .tabs[aria-label],body #game div.tabs:not(.hidden){display:grid!impor
 #game #royal button{padding:3px;font-size:12px}
 #game #square .house{min-height:0}
 }
+
+#cityShortcuts{display:none}
+@media(max-width:750px){
+ #game:not(:has(#fight.in-round:not(.hidden))) #crown{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto auto;gap:3px 6px;padding:3px 6px}
+ #game:not(:has(#fight.in-round:not(.hidden))) #crown strong{font-size:16px;width:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #game:not(:has(#fight.in-round:not(.hidden))) #crown #clock{font-size:12px;white-space:nowrap}
+ body #game:not(:has(#fight.in-round:not(.hidden))) #crown button{padding:1px 5px!important;min-height:30px;font-size:12px!important}
+ #game:not(:has(#fight.in-round:not(.hidden))) #crown .prefsText{display:none}
+ #game:not(:has(#fight.in-round:not(.hidden))) #crown button:not(#leave):before{content:'⚙';font-size:20px;line-height:1}
+ #game:not(:has(#fight.in-round:not(.hidden))) #crown #folio{grid-row:2;grid-column:1/-1;order:0;width:100%;padding:0 2px;gap:8px;flex-wrap:nowrap;font-size:12px;justify-content:space-between}
+ #game #crown #folio>b:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+ #game #crown #life{min-width:85px;max-width:122px;width:auto;flex:1;font-size:12px}
+ #game[data-view]>.tabs:not(.hidden){position:sticky;top:0;z-index:210;background:var(--paper)}
+ #game #city #pan{height:clamp(196px,55vw,260px);min-height:0;overflow:hidden}
+ #game #square{min-width:0;width:100%;left:0;transform:none}
+ #game #square .house span{font-size:12px;padding:2px 4px;line-height:1.15;white-space:nowrap}
+ #game #square .smith,#game #square .bazaar{height:22%;top:61%}
+ #game #square .bazaar{left:60%;width:35%}
+ #game #square .council{left:69%;width:23%}
+ #game #royal button{font-size:10px;padding:2px 4px}
+ #game #cityShortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px 3px}
+ #game #cityShortcuts button{margin:0;padding:5px 2px;font-size:13px;min-height:36px}
+}

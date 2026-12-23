@@ -5,9 +5,11 @@ const ArenaUI=(()=>{
  const portraits=['Дикий волк','Кабан-секач','Лесной медведь','Рысь','Одичавший пёс','Пещерный паук','Летучая мышь-вампир','Пещерный тролль','Слепой краб','Скелет-воин','Зомби','Призрак','Костяной маг'];
  function heroes(){
   for(const [side,f] of [['p',player],['e',enemy]]){
-   const doll=id(side+'Doll');
+   const doll=id(side+'Doll'),face=id(side+'Face');
+   face.hidden=!f||!enemy||currentLocation!=='arena';
    if(!f){delete doll.dataset.art;continue}
    const av=f===player?getPlayerAvatar():getBotAvatar(f.name,ENEMY_GENDERS[f.name]||(['Лира','Лада'].includes(f.name)?'Ж':'М'));
+   if(!face.hidden)face.innerHTML=portrait(av)+'<small>'+(f===player?'Вы':'Цель')+'</small>';
    if(f!==player&&currentLocation!=='arena'){
     const index=portraits.indexOf(f.name);
     const art=index>=0?index:/паук/i.test(f.name)?5:/медвед/i.test(f.name)?2:/рысь/i.test(f.name)?3:/призрак/i.test(f.name)?11:/лич|костян/i.test(f.name)?12:({castle:13,office:14,forest:0,caves:7,graveyard:9}[currentLocation]??15);

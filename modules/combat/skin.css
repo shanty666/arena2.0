@@ -174,3 +174,18 @@ body:has(#fight:is(.multi,.solo):not(.hidden)) #crown button:not(#leave):before{
 #game #fight:is(.multi,.solo) .skills16[open]{margin-bottom:20px}
 }
 #game #fight:is(.multi,.solo) #fightBtn{max-width:none!important} #game #fight:is(.multi,.solo) .center-col>p{width:100%;display:block}
+
+/* Identity badge reuses the hero's selected portrait without moving the combat grid. */
+#game #fight .battleFace{display:none}
+#game #fight:is(.solo,.multi) .battleFace:not([hidden]){display:grid;justify-items:center;position:absolute;top:7px;left:8px;z-index:3;pointer-events:none;background:#fff0d4;border:2px ridge #8e3b2b;border-radius:4px;overflow:hidden;text-shadow:none;color:#79221a}
+#game #fight:is(.solo,.multi) #eFace{left:auto;right:8px;border-color:#274d7b;color:#153a71}
+#game #fight:is(.solo,.multi) .battleFace .picture{width:46px;height:46px;border:0}
+#game #fight:is(.solo,.multi) .battleFace small{font:bold 12px/1.2 Georgia;padding:1px 2px}
+@media(max-width:1099px){
+ #game #fight:is(.solo,.multi) .battleFace{top:5px;left:5px}
+ #game #fight:is(.solo,.multi) #eFace{right:5px}
+ #game #fight:is(.solo,.multi) .battleFace .picture{width:33px;height:33px}
+ #game #fight:is(.solo,.multi) .battleFace small{font-size:10px}
+}
+#game #fight.multi[data-ours=blue] #pFace{border-color:#274d7b;color:#153a71}
+#game #fight.multi[data-ours=blue] #eFace{border-color:#8e3b2b;color:#79221a}

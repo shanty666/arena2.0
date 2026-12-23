@@ -79,3 +79,10 @@ body #game[data-view=fight] #fight.in-round:not(.hidden),body #game[data-view=fi
 #game #bag #invList .unfold p{display:block}
 #game #bag #invList .item[aria-expanded=true]{border-color:#965427;background:#fff0c8!important}
 @media(max-width:1099px){#game #bag #invList{padding:3px}}
+
+#bag .packJump{display:none}
+@media(max-width:750px){
+ #bag .packJump{display:flex;position:sticky;top:39px;z-index:200;gap:4px;margin:0 0 7px;padding:3px;background:var(--paper)}
+ #bag .packJump button{flex:1;margin:0;min-height:34px}
+ #bag :is(#wornSection,#looseSection){scroll-margin-top:83px}
+}

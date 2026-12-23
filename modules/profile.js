@@ -229,6 +229,7 @@ function switchTab(tab,outside=false) {
   if(tab==="equip"||tab==="inv")tab="bag";
   if (!player) return;
   document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === tab); });
+  if (tab !== currentTab && matchMedia('(max-width: 750px)').matches) window.scrollTo(0,0);
   currentTab = tab;
   if(window.placeRail)window.placeRail();
   if(window.fitTown)window.fitTown();

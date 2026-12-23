@@ -99,7 +99,7 @@ function showShopProduct(d,cat,page){
   const old=eq[slot];
   const zones=Object.entries(d.ranges||{}).map(([z,v])=>ZONES[Object.values(ARMOR_KEY).indexOf(z)]+" "+v.join("–"));
   const notes=[d.line,weaponNote(d),zones.length?"Броня · "+zones.join(", "):"",d.pairDamage?"В паре "+d.pairDamage+" к урону обеих рук":""].filter(Boolean);
-  info='<small>'+esc(notes.join(" · "))+'</small><small>Сейчас · '+(old?esc(getTemplate(old.id).name):'Свободно')+'</small>'+
+  info=(notes.length?'<small class="goodsNote">'+esc(notes.join(" · "))+'</small>':'')+'<small class="goodsCurrent">Сейчас: '+(old?esc(getTemplate(old.id).name):'Свободно')+'</small>'+
    (window.shopCompare?.(old,makeItemInstance(d.id),slot)||'')+
    '<small>Прочность '+getMaxDurability(d)+(d.twoHand?' · Двуручное':'')+(reqText(d)?' · '+esc(reqText(d)):'')+'</small>';
  }else info='<p>'+esc(d.desc)+'</p>'+line('В наличии',(cat.isPotions?player.potions:player.scrolls)?.[d.id]||0);

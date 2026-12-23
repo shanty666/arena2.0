@@ -232,3 +232,16 @@
 /* Keep the star and the castle stairs clear of the quest buttons. */
 #square[data-newyear] .palace{height:calc(38% - 34px)}
 #square[data-newyear] #royal{top:calc(38% - 30px)}
+
+#workshopSection .workshop-panel summary{cursor:pointer;font:bold 16px/1.4 Georgia;color:#77261b;padding:6px 0;text-align:center}
+#workshopSection .workshop-panel:not([open]){padding-block:3px;margin:0}
+@media(max-width:750px){
+ #game[data-view=home] #home:not(.hidden){display:flex;flex-direction:column;gap:7px}
+ #game #home>h2{order:-3}
+ #game #home #dossier{display:contents}
+ #game #home #dossier #homeInfo{order:-2;align-self:stretch;width:100%;margin:0 0 2px;padding:8px 10px}
+ #game #home #dossier #homeInfo .attributes{padding-block:5px;gap:5px}
+ #game #home #dossier #homeInfo p{margin:4px 0}
+ #game #home #dossier #homeInfo .quick{margin-top:5px}
+ #game #home>*{margin-bottom:0}
+}

@@ -164,7 +164,7 @@ function renderForge() {
 function renderWorkshop() {
   var section = document.getElementById("workshopSection");
   var hasItems = false;
-  var html = "<div class='workshop-panel'><h3>🔧 Мастерская</h3>";
+  var html = "";
   var totalCost = getTotalRepairCost();
   SLOTS.forEach(function(s) {
     var inst = player.equipment[s];
@@ -181,8 +181,8 @@ function renderWorkshop() {
   });
   if (!hasItems) html += "<p style='color:#725333;font-size:13px;'>Надень снаряжение, чтобы видеть его состояние.</p>";
   if (totalCost > 0) html += "<button class='repair-all-btn' onclick='repairAll()'" + (player.money < totalCost ? " disabled" : "") + ">🔧 Починить всё: " + totalCost + " монет</button>";
-  html += "</div>";
-  section.innerHTML = html;
+  var summary = totalCost > 0 ? "Нужен ремонт · " + totalCost + " монет" : hasItems ? "Всё исправно" : "Нет экипировки";
+  section.innerHTML = "<details class='workshop-panel'" + (totalCost > 0 ? " open" : "") + "><summary>🔧 Мастерская · " + summary + "</summary>" + html + "</details>";
 }
 function renderHealSection() {
   var missing = player.maxHp - player.hp;

@@ -58,3 +58,13 @@ body #game[data-view] #shop #tryPage footer button.buyNow{background:linear-grad
 #shop #departments .gear,#shop .heroPrint .gear{mix-blend-mode:normal;border-radius:4px;box-shadow:0 1px 5px #321604}
 #shop .heroPrint:before{content:'';position:absolute;inset:0;background:#50260c33}
 #shop .heroPrint .picture{position:relative}
+
+#shop #tryPage :is(.goodsNote,.goodsCurrent){display:block;margin:5px 0;line-height:1.35}
+#shop #tryPage .goodsCurrent{color:#6e4928;border-top:1px solid #caae7b;padding-top:5px}
+@media(max-width:899px){
+ #shop .goodsRow{scroll-margin-top:34px}
+}
+@media(max-width:750px){
+ body #game[data-view] #shop #shopContent .columns{top:39px}
+ #shop .goodsRow{scroll-margin-top:74px}
+}

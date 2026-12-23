@@ -50,6 +50,7 @@ function refreshBag(){
  id('resetBag').textContent=filterSlot?SLOT_NAMES[filterSlot]+' ×':'Все вещи';
  id('stripGear').disabled=!slots.some(el=>!el.classList.contains('vacant'));
  id('bagCount').textContent=count===loose.length?count:count+' / '+loose.length;
+ id('bagJumpCount').textContent=loose.length;
  id('noMatch').hidden=!!count||!loose.length;
  id('wornCount').textContent=slots.filter(el=>!el.classList.contains('vacant')).length+' / '+slots.length;
  const pick=slots.find(n=>n.dataset.slot===selected.equip)||slots.find(n=>!n.classList.contains('vacant'))||slots[0];
