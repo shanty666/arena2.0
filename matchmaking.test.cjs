@@ -69,7 +69,14 @@ for(const loc of game.LOCATIONS.slice(1)){
     game.player={level:1,ap:0,str:3,equipment:{}};
     const first=game.makeEnemy();
     game.player={level:5,ap:7,str:40,equipment:{weapon:game.makeItemInstance('w_bulava_zlodeya')}};
-    assert.deepEqual(game.makeEnemy(),first);
+    const scaled=game.makeEnemy();
+    if(loc.isBoss) assert.deepEqual(scaled,first);
+    else {
+      assert.equal(first.level,Math.max(1,loc.minLevel));
+      assert.equal(scaled.level,Math.max(5,loc.minLevel));
+      game.player={level:5,ap:0,str:3,equipment:{}};
+      assert.deepEqual(game.makeEnemy(),scaled);
+    }
     assert.equal(first.location,loc.id);
     assert.equal(first.isBoss,!!loc.isBoss);
     assert.equal(first.isElite,!loc.isBoss&&roll<game.ELITE_CHANCE);
@@ -80,7 +87,7 @@ game.currentLocation='arena';
 game.Math.random=()=>.44;
 game.player={level:5,ap:0,str:1e6,end:1e6,intu:1,agi:1,equipment:{}};
 assert.equal(game.makePvPEnemy(),null);
-console.log('Fixed locations, bosses, elite and no match OK');
+console.log('Scaled locations, fixed bosses, elite and no match OK');
 
 seed=5241;
 game.Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
