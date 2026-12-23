@@ -521,9 +521,11 @@ var SHOP_TABLE = [
 
 // Цены экипировки для экономики 1.0; исходная цена остаётся базой ремонта.
 const EQUIPMENT_PRICE_MULT = [1, 1.5, 2.5, 2.3, 1.8, 1.8];
+const EQUIPMENT_PRICE_ADJUST = [1, 1, 1.10, 1.15, 1.20, 1.20];
 SHOP_TABLE.forEach(item => {
   item.basePrice = item.price;
   item.price = Math.round(item.basePrice * (EQUIPMENT_PRICE_MULT[item.minLvl] ?? 1));
+  item.price = Math.round(item.price * (EQUIPMENT_PRICE_ADJUST[item.minLvl] ?? 1));
 });
 
 

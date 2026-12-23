@@ -76,7 +76,7 @@ var UPGRADE_DATA = [
   { lv: 5, cost: 2500, chance: 10, mult: 1.20 }
 ];
 var PROTECT_BONUS = 30;
-var DUR_REPAIR_COEFF = 0.55;
+var DUR_REPAIR_COEFF = 0.40;
 var T1_DROP_CHANCE = 0.17;
 var T2_DROP_CHANCE = 0.08;
 /* === ЭЛИТНЫЕ ВРАГИ === */

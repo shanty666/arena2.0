@@ -17,7 +17,7 @@ Object.assign(game, {addLog:noop, renderBattleScreen:noop, wearSlot:noop, recalc
   getFatigueLevel:()=>({dmgMult:1,dodgeMult:1}), combatState:{}, skillState:null});
 const ids = game.SHOP_TABLE.map(x=>x.id);
 assert.equal(new Set(ids).size, ids.length);
-assert.equal(game.getTemplate('p_ri_strannogo_voitelya').price,40);
+assert.equal(game.getTemplate('p_ri_strannogo_voitelya').price,48);
 assert.equal(game.getTemplate('p_ri_strannogo_voitelya').basePrice,22);
 const pairs = new Set();
 for(let i=0;i<5;i++) for(let j=0;j<4;j++){

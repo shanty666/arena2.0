@@ -42,6 +42,12 @@ if (player.dailyProgress.heals === undefined) player.dailyProgress.heals = 0;
   if (!player.dailyClaimed) player.dailyClaimed = [];
   if (!player.lastDailyReset) player.lastDailyReset = todayKey();
   if (!player.dailyQuests) player.dailyQuests = pickDailyQuests();
+  else if (player.level < WORK_MIN_LEVEL && !player.workShift && !player.dailyProgress.workShifts &&
+      player.dailyQuests.includes("d_work1") && !player.dailyClaimed.includes("d_work1")) {
+    // Не оставляем недоступное задание в старом сохранении, сохраняя уже выполненное.
+    const replacement = DAILY_QUESTS_POOL.find(q => q.id !== "d_work1" && !player.dailyQuests.includes(q.id) && !player.dailyClaimed.includes(q.id));
+    if (replacement) player.dailyQuests = player.dailyQuests.map(id => id === "d_work1" ? replacement.id : id);
+  }
   if (!player.equipment) player.equipment = {};
   if (player.ap === undefined) player.ap = 0;
   if (player.freePoints === undefined) player.freePoints = 0;
@@ -120,7 +126,7 @@ if (player.dailyProgress.heals === undefined) player.dailyProgress.heals = 0;
 }
 
 function todayKey() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
-function pickDailyQuests() { var sh = DAILY_QUESTS_POOL.slice().sort(function() { return Math.random() - 0.5; }); return sh.slice(0, 3).map(function(q) { return q.id; }); }
+function pickDailyQuests(level = player?.level ?? 0) { var sh = DAILY_QUESTS_POOL.filter(q => level >= WORK_MIN_LEVEL || q.id !== "d_work1").sort(function() { return Math.random() - 0.5; }); return sh.slice(0, 3).map(function(q) { return q.id; }); }
 function checkDailyReset() {
   var today = todayKey();
   if (player.lastDailyReset !== today) {
@@ -175,6 +181,7 @@ var WORK_REWARDS = { short: [5, 10], medium: [13, 20], long: [25, 25] };
 const WORK_HOURS = { short: 4, medium: 6, long: 8 };
 const WORK_WINDOW_MS = 24 * 3600000;
 const WORK_LIMIT_HOURS = 8;
+const WORK_MIN_LEVEL = 3;
 function recentWork(now = Date.now()) {
   if (!Array.isArray(player.workHistory)) {
     const hours = WORK_HOURS[player.workShift];
@@ -203,6 +210,7 @@ function workRewardText(type) {
 }
 function startWork(type) {
   if (player.workShift) { alert("У тебя уже активна смена! Дождись её окончания."); return; }
+  if (player.level < WORK_MIN_LEVEL) { alert("Работа доступна с " + WORK_MIN_LEVEL + "-го уровня."); return; }
   const hours = WORK_HOURS[type];
   if (!Number.isFinite(hours)) return;
   const now = Date.now();

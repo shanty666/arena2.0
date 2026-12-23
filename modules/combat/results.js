@@ -77,7 +77,8 @@ function victory() {
   if (isDuel) gold = Math.floor(gold * PVP_REWARD_MULT);
   if (enemy && enemy.isElite) gold = Math.floor(gold * ELITE_GOLD_MULT);
   var fl = getFatigueLevel();
-  gold = Math.max(1, Math.floor(gold * fl.goldMult));
+  const bonus = player.level === 0 || player.level > 5 ? 0 : player.level <= 2 ? 2 : 3;
+  gold = Math.max(1, Math.floor((gold + bonus) * fl.goldMult));
   player.money += gold;
   
   /* === НАГРАДА ЗА БОССА === */

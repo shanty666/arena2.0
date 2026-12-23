@@ -106,7 +106,7 @@ let workNow=1000;
 Object.assign(game,{Date:{now:()=>workNow},save:noop,renderHome:noop,alert:noop});
 for(const [type,hours,min,max] of [['short',4,5,10],['medium',6,13,20],['long',8,25,25]]){
  for(const [rand,expected] of [[0,min],[.999999,max]]){
-  game.player={money:0,workShift:null,workEndTime:0,dailyProgress:{}};
+  game.player={level:3,money:0,workShift:null,workEndTime:0,dailyProgress:{}};
   game.Math.random=()=>rand;
   game.startWork(type);
   assert.equal(game.player.workEndTime,workNow+hours*3600000);
@@ -125,15 +125,15 @@ console.log('Work: 6 payout bounds, completion, duplicate collection and UI labe
 // Economy 1.0: all real items get the agreed price; repair uses the base value.
 game.Date=Date;
 Object.assign(game,{save:noop,renderHome:noop,renderInv:noop,renderShop:noop,renderEquip:noop,confirm:()=>true});
-const multipliers=[1,1.5,2.5,2.3,1.8,1.8];
+const multipliers=[1,1.5,2.5,2.3,1.8,1.8],adjust=[1,1,1.1,1.15,1.2,1.2];
 for(const item of game.SHOP_TABLE){
- assert.equal(item.price,Math.round(item.basePrice*(multipliers[item.minLvl]??1)));
+ assert.equal(item.price,Math.round(Math.round(item.basePrice*(multipliers[item.minLvl]??1))*(adjust[item.minLvl]??1)));
  const max=game.getMaxDurability(item);
  const inst={id:item.id,dur:0};
  game.player={level:item.minLvl,equipment:{[item.slot]:inst},money:1000};
  for(let lost=0;lost<=max;lost++){
   inst.dur=max-lost;
-  assert.equal(game.getRepairCost(item.slot),Math.ceil(lost*item.basePrice*55/(max*100)));
+  assert.equal(game.getRepairCost(item.slot),Math.ceil(lost*item.basePrice*40/(max*100)));
  }
 }
 for(let level=0;level<=5;level++){
@@ -148,6 +148,18 @@ for(let level=0;level<=5;level++){
 Object.assign(game,{player:null,newStats:{str:4,agi:4,intu:4,end:4},left:0,requestedTab:()=>'home',switchTab:noop,startFakeChat:noop,renderBattleScreen:noop,closeCreateModalForce:noop});
 element('nameInput').value='Test';element('genderInput').value='М';element('ageInput').value='25';
 element('createBtn').onclick();assert.equal(game.player.money,10);
+assert.ok(!game.player.dailyQuests.includes('d_work1'));
+// Preserve two unrelated daily quests and replace only an impossible legacy work task.
+game.player.dailyQuests=['d_work1','d_kill10','d_block20'];
+game.ensureFields();assert.ok(!game.player.dailyQuests.includes('d_work1'));
+assert.equal(game.player.dailyQuests.length,3);assert.ok(game.player.dailyQuests.includes('d_kill10')&&game.player.dailyQuests.includes('d_block20'));
+assert.equal(new Set(game.player.dailyQuests).size,3);
+game.player.dailyQuests=['d_work1','d_kill10','d_block20'];game.player.workShift='long';game.player.workEndTime=Date.now()+1000;
+game.ensureFields();assert.ok(game.player.dailyQuests.includes('d_work1'));
+game.player.workShift=null;game.player.workEndTime=0;game.player.dailyProgress.workShifts=1;
+game.ensureFields();assert.ok(game.player.dailyQuests.includes('d_work1'));
+game.player.dailyProgress.workShifts=0;game.player.dailyClaimed=['d_work1'];game.ensureFields();assert.ok(game.player.dailyQuests.includes('d_work1'));
+game.player.dailyClaimed=[];game.player.dailyQuests=game.pickDailyQuests(0);
 game.claimDailyReward();assert.equal(game.player.money,15);
 game.claimDailyReward();assert.equal(game.player.money,15);
 const t=game.SHOP_TABLE.find(t=>t.minLvl===1&&t.slot==='weapon'&&!t.twoHand&&t.line==='Универсал');
@@ -158,7 +170,7 @@ assert.equal(game.player.inventory[0].id,t.id);
 game.equipItem(0);assert.equal(game.player.equipment.weapon.id,t.id);
 game.player.equipment.weapon.dur=0;
 const beforeRepair=game.player.money;
-game.repairItem('weapon');assert.equal(game.player.money,beforeRepair-Math.ceil(t.basePrice*55/100));
+game.repairItem('weapon');assert.equal(game.player.money,beforeRepair-Math.ceil(t.basePrice*40/100));
 assert.equal(game.player.equipment.weapon.dur,game.getMaxDurability(t));
 game.unequip('weapon');const beforeSale=game.player.money;
 game.sellItem(0);assert.equal(game.player.money,beforeSale+Math.floor(t.price/2));
@@ -189,7 +201,7 @@ console.log('Quest temporary payouts, daily zero XP and duplicate prevention OK'
 const H=3600000,DAY=24*H;
 let capNow=Date.UTC(2026,0,1,20);
 game.Date={now:()=>capNow};game.Math.random=()=>0;
-const freshWork=()=>({money:0,workShift:null,workEndTime:0,workHistory:[],dailyProgress:{}});
+const freshWork=()=>({level:3,money:0,workShift:null,workEndTime:0,workHistory:[],dailyProgress:{}});
 game.player=freshWork();const firstStart=capNow;
 game.startWork('short');assert.equal(game.getWorkQuota().remaining,4);
 capNow+=4*H;game.collectWork();assert.equal(game.player.money,5);
@@ -212,24 +224,41 @@ assert.equal(game.player.money,13);assert.equal(game.getWorkQuota().remaining,2)
 assert.equal(game.getWorkQuota().nextIn,18*H);
 game.startWork('short');assert.equal(game.player.workShift,null);
 // A shift from a previous game version still counts even if collected before rendering.
-game.player={money:0,workShift:'long',workEndTime:capNow,dailyProgress:{}};
+game.player={level:3,money:0,workShift:'long',workEndTime:capNow,dailyProgress:{}};
 game.collectWork();assert.equal(game.player.money,25);assert.equal(game.getWorkQuota().remaining,0);
 game.startWork('short');assert.equal(game.player.workShift,null);
 capNow+=16*H;assert.equal(game.getWorkQuota().remaining,8);
 game.startWork('long');assert.equal(game.player.workShift,'long');
 game.startWork('short');assert.equal(game.player.workShift,'long');
 console.log('Work limit: rolling 24h, 4+4, 6, 8, midnight, reload, legacy shift, UI OK');
+// Work access follows level, while a previously booked legacy shift is still paid.
+for(let level=0;level<3;level++) {
+ game.player={...freshWork(),level};
+ for(const type of ['short','medium','long']){game.startWork(type);assert.equal(game.player.workShift,null);}
+ assert.equal(game.player.workHistory.length,0);
+ game.renderWorkSection();assert.ok(element('workSection').innerHTML.includes('с 3-го уровня'));
+ assert.ok(!element('workSection').innerHTML.includes('work-shift-btn'));
+ for(const roll of [0,.5,.999999]){game.Math.random=()=>roll;assert.ok(!game.pickDailyQuests(level).includes('d_work1'));}
+}
+game.player={...freshWork(),level:2,workShift:'long',workEndTime:capNow};
+game.renderWorkSection();assert.ok(element('workSection').innerHTML.includes('work-collect-btn'));
+game.collectWork();assert.equal(game.player.money,25);game.collectWork();assert.equal(game.player.money,25);
+game.startWork('long');assert.equal(game.player.workShift,null);
+game.player={...freshWork(),level:3};game.renderWorkSection();assert.ok(element('workSection').innerHTML.includes('work-shift-btn'));
+game.startWork('long');assert.equal(game.player.workShift,'long');
+console.log('Work: locked before 3, legacy collection preserved, enabled at 3, daily selection OK');
 
 // Real victory rewards use the new monster odds and current hero level.
 game.Date=Date;mode.training=()=>false;mode.end=noop;mode.mode='location';
 Object.assign(game,{showTotals:noop,pushHistory:noop,renderBattleScreen:noop,renderHome:noop,save:noop,
   getFatigueLevel:()=>({expMult:1,goldMult:1})});
-function lootWin(level,location,elite,roll,bossLevel=null){
+function lootWin(level,location,elite,roll,bossLevel=null,duel=false,fatigueMult=1){
+ game.getFatigueLevel=()=>({expMult:1,goldMult:fatigueMult});
  game.Math.random=()=>roll;
  game.player={level,ap:0,exp:game.XP_TABLE[level][0],name:'Test',str:10,agi:10,intu:10,end:15,
   hp:100,maxHp:100,equipment:{},inventory:[],money:0,wins:0,losses:0,fatigue:0,
   questProgress:{locationKills:{}},dailyProgress:{kills:0,streak:0},materials:{t1:0,t2:0,t3:0}};
- game.currentLocation=location;game.isDuel=false;
+ game.currentLocation=location;game.isDuel=duel;
  game.enemy={level:bossLevel??level,isBoss:bossLevel!==null,isElite:elite,location,name:'Monster'};
  game.combatState={};
  game.victory();
@@ -253,3 +282,13 @@ assert.equal(lootWin(3,'forest',true,0).materials.t2,0);
 assert.equal(lootWin(3,'castle',false,0,3).materials.t3,1);
 assert.equal(lootWin(5,'castle',false,0,3).inventory.length,0);
 console.log('Monster loot: half odds, exact hero level, old weak boss, materials and level 0 OK');
+
+// Victory bonus is added after ordinary PvP/elite multipliers and before fatigue.
+for(const level of [0,1,2,3,4,5,6,13])for(const duel of [false,true])for(const elite of [false,true])for(const mult of [1,.8,.5]){
+ let expected=Math.round(3*(1+level*.5));
+ if(duel)expected=Math.floor(expected*game.PVP_REWARD_MULT);
+ if(elite)expected=Math.floor(expected*game.ELITE_GOLD_MULT);
+ expected=Math.max(1,Math.floor((expected+([0,2,2,3,3,3][level]??0))*mult));
+ assert.equal(lootWin(level,'forest',elite,.999999,null,duel,mult).money,expected);
+}
+console.log('Victory bonus: levels 0–6 and 13, PvP/elite/fatigue boundaries OK');

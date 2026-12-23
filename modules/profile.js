@@ -204,7 +204,7 @@ document.getElementById("createBtn").onclick = function() {
     resetCount: 0, fatigue: 0, lastFatigueTick: Date.now(),
     lastHpRegen: Date.now(), lastDailyReward: 0,
     dailyProgress: { kills: 0, blocks: 0, dodges: 0, streak: 0 },
-    dailyClaimed: [], lastDailyReset: todayKey(), dailyQuests: pickDailyQuests(),
+    dailyClaimed: [], lastDailyReset: todayKey(), dailyQuests: pickDailyQuests(0),
     battleHistory: [],
     workShift: null, workEndTime: 0,
     workHistory: []
