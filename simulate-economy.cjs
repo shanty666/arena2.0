@@ -99,7 +99,7 @@ function run(){
    }
    function claims(){
      for(const q of QUEST_TABLE){if(!player.questsClaimed.includes(q.id)&&getQuestProgress(q)>=q.target){claimQuest(q.id);spend(style);observe();}}
-     for(const qid of player.dailyQuests){const q=DAILY_QUESTS_POOL.find(q=>q.id===qid);if(q&&!player.dailyClaimed.includes(qid)&&getDailyQuestProgress(q)>=q.target){claimDailyQuest(qid);spend(style);observe();}}
+     for(const qid of player.dailyQuests){const q=dailyQuest(qid);if(q&&!player.dailyClaimed.includes(qid)&&getDailyQuestProgress(q)>=q.target){claimDailyQuest(qid);spend(style);observe();}}
    }
    function actions(){spend(style);observe();repair();gear(style);claims();gear(style);observe();}
    for(day=1;day<=cfg.limit&&player.level<6;day++){

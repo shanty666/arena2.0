@@ -20,6 +20,8 @@
 
 ## Остальные системы
 
+- [Квесты 1.0](docs/QUESTS.md) — каталог `data/balance.js`, подбор и смена дня `modules/progress.js`, выдача и получение `modules/quests.js`.
+
 - `index.html` — точка входа. Модули используют общее состояние и порядок загрузки скриптов. Сборка не требуется.
 - `modules/combat/` — бой, `arena.js` — заявки и составы, `data/` — предметы и баланс.
 - `modules/ui/` — общие стили и компоненты. `modules/profile.js`, `modules/home.js`, `life.js`, `side.js` — профиль, паспорт и боковая панель.

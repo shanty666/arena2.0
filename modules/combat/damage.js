@@ -80,7 +80,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   if (Math.random() * 100 < effDodge) {
     if(!exchanges.background && window.pulse)window.pulse(def,"Уворот",0,{type,dual,slot});
     addLog(fighterName(att) + " бьёт в «" + zone + "», но " + fighterName(def) + " <span class='heal'>уклоняется</span>!", "sys");
-    if (def===player) player.dailyProgress.dodges++;
+    if (def===player) { player.dailyProgress.dodges = (player.dailyProgress.dodges || 0) + 1; dailyCombatProgress("defense"); }
     var counterChance = Math.min(25, effDefAgi * 0.3 + (defensiveTypes.includes("knives") ? 5 : 0) + Math.floor(db.counter / 3));
     if (defense.fx===12||Math.random()*100<counterChance) {
       const reply=defense.fx===12;
@@ -189,6 +189,8 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
   }
 
   var blocked = !pierceActive && blocks.indexOf(zone) >= 0;
+  if(isP && dmg>0 && def.hp>0)dailyCombatProgress("hits");
+  if(def===player && (blocked||parried))dailyCombatProgress("defense");
   var label = crit ? "<b>КРИТ</b> " : "";
   if (dual) label = (slot === "weapon" ? "Правая · " : "Левая · ") + label;
   if (blocked) label += crit ? "сквозь блок " : "блок ";

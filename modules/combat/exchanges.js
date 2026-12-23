@@ -153,6 +153,7 @@ const exchanges=(()=>{
    stop();
    if(draw){
     battleRecording=false;pushHistory('draw');player.hp=Math.max(1,Math.floor(player.maxHp*.3));
+    finishDailyBattle('draw');
     const gain=awardBattleXp(.5);if(gain)addLog("+"+gain+" xp за личный вклад.","heal");
     arena13.end();showTotals(gain);enemy=null;skillState=null;combatState={dodgeBoost:0};player.lastHpRegen=now();renderBattleScreen();save();renderHome()
    }else if(ours){player.hp=Math.max(1,player.hp);victory()}else defeat();

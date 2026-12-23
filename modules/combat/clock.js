@@ -26,7 +26,7 @@ function timeoutSkip() {
 
 setInterval(function() {
   if (!player) return;
-  checkDailyReset();
+  if(checkDailyReset() && currentTab==="quests")renderQuests();
   tickHpRegen();
   tickFatigue();
   if (currentTab === "home") renderHome();

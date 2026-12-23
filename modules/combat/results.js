@@ -7,13 +7,41 @@ function battleXpFactor(f) {
  if(diff===1)return Math.min(.2,strength);
  return f.isElite||f.isBoss?Math.min(ELITE_XP_MULT,strength*1.2):strength;
 }
+function dailyCombatProgress(key, amount=1) {
+ if(arena13.mode==="practice" || exchanges.background || !player.dailyProgress || !combatState.xp)return;
+ player.dailyProgress[key]=(player.dailyProgress[key]||0)+amount;
+}
+function finishDailyBattle(result, materialCount=0) {
+ if(!combatState.questActed || !player.dailyProgress || arena13.mode==="practice")return;
+ const p=player.dailyProgress;
+ const inc=key=>p[key]=(p[key]||0)+1;
+ inc("fights");
+ if(p.lastLoss)inc("returned");
+ p.lastLoss=result==="loss";
+ if(["group","chaos"].includes(arena13.mode))inc("team");
+ if(arena13.mode==="chaos")inc("chaos");
+ if(result!=="win")return;
+ inc("wins");
+ if(materialCount>0)p.materials=(p.materials||0)+materialCount;
+ if(!enemy||enemy.level!==player.level||enemy.isBoss)return;
+ if(enemy.location==="forest"){
+  inc("forest");
+  p.forestKinds??=[];
+  if(!p.forestKinds.includes(enemy.name))p.forestKinds.push(enemy.name);
+ }
+ if(enemy.location==="caves")inc("caves");
+ if(enemy.isElite)inc("elite");
+}
 function recordBattleDamage(f,dealt) {
  let r=combatState.xp.get(f);
  if(!r){
   r={hp:f.maxHp,damage:0,factor:battleXpFactor(f)};
   combatState.xp.set(f,r);
  }
+ const before=r.damage;
  r.damage=Math.min(r.hp,r.damage+dealt);
+ if(r.factor>=1 && (f.level??player.level)>=player.level && before<r.hp/2 && r.damage>=r.hp/2)
+  dailyCombatProgress("dignified");
 }
 function awardBattleXp(result) {
  if(!combatState.xp||player.level>=MAX_LEVEL||arena13.mode==="practice")return 0;
@@ -51,6 +79,7 @@ function victory() {
     player.pvpLastFight = Date.now();
     addLog("<span class='epic'>🏆 PvP: победа! Рейтинг +" + ratingDelta + " (всего: " + player.pvpRating + ")</span>", "heal");
   }
+  const materialBefore = player.materials.t1 + player.materials.t2 + player.materials.t3;
   var dropLocations = ["forest", "caves", "graveyard"];
   if (!isDuel && enemy && enemy.location && dropLocations.indexOf(enemy.location) >= 0) {
     if (enemy.isElite) {
@@ -134,6 +163,7 @@ function victory() {
       }
     }
   }
+  finishDailyBattle("win",player.materials.t1+player.materials.t2+player.materials.t3-materialBefore);
   const gain=awardBattleXp(1);
   addLog("+" + gain + " xp, +" + gold + " монет" + (fl.expMult < 1 ? " " + fl.emoji + " (" + fl.name + ")" : "") + ".", "heal");
   arena13.end();
@@ -158,6 +188,7 @@ function defeat() {
     addLog("<span class='epic'>🏆 PvP: поражение. Рейтинг " + PVP_RATING_LOSS + " (всего: " + player.pvpRating + ")</span>", "sys");
   }
 
+  finishDailyBattle("loss");
   const gain=awardBattleXp(.2);
   if(gain)addLog("+"+gain+" xp за личный вклад.", "heal");
   arena13.end();

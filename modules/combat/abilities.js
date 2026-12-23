@@ -11,6 +11,7 @@ function prepareMove(f,action){
       state.next=round+3;
       state.fx=id;
       state.until=round+Number([2,6,10,12,15].includes(id));
+      if(f===player) dailyCombatProgress('skills');
       addLog(fighterName(f)+' · '+TECHNIQUES[id].name,'sys');
     }
   }
@@ -26,11 +27,15 @@ function prepareMove(f,action){
   }
 }
 function resolveMoves(a,b,left=player,right=enemy){
+  if(combatState.xp && player.lastDailyReset && player.lastDailyReset!==todayKey())checkDailyReset();
   if(!skillState && left===player)initSkillState();
   const hpLeft=left.hp,hpRight=right.hp;
   prepareMove(left,a);
   prepareMove(right,b);
-  if(left===player)skillState.selectedSkill=null;
+  if(left===player){
+    skillState.selectedSkill=null;
+    if(a && a.hits.length)combatState.questActed=true;
+  }
   if(a)a.hits=performMove(left,right,a.hits,b?.blocks||[]);
   if(b)b.hits=right.hp>0&&left.hp>0?performMove(right,left,b.hits,a?.blocks||[]):[];
   const remember=()=>rememberExchange(left,right,a,b,hpLeft,hpRight);

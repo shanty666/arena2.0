@@ -180,7 +180,7 @@ console.log('Economy: prices, original repair costs, battle earnings, creation, 
 const permanentMoney={q_kill1:5,q_kill10:15,q_kill50:50,q_kill200:150,q_kill1000:500,q_lvl2:10,q_lvl5:30,q_buy3:5,q_equip3:5,q_forest20:20,q_caves15:35,q_lvl10:2000,q_lvl13:20000,q_graveyard10:300};
 assert.equal(game.QUEST_TABLE.length,14);
 for(const q of game.QUEST_TABLE)assert.equal(q.rewardMoney,permanentMoney[q.id]);
-assert.equal(game.DAILY_QUESTS_POOL.length,12);
+assert.equal(game.DAILY_QUESTS_POOL.length,14);
 for(const q of game.DAILY_QUESTS_POOL){
  assert.ok([1,2].includes(q.rewardMoney));
  assert.equal(q.rewardPct,0);
@@ -292,3 +292,83 @@ for(const level of [0,1,2,3,4,5,6,13])for(const duel of [false,true])for(const e
  assert.equal(lootWin(level,'forest',elite,.999999,null,duel,mult).money,expected);
 }
 console.log('Victory bonus: levels 0–6 and 13, PvP/elite/fatigue boundaries OK');
+
+// Daily quest v1: rotation, eligibility, rewards, legacy save, one replacement, progress.
+game.Math.random=Math.random;
+game.Date=Date;
+game.player={...freshWork(),level:0};
+for (const level of [0,1,2,3,5,13]) {
+  let prev=[];
+  for(let day=0;day<150;day++){
+    const ids=game.pickDailyQuests(level,prev);
+    const qs=ids.map(game.dailyQuest);
+    assert.equal(new Set(ids).size,3);
+    assert.ok(ids.every(id=>!prev.includes(id)));
+    assert.ok(qs.some(q=>q.easy));
+    assert.ok(qs.every(q=>(q.minLevel||0)<=level && !q.requiresSkill));
+    assert.ok(qs.reduce((sum,q)=>sum+q.rewardMoney,0)<=5);
+    prev=ids;
+  }
+}
+game.player={...freshWork(),level:0,dailyProgress:{},dailyQuests:["d_fights2","d_forest2","d_elite1"],dailyClaimed:[],
+  lastDailyReset:game.todayKey(),dailyYesterday:["d_win1","d_defense5","d_chaos1"],exp:0,equipment:{},inventory:[],str:5,agi:5,intu:5,end:5};
+game.renderQuests=noop; game.renderHome=noop;
+game.replaceDailyQuest("d_elite1");
+assert.ok(!game.player.dailyQuests.includes("d_elite1"));
+assert.ok(game.player.dailyReplaced);
+const replaced=[...game.player.dailyQuests];
+game.replaceDailyQuest("d_forest2");
+assert.deepEqual([...game.player.dailyQuests],replaced);
+game.player.dailyProgress={fights:2,wins:99};
+game.claimDailyQuest("d_win1");assert.equal(game.player.money,0);
+game.claimDailyQuest("d_fights2");assert.equal(game.player.money,1);
+game.claimDailyQuest("d_fights2");assert.equal(game.player.money,1);
+const persisted=JSON.parse(JSON.stringify(game.player));game.player=persisted;game.ensureFields();
+assert.deepEqual([...game.player.dailyQuests],replaced);assert.ok(game.player.dailyReplaced);
+game.player.lastDailyReset="2000-1-1";game.checkDailyReset();
+assert.ok(game.player.dailyQuests.every(id=>!replaced.includes(id)));
+assert.equal(game.player.dailyReplaced,false);assert.equal(game.player.dailyClaimed.length,0);
+assert.equal(game.getDailyQuestProgress(game.dailyQuest("d_fights2")),0);
+// Legacy current-day assignment and claim continue unchanged.
+game.player.dailyQuests=["d_kill10","d_buy1","d_work1"];
+game.player.dailyProgress={kills:10,purchases:1,workShifts:1};
+game.player.dailyClaimed=[];game.ensureFields();
+assert.ok(game.player.dailyQuests.includes("d_work1"));
+game.claimDailyQuest("d_buy1");assert.equal(game.player.money,2);
+game.player.lastDailyReset="2000-1-1";game.checkDailyReset();
+assert.ok(game.player.dailyQuests.every(id=>game.DAILY_QUESTS_POOL.some(q=>q.id===id)));
+game.player.dailyProgress={};
+game.player.level=3;
+game.enemy={name:"Волк",level:3,location:"forest",isElite:true};
+game.combatState={questActed:true,xp:new Map(),xpPower:100};
+mode.mode="practice";game.finishDailyBattle("win",1);game.dailyCombatProgress("hits");
+assert.equal(game.player.dailyProgress.fights,undefined);assert.equal(game.player.dailyProgress.hits,undefined);
+mode.mode="group";game.finishDailyBattle("loss");game.finishDailyBattle("win",2);
+assert.equal(game.player.dailyProgress.team,2);
+assert.equal(game.player.dailyProgress.returned,1);
+assert.equal(game.player.dailyProgress.elite,1);
+assert.equal(game.player.dailyProgress.materials,2);
+game.finishDailyBattle("win");assert.equal(game.getDailyQuestProgress(game.dailyQuest("d_forest3")),1);
+game.enemy.name="Кабан";game.finishDailyBattle("win");assert.equal(game.getDailyQuestProgress(game.dailyQuest("d_forest3")),2);
+mode.mode="chaos";game.finishDailyBattle("draw");assert.equal(game.player.dailyProgress.chaos,1);
+game.combatState.questActed=false;game.finishDailyBattle("win",2);assert.equal(game.player.dailyProgress.materials,2);
+game.combatState.questActed=true;game.dailyCombatProgress("hits",5);assert.equal(game.getDailyQuestProgress(game.dailyQuest("d_hits5")),5);
+console.log("Daily quests v1: 900 rotations, level gates, reward cap, replacement/reload, legacy claims, real battle counters OK");
+{
+const oldQuestPower=game.battlePower;
+game.battlePower=f=>f.power;
+game.player.power=100;game.player.level=3;game.player.dailyProgress={};
+game.combatState={questActed:true,xp:new Map(),xpPower:100};
+const equal={power:100,level:3,maxHp:100},weak={power:50,level:3,maxHp:100};
+game.recordBattleDamage(weak,100);assert.equal(game.getDailyQuestProgress(game.dailyQuest("d_dignified")),0);
+game.recordBattleDamage(equal,49);assert.equal(game.getDailyQuestProgress(game.dailyQuest("d_dignified")),0);
+game.recordBattleDamage(equal,1);assert.equal(game.getDailyQuestProgress(game.dailyQuest("d_dignified")),1);
+game.recordBattleDamage(equal,50);assert.equal(game.getDailyQuestProgress(game.dailyQuest("d_dignified")),1);
+game.battlePower=oldQuestPower;
+const {level,stats,deck,gear,auto}=paths.find(p=>p.level>=2&&p.deck.length);
+game.player={level,...stats,autoEnd:auto,ap:0,equipment:{},inventory:[],moves:deck,dailyProgress:{}};
+for(const [slot,id] of Object.entries(gear))game.player.equipment[slot]=game.makeItemInstance(id);
+assert.ok(game.dailyCandidates(level).some(q=>q.id==="d_skill2"));
+game.player.moves=[];assert.ok(!game.dailyCandidates(level).some(q=>q.id==="d_skill2"));
+console.log("Daily quests: equal-strength personal damage threshold and technique eligibility OK");
+}

@@ -193,7 +193,7 @@ var QUEST_TABLE = [
   { id: "q_graveyard10", name: "Охотник на нежить", desc: "Победи 10 противников на Кладбище.", type: "locationKills", location: "graveyard", target: 10, rewardMoney: 300, rewardPct: 10 }
 ];
 
-var DAILY_QUESTS_POOL = [
+var LEGACY_DAILY_QUESTS_POOL = [
   { id: "d_kill10", name: "Утренняя разминка", desc: "Победи 10 противников за день.", target: 10, rewardMoney: 1, rewardPct: 0 },
   { id: "d_kill25", name: "Активный день", desc: "Победи 25 противников за день.", target: 25, rewardMoney: 2, rewardPct: 0 },
   { id: "d_kill50", name: "Марафон бойца", desc: "Победи 50 противников за день.", target: 50, rewardMoney: 2, rewardPct: 0 },
@@ -207,6 +207,28 @@ var DAILY_QUESTS_POOL = [
   { id: "d_crit10", name: "Мастер крита", desc: "Нанеси 10 критических ударов за день.", target: 10, rewardMoney: 1, rewardPct: 0 },
   { id: "d_heal3", name: "Целитель", desc: "Вылечись 3 раза за день (зельем или у доктора).", target: 3, rewardMoney: 1, rewardPct: 0 }
 ];
+
+// Ежедневки 1.0. Старые задания доступны только до смены дня в существующих сохранениях.
+var DAILY_QUESTS_POOL = [
+  {id:"d_fights2",name:"Разминка",desc:"Заверши 2 боя с личным участием (не тренировки).",key:"fights",target:2,rewardMoney:1,easy:true},
+  {id:"d_win1",name:"Первый успех",desc:"Одержи 1 победу с личным участием.",key:"wins",target:1,rewardMoney:1,easy:true},
+  {id:"d_team1",name:"Плечом к плечу",desc:"Прими активное участие в командном бою.",key:"team",target:1,rewardMoney:2},
+  {id:"d_hits5",name:"Меткий удар",desc:"Нанеси 5 успешных ударов.",key:"hits",target:5,rewardMoney:1,easy:true},
+  {id:"d_defense5",name:"Крепкая защита",desc:"Выполни суммарно 5 блоков, уворотов или парирований.",key:"defense",target:5,rewardMoney:1,easy:true},
+  {id:"d_dignified",name:"Достойный соперник",desc:"Лично сними половину максимального HP равного или сильного соперника.",key:"dignified",target:1,rewardMoney:2},
+  {id:"d_forest2",name:"Лесная охота",desc:"Победи 2 зверей своего уровня в лесу.",key:"forest",target:2,rewardMoney:2},
+  {id:"d_material1",name:"Трофейщик",desc:"Добудь 1 материал с монстра.",key:"materials",target:1,rewardMoney:1},
+  {id:"d_return",name:"Не отступать",desc:"Заверши следующий бой после поражения за этот день.",key:"returned",target:1,rewardMoney:1},
+  {id:"d_skill2",name:"Боевая сноровка",desc:"Активируй 2 доступных боевых приёма в обычном бою.",key:"skills",target:2,rewardMoney:1,minLevel:2,requiresSkill:true},
+  {id:"d_chaos1",name:"Вызов судьбе",desc:"Прими активное участие в хаотическом бою.",key:"chaos",target:1,rewardMoney:2},
+  {id:"d_forest3",name:"Хозяин леса",desc:"Победи 3 разных зверей своего уровня в лесу.",key:"forestKinds",target:3,rewardMoney:2},
+  {id:"d_caves2",name:"Тайны пещер",desc:"Победи 2 пещерных монстров своего уровня.",key:"caves",target:2,rewardMoney:2,minLevel:3},
+  {id:"d_elite1",name:"Опасная добыча",desc:"Победи элитного монстра своего уровня.",key:"elite",target:1,rewardMoney:2,rare:true}
+].map(q=>({...q,rewardPct:0}));
+
+function dailyQuest(id) {
+  return DAILY_QUESTS_POOL.find(q=>q.id===id) || LEGACY_DAILY_QUESTS_POOL.find(q=>q.id===id);
+}
 
 /* === PVP === */
 var PVP_REWARD_MULT = 1.5;

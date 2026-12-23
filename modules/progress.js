@@ -45,7 +45,7 @@ if (player.dailyProgress.heals === undefined) player.dailyProgress.heals = 0;
   else if (player.level < WORK_MIN_LEVEL && !player.workShift && !player.dailyProgress.workShifts &&
       player.dailyQuests.includes("d_work1") && !player.dailyClaimed.includes("d_work1")) {
     // Не оставляем недоступное задание в старом сохранении, сохраняя уже выполненное.
-    const replacement = DAILY_QUESTS_POOL.find(q => q.id !== "d_work1" && !player.dailyQuests.includes(q.id) && !player.dailyClaimed.includes(q.id));
+    const replacement = dailyCandidates(player.level).find(q => q.rewardMoney === 1 && !player.dailyQuests.includes(q.id) && !player.dailyClaimed.includes(q.id));
     if (replacement) player.dailyQuests = player.dailyQuests.map(id => id === "d_work1" ? replacement.id : id);
   }
   if (!player.equipment) player.equipment = {};
@@ -126,15 +126,32 @@ if (player.dailyProgress.heals === undefined) player.dailyProgress.heals = 0;
 }
 
 function todayKey() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
-function pickDailyQuests(level = player?.level ?? 0) { var sh = DAILY_QUESTS_POOL.filter(q => level >= WORK_MIN_LEVEL || q.id !== "d_work1").sort(function() { return Math.random() - 0.5; }); return sh.slice(0, 3).map(function(q) { return q.id; }); }
+function dailyCandidates(level, previous = []) {
+  return DAILY_QUESTS_POOL.filter(q=>level >= (q.minLevel||0) && !previous.includes(q.id) &&
+    (!q.requiresSkill || (player?.level===level && moveDeck(player).length>0)));
+}
+function dailyPick(pool) { return pool[Math.floor(Math.random()*pool.length)]; }
+function pickDailyQuests(level = player?.level ?? 0, previous = []) {
+  const pool = dailyCandidates(level, previous);
+  const easy = dailyPick(pool.filter(q=>q.easy));
+  const result = [easy.id];
+  const elite = pool.find(q=>q.rare);
+  if(elite && Math.random()<.1) result.push(elite.id);
+  while(result.length<3) result.push(dailyPick(pool.filter(q=>!q.rare&&!result.includes(q.id))).id);
+  return result;
+}
 function checkDailyReset() {
   var today = todayKey();
   if (player.lastDailyReset !== today) {
     player.lastDailyReset = today;
     player.dailyProgress = { kills: 0, blocks: 0, dodges: 0, streak: 0, duelWins: 0, upgrades: 0, workShifts: 0, purchases: 0, crits: 0, heals: 0 };
     player.dailyClaimed = [];
-    player.dailyQuests = pickDailyQuests();
+    player.dailyYesterday = player.dailyQuests || [];
+    player.dailyReplaced = false;
+    player.dailyQuests = pickDailyQuests(player.level, player.dailyYesterday);
     addLog("<span class='heal'>📅 Новый день! Ежедневные квесты обновлены.</span>", "sys");
+    save();
+    return true;
   }
 }
 function timeTillMidnight() {

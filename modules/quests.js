@@ -10,6 +10,10 @@ function getQuestProgress(q) {
   }
 }
 function getDailyQuestProgress(q) {
+  if(q.key) {
+    const value = player.dailyProgress[q.key];
+    return Array.isArray(value)?value.length:(value||0);
+  }
   switch (q.id) {
     case "d_kill10": case "d_kill25": case "d_kill50": return player.dailyProgress.kills || 0;
     case "d_noLose10": return player.dailyProgress.streak || 0;
@@ -28,7 +32,7 @@ function updateQuestBadge() {
   var count = 0;
   QUEST_TABLE.forEach(function(q) { if (player.questsClaimed.indexOf(q.id) < 0 && getQuestProgress(q) >= q.target) count++; });
   if (player.dailyQuests) player.dailyQuests.forEach(function(qid) {
-    var q = DAILY_QUESTS_POOL.find(function(x) { return x.id === qid; });
+    var q = dailyQuest(qid);
     if (q && player.dailyClaimed.indexOf(qid) < 0 && getDailyQuestProgress(q) >= q.target) count++;
   });
   var badge = document.getElementById("questBadge");
@@ -45,7 +49,7 @@ function renderQuests() {
 
   var dailyActive = [];
   player.dailyQuests.forEach(function(qid) {
-    var q = DAILY_QUESTS_POOL.find(function(x) { return x.id === qid; });
+    var q = dailyQuest(qid);
     if (!q) return;
     var p = getDailyQuestProgress(q);
     if (player.dailyClaimed.indexOf(q.id) < 0) dailyActive.push({ q: q, p: p, done: p >= q.target });
@@ -68,6 +72,7 @@ function renderQuests() {
     var div = document.createElement("div");
     div.className = "quest daily" + (dq.done ? " done" : "");
     var h = "<div class='quest-title'>" + q.name + "</div><div class='quest-desc'>" + q.desc + "</div><div class='quest-reward'>Награда: " + q.rewardMoney + " монет" + (q.rewardPct > 0 ? ", " + q.rewardPct + "% опыта уровня" : "") + "</div><div class='quest-progress-bar'><div class='" + (dq.done ? "full" : "") + "' style='width:" + pct + "%'></div></div><div class='quest-progress-text'>" + c + " / " + q.target + "</div>";
+    if (!dq.done && !player.dailyReplaced && q.key) h += "<button onclick='replaceDailyQuest(\""+q.id+"\")'>Заменить (1 раз в день)</button>";
     if (dq.done) h += "<button onclick='claimDailyQuest(\"" + q.id + "\")' style='margin-top:6px;background:#eed7a9;border-color:#16604d;color:#16604d;'>Забрать награду</button>";
     div.innerHTML = h;
     dList.appendChild(div);
@@ -151,10 +156,23 @@ function claimQuest(qid) {
   if (exp > 0 && player.level < MAX_LEVEL) { player.exp += exp; checkProgress(); }
   save(); renderQuests(); renderHome();
 }
+function replaceDailyQuest(qid) {
+  ensureFields(); checkDailyReset();
+  const q=dailyQuest(qid);
+  if(!q?.key || player.dailyReplaced || !player.dailyQuests.includes(qid) ||
+     player.dailyClaimed.includes(qid) || getDailyQuestProgress(q)>=q.target) return;
+  const pool=dailyCandidates(player.level, [...(player.dailyYesterday||[]), ...player.dailyQuests])
+    .filter(x=>!x.rare && x.rewardMoney<=q.rewardMoney);
+  if(!pool.length) { alert("Нет другого доступного задания с такой наградой."); return; }
+  const next=dailyPick(pool);
+  player.dailyQuests=player.dailyQuests.map(id=>id===qid?next.id:id);
+  player.dailyReplaced=true;
+  save(); renderQuests();
+}
 function claimDailyQuest(qid) {
-  ensureFields();
-  var q = DAILY_QUESTS_POOL.find(function(x) { return x.id === qid; });
-  if (!q || player.dailyClaimed.indexOf(qid) >= 0 || getDailyQuestProgress(q) < q.target) return;
+  ensureFields(); checkDailyReset();
+  var q = dailyQuest(qid);
+  if (!q || !player.dailyQuests.includes(qid) || player.dailyClaimed.indexOf(qid) >= 0 || getDailyQuestProgress(q) < q.target) return;
   player.dailyClaimed.push(qid);
   player.money += q.rewardMoney;
   var exp = questExp(q);
