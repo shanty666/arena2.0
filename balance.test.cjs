@@ -372,3 +372,31 @@ assert.ok(game.dailyCandidates(level).some(q=>q.id==="d_skill2"));
 game.player.moves=[];assert.ok(!game.dailyCandidates(level).some(q=>q.id==="d_skill2"));
 console.log("Daily quests: equal-strength personal damage threshold and technique eligibility OK");
 }
+
+// City introduction: optional, ordered, persistent and once per hero.
+{
+ const before=game.player.money=10;
+ game.player.cityIntroStep=undefined;game.player.exp=0;
+ game.currentTab="quests";game.enemy=null;
+ game.renderHome=noop;game.renderQuests=noop;game.updateQuestBadge=noop;
+ assert.equal(game.cityIntroStep(),0);
+ assert.equal(game.advanceCityIntro("hall"),false);
+ game.claimCityIntro();assert.equal(game.player.money,before);
+ const route=["start","hall","try","forge","arena","gates","return"];
+ for(let i=0;i<route.length;i++){
+   assert.equal(game.advanceCityIntro(route[(i+1)%route.length]),false);
+   assert.equal(game.advanceCityIntro(route[i]),true);
+   assert.equal(game.cityIntroStep(),i+1);
+   assert.equal(game.advanceCityIntro(route[i]),false);
+   game.player=JSON.parse(JSON.stringify(game.player));
+   assert.equal(game.cityIntroStep(),i+1);
+   assert.equal(game.player.money,before);
+ }
+ game.currentTab="city";game.claimCityIntro();assert.equal(game.player.money,before);
+ game.currentTab="quests";game.claimCityIntro();assert.equal(game.player.money,13);
+ assert.equal(game.player.exp,0);assert.equal(game.cityIntroStep(),8);
+ game.player=JSON.parse(JSON.stringify(game.player));
+ game.claimCityIntro();assert.equal(game.player.money,13);
+ assert.equal(game.advanceCityIntro("start"),false);
+}
+console.log("New resident: ordered route, persisted steps, no premature or duplicate payment, zero XP OK");

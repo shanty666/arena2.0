@@ -239,6 +239,10 @@ function switchTab(tab,outside=false) {
   document.querySelectorAll("#game > .panel").forEach(function(p) { p.classList.add("hidden"); });
   document.getElementById(tab).classList.remove("hidden");
   renderTab();
+  if(tab==="city")renderCityIntroHint();
+  if(tab==="quests")advanceCityIntro("return");
+  if(tab==="forge")advanceCityIntro("forge");
+  if(tab==="fight"&&!enemy)advanceCityIntro(currentLocation==="arena"?"arena":"gates");
 }
 function switchQuestTab(tab) {
   currentQuestTab = tab;

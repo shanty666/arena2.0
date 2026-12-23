@@ -6,6 +6,7 @@ const pop=(h,html)=>{ $('pop').innerHTML='<h3>'+esc(h)+'</h3>'+html;if(!$('popup
 const toast=document.createElement('output');toast.id='notice';document.body.append(toast);
 let timer;
 function tell(msg,ok=true){toast.textContent=msg;toast.className=ok?'yes':'no';clearTimeout(timer);timer=setTimeout(()=>toast.className='',3100)}
+window.questNotice=tell;
 const canvas=$('weather'),ctx=canvas.getContext('2d');
 canvas.width=1800;canvas.height=600;
 const still=$('still'),sky=$('skyMode'),season=$('season');
@@ -318,7 +319,8 @@ document.addEventListener('click',e=>{
  const eq={...player.equipment};if(d.twoHand)delete eq.shield;
  if(d.slot==='shield'&&eq.weapon&&getTemplate(eq.weapon.id).twoHand)delete eq.weapon;
  eq[d.slot==='ring1'&&eq.ring1&&!eq.ring2?'ring2':d.slot]=makeItemInstance(d.id);
- pop('Примерка · '+d.name,fitting(eq)+'<p>'+esc(bonusText(d.bonus))+' · '+d.price+' монет</p><small>Пробный комплект. Вещи и монеты сохранены.</small>')
+ pop('Примерка · '+d.name,fitting(eq)+'<p>'+esc(bonusText(d.bonus))+' · '+d.price+' монет</p><small>Пробный комплект. Вещи и монеты сохранены.</small>');
+ if(currentTab==='shop')advanceCityIntro('try');
 });
 function face(n){
  const mouths=['M7 14Q12 21 17 14','M6 14Q12 24 18 14Z','M7 18Q12 12 17 18','M7 15Q12 19 17 14','M10 17A2 3 0 1 1 14 17A2 3 0 1 1 10 17','M8 16H16'];

@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css?v=polish1"><link rel="stylesheet" href="side.css?v=visual1"><link rel="stylesheet" href="bag.css?v=polish1"><link rel="stylesheet" href="life.css?v=polish1"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=polish1"><link rel="stylesheet" href="modules/ui/components.css"><link rel="stylesheet" href="modules/ui/theme.css"><link rel="stylesheet" href="shop-book.css?v=polish1"><link rel="stylesheet" href="forge.css?v=1"><link rel="stylesheet" href="modules/combat/effects.css?v=1"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css?v=cityintro1"><link rel="stylesheet" href="side.css?v=visual1"><link rel="stylesheet" href="bag.css?v=polish1"><link rel="stylesheet" href="life.css?v=polish1"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=polish1"><link rel="stylesheet" href="modules/ui/components.css"><link rel="stylesheet" href="modules/ui/theme.css"><link rel="stylesheet" href="shop-book.css?v=polish1"><link rel="stylesheet" href="forge.css?v=1"><link rel="stylesheet" href="modules/combat/effects.css?v=1"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -106,7 +106,7 @@
 </div></div><nav id="cityShortcuts" aria-label="Быстрые переходы по городу">
 <button onclick="document.querySelector('#square .arena').click()">Арена</button><button onclick="document.querySelector('#square .palace').click()">Замок</button><button onclick="document.getElementById('council').click()">Ратуша</button>
 <button onclick="document.querySelector('#square .smith').click()">Кузница</button><button onclick="document.querySelector('#square .bazaar').click()">Торговые ряды</button><button onclick="document.getElementById('gates').click()">Ворота</button>
-</nav></div><div id="home" class="panel">
+</nav><button id="cityIntroHint" hidden onclick="switchTab('quests')"></button></div><div id="home" class="panel">
     <h2>Паспорт игрока</h2><div id="portrait"></div>
     <div id="dossier"><div id="homeInfo"></div><div id="resetSection"></div><div id="workshopSection"></div></div>
     <div id="dailyRewardSection"></div>
@@ -153,6 +153,7 @@
 
     <div id="quests" class="panel hidden">
     <h2>Квесты</h2>
+    <section id="cityIntroQuest" hidden aria-label="Сюжетное поручение"></section>
 
     <div class="quest-tabs">
       <div class="quest-tab active" data-quest-tab="daily" onclick="switchQuestTab('daily')"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 5h3V2h2v3h8V2h2v3h3v17H3Zm2 5v10h14V10Zm2 2h3v3H7Zm5 0h3v3h-3Z"/></svg>Ежедневные</div>
@@ -324,15 +325,15 @@
 <script src="modules/combat/abilities.js?v=daily1"></script>
 <script src="modules/progress.js?v=daily1"></script>
 <script src="modules/combat/clock.js?v=daily1"></script>
-<script src="modules/profile.js?v=polish1"></script>
+<script src="modules/profile.js?v=cityintro1"></script>
 <script src="modules/equipment.js?v=bb10"></script>
 <script src="modules/bots/power.js?v=1"></script>
 <script src="modules/bots/generator.js?v=bot4"></script>
 <script src="modules/bots/matchmaking.js?v=bot5"></script>
 <script src="modules/combat/view.js?v=bb10"></script>
 <script src="modules/home.js?v=polish1"></script>
-<script src="modules/forge.js?v=bb10"></script>
-<script src="modules/quests.js?v=daily1"></script>
+<script src="modules/forge.js?v=cityintro1"></script>
+<script src="modules/quests.js?v=cityintro1"></script>
 <script src="modules/shop.js?v=polish1"></script>
 <script src="modules/inventory.js?v=bb10"></script>
 <script src="modules/combat/opponents.js?v=mob1"></script>
@@ -406,4 +407,4 @@
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="town.js?v=court"></script><script src="side.js?v=polish1"></script><script src="life.js?v=bb10"></script><script src="modules/combat/effects.js?v=bb10"></script></body></html>
+<script src="town.js?v=cityintro1"></script><script src="side.js?v=polish1"></script><script src="life.js?v=cityintro1"></script><script src="modules/combat/effects.js?v=bb10"></script></body></html>

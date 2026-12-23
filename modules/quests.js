@@ -1,4 +1,67 @@
 "use strict";
+const CITY_INTRO_REWARD=3;
+const CITY_INTRO_STEPS=[
+  {event:"start",name:"Замок",text:"Управляющий замком: «Добро пожаловать! Прежде чем отправляться в бой, познакомьтесь с нашим городом.»"},
+  {event:"hall",name:"Ратуша",text:"Загляните в ратушу и почитайте городские вести.",target:"#council"},
+  {event:"try",name:"Торговые ряды",text:"Осмотрите оружие или доспехи и примерьте любую вещь. Покупать ничего не нужно.",target:"#square .bazaar"},
+  {event:"forge",name:"Кузница",text:"Посетите кузнеца. Здесь чинят снаряжение и улучшают вещи.",target:"#square .smith"},
+  {event:"arena",name:"Арена",text:"Посмотрите, какие виды боёв доступны на арене. Вступать в бой необязательно.",target:"#square .arena"},
+  {event:"gates",name:"Городские ворота",text:"Выйдите к воротам и осмотрите список загородных локаций. Не нужно нападать на зверей.",target:"#gates"},
+  {event:"return",name:"Возвращение в замок",text:"Управляющий ждёт вашего возвращения. Зайдите в замок за наградой.",target:"#square .palace"}
+];
+function cityIntroStep(){
+  const n=player?.cityIntroStep;
+  return Number.isInteger(n)&&n>=0&&n<=CITY_INTRO_STEPS.length+1?n:0;
+}
+function advanceCityIntro(event){
+  const step=cityIntroStep();
+  if(!player||enemy||CITY_INTRO_STEPS[step]?.event!==event)return false;
+  player.cityIntroStep=step+1;
+  save();
+  renderCityIntro();
+  updateQuestBadge();
+  window.questNotice?.("Новый житель · "+(step+1)+"/"+CITY_INTRO_STEPS.length);
+  return true;
+}
+function openCityIntroTarget(){
+  if(!player||enemy||currentTab!=="quests")return;
+  const step=CITY_INTRO_STEPS[cityIntroStep()];
+  if(!step)return;
+  if(step.event==="start"){advanceCityIntro("start");return;}
+  switchTab("city");
+  document.querySelector(step.target)?.click();
+}
+function claimCityIntro(){
+  if(!player||enemy||currentTab!=="quests"||cityIntroStep()!==CITY_INTRO_STEPS.length)return;
+  player.cityIntroStep=CITY_INTRO_STEPS.length+1;
+  player.money+=CITY_INTRO_REWARD;
+  save();renderQuests();renderHome();
+}
+function renderCityIntroHint(){
+  const hint=document.getElementById("cityIntroHint");
+  if(!hint||!player)return;
+  const step=cityIntroStep(),n=CITY_INTRO_STEPS.length;
+  hint.hidden=step>n;
+  hint.textContent="Новый житель · "+Math.min(step,n)+"/"+n+" · "+(CITY_INTRO_STEPS[step]?.name||"Награда");
+}
+function renderCityIntro(){
+  renderCityIntroHint();
+  const box=document.getElementById("cityIntroQuest");
+  if(!box||!player)return;
+  const step=cityIntroStep(),n=CITY_INTRO_STEPS.length,done=step===n;
+  box.hidden=step>n;
+  if(box.hidden){box.innerHTML="";return;}
+  const next=CITY_INTRO_STEPS[step];
+  box.innerHTML='<article class="quest'+(done?' done':'')+'"><div class="quest-title">Сюжет · Новый житель</div>'+
+    '<p class="quest-desc">'+(done?'Управляющий замком: «Теперь вы знаете наш город. Пусть он станет вашим домом!»':next.text)+'</p>'+
+    '<div class="quest-reward">Разовая награда: '+CITY_INTRO_REWARD+' серебра</div>'+
+    '<div class="quest-progress-bar" role="progressbar" aria-label="Знакомство с городом" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+step+'"><div class="'+(done?'full':'')+'" style="width:'+Math.floor(step/n*100)+'%"></div></div>'+
+    '<div class="quest-progress-text">'+step+' / '+n+(done?' · Завершено':' · Далее: '+next.name)+'</div>'+
+    '<button id="cityIntroAction" onclick="'+(done?'claimCityIntro()':'openCityIntroTarget()')+'">'+
+      (done?'Забрать награду':step===0?'Начать знакомство':'Перейти: '+next.name)+'</button>'+
+    '<details><summary>Маршрут</summary><ol>'+CITY_INTRO_STEPS.map((s,i)=>'<li>'+(i<step?'✓ ':'')+s.name+'</li>').join('')+'</ol></details></article>';
+}
+
 function getQuestProgress(q) {
   switch (q.type) {
     case "kills": return player.wins || 0;
@@ -29,7 +92,7 @@ function getDailyQuestProgress(q) {
   }
 }
 function updateQuestBadge() {
-  var count = 0;
+  var count = cityIntroStep()===CITY_INTRO_STEPS.length?1:0;
   QUEST_TABLE.forEach(function(q) { if (player.questsClaimed.indexOf(q.id) < 0 && getQuestProgress(q) >= q.target) count++; });
   if (player.dailyQuests) player.dailyQuests.forEach(function(qid) {
     var q = dailyQuest(qid);
@@ -41,6 +104,7 @@ function updateQuestBadge() {
 function renderQuests() {
   ensureFields();
   checkDailyReset();
+  renderCityIntro();
 
   document.getElementById("dailyResetTime").textContent = timeTillMidnight();
 
@@ -113,6 +177,7 @@ function renderQuests() {
   var mainActive = [];
   var locationActive = [];
   var completed = [];
+  if(cityIntroStep()>CITY_INTRO_STEPS.length)completed.push({name:"Новый житель",rewardMoney:CITY_INTRO_REWARD,rewardPct:0});
 
   QUEST_TABLE.forEach(function(q) {
     if (player.questsClaimed.indexOf(q.id) >= 0) {

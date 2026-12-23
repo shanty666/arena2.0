@@ -72,3 +72,8 @@ body #game .tabs[aria-label],body #game div.tabs:not(.hidden){display:grid!impor
  #game #cityShortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px 3px}
  #game #cityShortcuts button{margin:0;padding:5px 2px;font-size:13px;min-height:36px}
 }
+
+#cityIntroHint:not([hidden]){display:block;width:100%;margin:3px 0;padding:5px 8px;line-height:1.2;font-size:13px}
+#cityIntroHint[hidden],#cityIntroQuest[hidden]{display:none!important}
+#cityIntroQuest details{margin-top:5px;font-size:13px}
+#cityIntroQuest details ol{margin:5px 0;padding-left:22px}
