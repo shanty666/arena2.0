@@ -68,6 +68,7 @@ var turnDeadline = 0;
 
 function updateFolio(){
   if(!player)return;
+  window.updateLobbyHero?.();
   document.getElementById("folio").innerHTML='<b>'+esc(player.name)+' ['+player.level+']</b><span id="life" style="--pct:'+Math.max(0,100*player.hp/player.maxHp)+'%">'+player.hp+' / '+player.maxHp+'</span><b title="Монеты">🪙 '+Number(player.money).toLocaleString('ru')+'</b>';
 }
 function save() { if (player) player.xpVersion = 2; updateFolio(); localStorage.setItem("book_classic_save", JSON.stringify(arena13.saved())); }

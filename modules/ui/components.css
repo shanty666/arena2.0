@@ -136,3 +136,69 @@ body:has(#fight.solo:not(.hidden)) #crown button:not(#leave):before{content:'⚙
 }
 @media(max-width:1099px){body:has(#fight:is(.solo,.multi):not(.hidden)) #crown .prefsText{display:none}}
 @media(max-width:1099px){#game #fight.solo .battle-grid :is(#pSide,#eSide){min-height:clamp(148px,28dvh,320px)!important;height:clamp(148px,28dvh,320px)!important;max-height:clamp(148px,28dvh,320px)!important}}
+
+/* Заявки до начала боя. Боевой экран и обычная панорама не затронуты. */
+#arenaModes,#arenaLobbyHero{display:none}
+#game:has(#fight.lobby18:not(.hidden)) #arenaModes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:3px;border:3px double #956736;background:#f4dfbb;border-radius:4px}
+#game #arenaModes button{margin:0;min-height:38px;white-space:nowrap;padding:8px 10px!important;border:1px solid #502e12!important;border-radius:5px!important;box-shadow:var(--frame)!important;background:var(--gold-cream)!important;color:#631c0d!important;font:bold 17px Georgia!important;text-shadow:0 1px #fffbee!important}
+#game #arenaModes button[aria-pressed=true]{background:var(--gold-red)!important;color:#fff4d5!important;text-shadow:1px 1px 2px #351708!important}
+#game #fight.lobby18:not(.hidden){display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none}
+#game #fight.lobby18 :is(.battle-grid,#score15,#teams15,#sheet15),#game #fight.lobby18>h2,#game #fight.lobby18>h3,#game #fight.lobby18>#log{display:none!important}
+#game #fight.lobby18:not(.in-round) #locationTabs:not(.outside){flex:1 1 0;display:block!important;order:0;padding:6px;min-height:0;overflow-y:auto!important;width:100%;max-height:none;margin:0}
+#game #fight.lobby18 .register{font:17px Georgia;width:100%}
+#game #fight.lobby18 .register>header{font:bold 20px Georgia;padding:5px 9px;border-radius:3px;position:sticky;top:0;z-index:5;min-height:47px}
+#game #fight.lobby18 .requestActions{display:flex;gap:8px;align-items:center}
+#game #fight.lobby18 .register .requestActions button{font:bold 15px Georgia!important;padding:7px 16px!important;margin:0}
+#game #fight.lobby18 .requestCount{margin-left:auto;font:bold 15px Georgia;color:#795939}
+#game #fight.lobby18 .register .filters{padding:5px 0;margin:6px 0}
+#game #fight.lobby18 .register .filters button{font-size:15px!important;min-width:83px}
+#game #fight.lobby18 .register article{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;margin:5px 0 8px;min-height:89px}
+#game #fight.lobby18 .register article header{grid-column:1/-1;font-size:17px;padding:8px 12px}
+#game #fight.lobby18 .register article .band{min-height:43px;gap:12px;padding:7px 12px;font-size:16px;background:#ffe8d980;justify-content:space-between}
+#game #fight.lobby18 .register article .band.blue{background:#e2ebf280;border-left:1px solid #c1a577}
+#game #fight.lobby18 .register article .band.pool{grid-column:1/-1;background:none}
+#game #fight.lobby18 .register article .band span{flex:1;min-width:0;font-size:14px}
+#game #fight.lobby18 .register article .band strong{white-space:nowrap}
+#game #fight.lobby18 .register article small,#game #fight.lobby18 .register article>p{grid-column:1/-1;padding:5px 12px;font-size:13px;border-top:1px solid #dfbf8a}
+#game #fight.lobby18 .register article [data-join]{font-size:15px!important;padding:6px 13px!important}
+#game #fight.lobby18 .register .hint{font:14px Georgia;padding:6px;color:#795939}
+#game #fight.lobby18 #locationTabs::-webkit-scrollbar{width:11px}
+#game #fight.lobby18 #locationTabs::-webkit-scrollbar-track{background:#e8d0a6}
+#game #fight.lobby18 #locationTabs::-webkit-scrollbar-thumb{background:#bc9659;border:2px solid #e8d0a6;border-radius:4px}
+@media(min-width:1100px){
+ body #game:has(#fight.lobby18:not(.hidden)){display:grid!important;grid-template-columns:minmax(0,4fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:4px;height:var(--boxH);min-height:var(--boxH);overflow:hidden;align-items:stretch}
+ body #game:has(#fight.lobby18:not(.hidden))>.tabs:not(.hidden){grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #game:has(#fight.lobby18:not(.hidden)) #arenaModes{grid-column:1/-1;grid-row:3}
+ #game #fight.lobby18:not(.hidden){grid-column:1;grid-row:4;height:100%;min-height:0;overflow:hidden}
+ #game:has(#fight.lobby18:not(.hidden)) #rail{grid-column:2;grid-row:4;display:flex;flex-direction:column;align-self:stretch;height:100%;min-height:0;overflow:hidden}
+ #game:has(#fight.lobby18:not(.hidden)) #rail>#log,#game:has(#fight.lobby18:not(.hidden)) #rail>#logFilters,#game:has(#fight.lobby18:not(.hidden)) #rail>h3{display:none!important}
+ #game:has(#fight.lobby18:not(.hidden)) #arenaLobbyHero{display:block;flex:none;border:3px double #936535;border-radius:4px;overflow:hidden;background:#fff0d3}
+ #arenaLobbyHero>header{background:var(--gold-blue);color:#fff3dc;border:3px double #e1af55;padding:7px;font:bold 18px Georgia}
+ #arenaLobbyHero .lobbyPortrait{height:clamp(195px,34vh,365px);position:relative;overflow:hidden;isolation:isolate;display:flex;justify-content:center;align-items:flex-start;background:url(../combat/arena.webp) center/cover}
+ #arenaLobbyHero .lobbyIdentity{z-index:1;display:grid;gap:5px;justify-items:center;margin-top:12px;width:86%}
+ #arenaLobbyHero .lobbyIdentity>b{background:#fff1dce8;border:3px double #91571d;border-radius:4px;color:#700d11;padding:3px 22px;font:bold 20px Georgia}
+ #arenaLobbyHero .lobbyHP{position:relative;width:74%;height:19px;border:1px solid #74431e;background:#a47d5d;color:#fff9db;font:bold 12px/18px Arial;text-align:center}
+ #arenaLobbyHero .lobbyHP i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ab2b22,#6c130e)}
+ #arenaLobbyHero .lobbyHP span{position:relative}
+ #lobbyFigure{position:absolute;height:calc(100% - 60px);aspect-ratio:.5;bottom:0;background:url(../combat/heroes.webp) 0 0/300% 100%}
+ #lobbyFigure[data-art="2"]{background-position:100% 0}
+ #arenaLobbyHero>footer{padding:8px;background:#f8e9ca;font:15px Georgia;color:#255a39;border-top:1px solid #936535}
+ #game #fight.lobby18 #chatOverlay.dock{flex:none;height:var(--dockH);order:1}
+ #game #fight.lobby18 .dock .chat-window-mobile{height:calc(var(--dockH) - 18px)!important}
+ #game #fight.lobby18 #grip{height:18px;position:relative;font-size:11px;font-weight:bold;color:#654423;line-height:16px}
+ #game #fight.lobby18 #grip:before{content:'↕  Перетащи для изменения высоты чата';pointer-events:none;width:auto;height:auto;border:0;margin:0;display:block}
+}
+@media(max-width:1099px){
+ #game:has(#fight.lobby18:not(.hidden)) #arenaModes{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:3px}
+ #game #arenaModes button{grid-column:span 2;min-height:40px;padding:6px 2px!important;font-size:12px!important;white-space:normal}
+ #game #arenaModes button:nth-child(n+4){grid-column:span 3}
+ #game #fight.lobby18:not(.in-round) #locationTabs:not(.outside){flex:none;max-height:none;overflow:visible!important}
+ #game #fight.lobby18 .register>header{position:static;font-size:15px;flex-wrap:wrap}
+ #game #fight.lobby18 .register .requestActions button{font-size:13px!important;padding:6px 8px!important}
+ #game #fight.lobby18 .register article{grid-template-columns:1fr}
+ #game #fight.lobby18 .register article .band.blue{border-left:0}
+ #game #fight.lobby18 .register article .band{font-size:14px;gap:6px;padding:6px 8px}
+ #game #fight.lobby18 .register article header{font-size:14px}
+ #game #fight.lobby18 .register article [data-join]{font-size:13px!important;padding:5px 8px!important}
+ #game #fight.lobby18 .register .filters button{min-width:0;font-size:13px!important}
+}

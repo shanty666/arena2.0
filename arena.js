@@ -18,7 +18,8 @@ const arena13=(()=>{
  let selected='group',active='',squad=null,initialHp;
  let rooms=[],pending=null,match=null,filter=0,mine=true,used=false;
  const label=()=>modes[active]?.[0]||'Поединок';
- const board=$('locationTabs');
+ const board=$('locationTabs'), modeNav=$('arenaModes');
+ const panorama=()=>localStorage.getItem('arenaView')==='panorama'&&matchMedia('(min-width:1100px)').matches;
  const titles={group:'Групповые бои',chaos:'Хаотичные бои',practice:'Тренировки',fists:'Физические бои',duel:'Дуэли'};
  const allowed=r=>player.level>=r.low&&player.level<=r.high;
  const count=r=>r.rows.flat().length;
@@ -62,9 +63,12 @@ const arena13=(()=>{
  function draw(){
   if(!player||enemy||currentLocation!=='arena')return;
   const list=rooms.filter(r=>(!mine||allowed(r))&&(!filter||r.limit===filter));
+  const listMode=!panorama();
   board.innerHTML='<div class="register"><header>'+(pending?'Сбор участников':'Заявки · '+titles[selected])+
-   (!pending?'<button data-do="refresh">Обновить</button>':'')+'</header>'+
-   (pending?'':'<div class="filters">'+(selected==='group'?[0,4,6].map(n=>'<button aria-pressed="'+(filter===n)+'" data-filter="'+n+'">'+(n?n/2+' на '+n/2:'Все')+'</button>').join(''):'')+'<label><input id="myLevel" type="checkbox" '+(mine?'checked':'')+'> Мой уровень</label></div>')+
+   (!pending?'<div class="requestActions"><button data-do="refresh">Обновить</button>'+
+    (listMode?'<button id="createRoom" data-do="create">Создать заявку</button>':'')+'</div>':'')+'</header>'+
+   (pending?'':'<div class="filters">'+(selected==='group'?[0,4,6].map(n=>'<button aria-pressed="'+(filter===n)+'" data-filter="'+n+'">'+(n?n/2+' на '+n/2:'Все')+'</button>').join(''):'')+'<label><input id="myLevel" type="checkbox" '+(mine?'checked':'')+'> Мой уровень</label>'+(listMode?'<span class="requestCount">Заявок: '+list.length+'</span>':'')+'</div>')+
+   (listMode&&!pending&&['practice','fists','chaos'].includes(selected)?'<p class="lobbyNote">'+modes[selected][1]+'</p>':'')+
    (pending?card(pending)+'<p>'+(count(pending)===pending.limit?'Начинаем через несколько секунд…':pending.pass?'Пригласи ботов по коду.':'Боты присоединяются. Бой начнётся при заполнении.')+'</p>'+
     (pending.pass&&count(pending)<pending.limit?'<button data-do="invite">Пригласить бота</button>':'')+
     (chaos()&&count(pending)<pending.limit?'<button data-do="now">Начать сейчас</button>':'')+'<button data-do="leave">Покинуть заявку</button>':
@@ -72,11 +76,16 @@ const arena13=(()=>{
    '<p class="hint">'+(chaos()?'Перед боем все перемешиваются. При нечётном составе добавится бот.':'Локальная арена · соперники и союзники — боты.')+'</p></div>'
  }
  function lobby(c){
-  c.innerHTML='<div class="arenaList"><h3>Арена · Виды боёв</h3>'+Object.entries(modes).map(([k,m])=>'<button data-mode="'+k+'" aria-pressed="'+(k===selected)+'" '+(pending?'disabled':'')+'>'+m[0]+'</button>').join('')+
-  '<p>'+(selected==='practice'?modes.practice[1]:selected==='fists'?modes.fists[1]:chaos()?'Вступай в общий список. Стороны определятся при старте.':'Выбери заявку или создай свою.')+'</p>'+
-  '<button id="createRoom" '+(pending?'disabled':'')+'>Создать заявку</button></div>';
-  c.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(pending)return;selected=b.dataset.mode;filter=0;rooms=[];renderBattleScreen()});
-  $('createRoom').onclick=create;
+  const buttons=Object.entries(modes).map(([k,m])=>'<button data-mode="'+k+'" aria-pressed="'+(k===selected)+'" '+(pending?'disabled':'')+'>'+m[0]+'</button>').join('');
+  const wide=panorama();
+  c.innerHTML=wide?'<div class="arenaList"><h3>Арена · Виды боёв</h3>'+buttons+
+   '<p>'+(selected==='practice'?modes.practice[1]:selected==='fists'?modes.fists[1]:chaos()?'Вступай в общий список. Стороны определятся при старте.':'Выбери заявку или создай свою.')+'</p>'+
+   '<button id="createRoom" '+(pending?'disabled':'')+'>Создать заявку</button></div>':'';
+  modeNav.innerHTML=wide?'':buttons;
+  (wide?c:modeNav).querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+   if(pending)return;selected=b.dataset.mode;filter=0;rooms=[];board.scrollTop=0;renderBattleScreen()
+  });
+  if(wide)c.querySelector('#createRoom').onclick=create;
   $('newEnemyBtn').classList.add('hidden');$('duelBtn').classList.add('hidden');
   if(!rooms.length||(!pending&&rooms[0].level!==player.level))refresh();else draw()
  }
@@ -112,6 +121,7 @@ const arena13=(()=>{
   if(d.join!=null)return enter(rooms[d.join],+d.team);
   if(d.filter!=null){filter=+d.filter;draw()}
   if(d.do==='refresh')refresh();
+  if(d.do==='create'&&!pending)create();
   if(d.do==='leave'){clear();renderBattleScreen()}
   if(d.do==='now')launch();
   if(d.do==='invite'&&pending){
@@ -219,5 +229,5 @@ const arena13=(()=>{
   const r=rooms.find(q=>q.rows.flat().includes(name));
   return r?{name,level:r.level}:null
  }
- return {participant,clear,gates,drinks,drink,get waiting(){return !!pending},get seconds(){return match?.seconds},get mode(){return active},label,lobby,prepare,teams,roster,advance,startPairs,end,training,duel(){active='duel'},saved(){return active==='practice'?{...player,hp:initialHp}:player}}
+ return {participant,clear,gates,drinks,drink,panorama,get waiting(){return !!pending},get seconds(){return match?.seconds},get mode(){return active},label,lobby,prepare,teams,roster,advance,startPairs,end,training,duel(){active='duel'},saved(){return active==='practice'?{...player,hp:initialHp}:player}}
 })();

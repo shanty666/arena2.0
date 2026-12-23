@@ -23,6 +23,10 @@ const ArenaUI=(()=>{
   const solo=!!enemy&&!exchanges.active,changed=solo!==fight.classList.contains('solo');
   fight.classList.toggle('solo',solo);
   fight.classList.toggle('foyer',!enemy);
+  const lobby=!enemy&&currentLocation==='arena'&&!arena13.panorama();
+  fight.classList.toggle('lobby18',lobby);
+  fight.classList.toggle('wide17',!enemy&&currentLocation==='arena'&&arena13.panorama());
+  if(!lobby)id('arenaModes').replaceChildren();
   if(!exchanges.active)heroes();
   if(solo){id('matchTitle').textContent=title();id('score15').textContent=title()+' · 1 × 1'}
   if(changed){
@@ -30,20 +34,24 @@ const ArenaUI=(()=>{
    syncDock();
   }
  }
+ const view=id('arenaLobbyView');
+ view.value=localStorage.getItem('arenaView')==='panorama'?'panorama':'lobby';
+ view.onchange=()=>{
+  localStorage.setItem('arenaView',view.value);
+  if(player&&!enemy&&currentTab==='fight'&&currentLocation==='arena')renderBattleScreen();
+ };
+ matchMedia('(min-width:1100px)').addEventListener('change',()=>{
+  if(player&&!enemy&&currentTab==='fight'&&currentLocation==='arena')renderBattleScreen();
+ });
  function lobby(){
-  const menu=fight.querySelector('.arenaList');
-  const toggle=document.createElement('button');
-  toggle.type='button';toggle.className='layoutSwitch';
-  function draw(){
-   const wide=localStorage.getItem('arenaView')!=='list';
-   fight.classList.toggle('wide17',wide);
-   toggle.textContent=wide?'Список боёв':'Панорама';
-   toggle.title='Изменить вид арены'
-  }
-  toggle.onclick=()=>{localStorage.setItem('arenaView',fight.classList.contains('wide17')?'list':'wide');draw()};
-  menu.querySelector('h3').textContent='Арена';
-  menu.querySelector('h3').append(toggle);draw()
+  if(!player||enemy||currentLocation!=='arena')return;
+  id('lobbyHeroName').textContent=player.name+' ['+player.level+']';
+  id('lobbyHpText').textContent=player.hp+'/'+player.maxHp;
+  id('lobbyHpFill').style.width=Math.max(0,100*player.hp/player.maxHp)+'%';
+  const avatar=getPlayerAvatar();
+  id('lobbyFigure').dataset.art=avatar>=4&&avatar<8?'2':'0';
  }
+ window.updateLobbyHero=lobby;
  id('sheet15').addEventListener('click',e=>{
   if(!fight.classList.contains('solo'))return;
   const act=e.target.closest('button')?.dataset.ex;
