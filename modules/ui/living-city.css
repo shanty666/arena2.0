@@ -3,7 +3,7 @@
 #districtMap,#districtInfo{min-width:0}
 #districtMap{padding:7px;background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:4px;display:flex;flex-direction:column;align-items:center}
 #game #districtName{font:700 clamp(18px,1.3vw,24px)/1.2 var(--heading);color:var(--ui-red);margin:0 0 7px;text-align:center}
-body #game[data-view=city] #districtMap #pan{width:100%;max-width:calc((var(--boxH) - var(--dockH) - 205px)*1.7778);min-width:min(100%,520px);height:auto;min-height:0;aspect-ratio:16/9;flex:none;overflow:hidden}
+body #game[data-view=city] #districtMap #pan{width:100%;max-width:none;min-width:0;height:auto;min-height:0;aspect-ratio:16/9;flex:none;overflow:hidden}
 body #game #districtMap #square{min-width:0;width:100%;height:100%;inset:0;transform:none}
 #square[data-district=plaza]{--district-art:url(../../assets/city/plaza.webp)}
 #square[data-district=craft]{--district-art:url(../../assets/city/craft.webp)}
@@ -74,10 +74,27 @@ body #game #districtMap #square{min-width:0;width:100%;height:100%;inset:0;trans
 #game #tavern button{margin:2px 3px 2px 0}
 #game #tavern .tavernActivities .viewCard{margin:0}
 @media(min-width:1100px){
- body #game[data-view=city] #districtMap #pan{max-width:calc((var(--boxH) - var(--dockH) - 320px)*1.7778)}
- body #game[data-view=city]:has(#cityJourney[hidden]) #districtMap #pan{max-width:calc((var(--boxH) - var(--dockH) - 265px)*1.7778)}
- #game #tavern:has(.dock) .tavernArt img{width:min(100%,calc((var(--boxH) - var(--dockH) - 220px)*1.7778));margin:auto}
- #game #tavern:has(.dock) .tavernArt{text-align:center;background:var(--ui-card);padding:5px}
+ body #game[data-view=city] #districtMap #pan{width:100%;max-width:none;aspect-ratio:2.75}
+ #districtMap{padding:5px}
+ #square[data-district=plaza]{--district-art:url(../../assets/city/plaza-wide.webp)}
+ #square[data-district=craft]{--district-art:url(../../assets/city/craft-wide.webp)}
+ #square[data-district=tavern]{--district-art:url(../../assets/city/tavern-wide.webp)}
+ #square[data-district=plaza][data-season=winter]{--district-art:url(../../assets/city/plaza-winter-wide.webp)}
+ #square[data-district=plaza][data-newyear]{--district-art:url(../../assets/city/plaza-newyear-wide.webp)}
+ #square[data-district=craft][data-season=winter]{--district-art:url(../../assets/city/craft-winter-wide.webp)}
+ #square[data-district=tavern][data-season=winter]{--district-art:url(../../assets/city/tavern-winter-wide.webp)}
+ #game #square[data-district]:before{background-size:cover}
+ #game #square[data-district=plaza] .arena{left:20%;top:33%;width:22%;height:39%}
+ #game #square[data-district=plaza] .palace{left:35%;top:3%;width:30%;height:38%}
+ #game #square[data-district=plaza] .council{left:59%;top:22%;width:20%;height:49%}
+ #game #square[data-district=plaza] #royal{top:43%}
+ #game #square[data-district=craft] .smith{left:24%;top:26%;width:24%;height:48%}
+ #game #square[data-district=craft][data-season=winter] .smith{left:15%;width:24%}
+ #game #square[data-district=craft] .bazaar{left:62%;top:30%;width:28%;height:43%}
+ #game #square[data-district=tavern] .tavernHouse{left:19%;top:18%;width:30%;height:55%}
+ #game #square[data-district=tavern][data-season=winter] .tavernHouse{left:12%;width:27%}
+ #game #tavern .tavernArt img{width:100%;height:auto}
+ #game #tavern .tavernArt{text-align:center;background:var(--ui-card);padding:5px}
  #game #tavern .dock{margin-top:7px}
 }
 @media(max-width:800px){

@@ -43,30 +43,31 @@ function weather(){
  $('arenaN').textContent=count?' · '+count:'';$('arenaN').parentElement.title='Участники на арене · симуляция';
  draw(0)
 }
+// Coordinates are in the canvas's 1800x600 space for each art composition.
+const wideDistrict=matchMedia('(min-width:1100px)');
 function draw(t){
  const c=ctx;c.clearRect(0,0,1800,600);
- const district=$('square').dataset.district;
+ const district=$('square').dataset.district,wide=wideDistrict.matches;
  if(night){
   c.save();c.shadowColor='#ffad20';c.fillStyle='#ffdf78aa';c.shadowBlur=12;
-  const lights=district==='craft'?[[525,350],[1260,310]]:district==='tavern'?[[294,338],[636,337]]:[[918,220],[1390,311],[431,385]];
+  const lights=wide?(district==='craft'?(winter?[[490,340],[1300,375]]:[[655,340],[1355,365]]):district==='tavern'?(winter?[[440,335],[595,310]]:[[638,340],[1040,325]]):[[900,220],[1210,323],[530,384]]):(district==='craft'?[[525,350],[1260,310]]:district==='tavern'?[[294,338],[636,337]]:[[918,220],[1390,311],[431,385]]);
   for(const [x,y] of lights){c.globalAlpha=.6+.2*Math.sin(t+x);c.beginPath();c.arc(x,y,3,0,7);c.fill();}
   c.restore();
  }
  if(district==='plaza'&&!winter){
-  for(const [x,y] of [[908,6],[739,25],[1565,79],[212,224]]){
+  const flags=wide?[[896,6],[775,32],[532,232]]:[[908,6],[739,25],[1565,79],[212,224]];
+  for(const [x,y] of flags){
    c.beginPath();c.moveTo(x,y);for(let i=0;i<=26;i++)c.lineTo(x+i,y+2*Math.sin(i*.24-t*4));
    for(let i=26;i>=0;i--)c.lineTo(x+i,y+7+2*Math.sin(i*.24-t*4));c.closePath();c.fillStyle='#c01f0b';c.fill();
   }
  }
-
  if(district==='craft')for(let i=0;i<6;i++){
-  const p=(t*.24+i/6)%1;c.fillStyle='rgba(232,222,210,'+(.24*(1-p))+')';c.beginPath();c.arc(630-40*p+Math.sin(p*8+t)*6,70-50*p,4+p*10,0,7);c.fill();
+  const p=(t*.24+i/6)%1,x=wide?(winter?570:735):630;c.fillStyle='rgba(232,222,210,'+(.24*(1-p))+')';c.beginPath();c.arc(x-40*p+Math.sin(p*8+t)*6,70-50*p,4+p*10,0,7);c.fill();
  }
- if(district==='plaza'&&!winter)for(let i=0;i<4;i++){const p=(i/4+t*.16)%1;c.strokeStyle='rgba(255,255,255,'+(.65*(1-p))+')';c.lineWidth=2;c.beginPath();c.ellipse(900,452,p*50,p*11,0,0,7);c.stroke();}
+ if(district==='plaza'&&!winter)for(let i=0;i<4;i++){const p=(i/4+t*.16)%1;c.strokeStyle='rgba(255,255,255,'+(.65*(1-p))+')';c.lineWidth=2;c.beginPath();c.ellipse(900,wide?472:452,p*50,p*11,0,0,7);c.stroke();}
  if(district==='tavern'&&!winter)for(let i=0;i<5;i++){c.fillStyle='#ffffff80';c.fillRect(1380+55*i+12*Math.sin(t+i),370+8*i,14,1.5);}
-
  if(winter)for(let i=1;i<110;i++){c.fillStyle='#fffB';c.beginPath();c.arc((i*137+10*Math.sin(i+t))%1800,(i*113+t*(16+i%30))%600,1+i%3,0,7);c.fill()}
- if(holiday&&$('square').dataset.district==='plaza'){
+ if(holiday&&district==='plaza'){
   c.save();c.shadowColor='#ffad20';c.fillStyle='#ffefa3';
   for(const [x,y] of [[900,410],[892,448],[928,470],[866,478],[945,492]]){c.globalAlpha=.6+.35*Math.sin(2*t+x);c.shadowBlur=8;c.beginPath();c.arc(x,y,2,0,7);c.fill()}c.restore();
  }
