@@ -1,26 +1,26 @@
 #game{zoom:var(--mag,1)}
 #game .tabs{grid-template-columns:repeat(10,minmax(0,1fr))!important}
 .sky{position:relative}
-.sizer{position:absolute;right:10px;bottom:6px;color:#ffefc8;background:#412714eb;border:1px solid #e6ca8c;padding:3px 7px;font:13px Georgia}
-.sizer select{font:13px Arial;color:#502918;background:#fff0cd;border:0;padding:2px}
+.sizer{position:absolute;right:10px;bottom:6px;color:#ffefc8;background:#412714eb;border:1px solid #e6ca8c;padding:3px 7px;font:13px var(--heading)}
+.sizer select{font:13px var(--copy);color:#502918;background:#fff0cd;border:0;padding:2px}
 #game:has(#city:not(.hidden)),#game:has(#fight:not(.hidden)){min-height:var(--boxH)}
 #game:has(#city:not(.hidden)){display:flex;flex-direction:column}
 #game #city:not(.hidden){display:flex;flex:1;flex-direction:column;justify-content:center;gap:8px;padding:7px}
 #city h2{margin:0;font-size:19px}
 #townMap{position:relative;width:100%;aspect-ratio:4.7;background:url(atlas.webp) center top/100% auto;border:3px double #6d4424}
-#game #townMap button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:linear-gradient(#fff4d2,#e3bf84)!important;border:3px double #553119!important;color:#492415!important;font:bold 15px Georgia;padding:4px 11px;box-shadow:0 2px 6px #30180088}
+#game #townMap button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:linear-gradient(#fff4d2,#e3bf84)!important;border:3px double #553119!important;color:#492415!important;font:bold 15px var(--heading);padding:4px 11px;box-shadow:0 2px 6px #30180088}
 #townMap button:after{content:"";position:absolute;left:calc(50% - 5px);bottom:-9px;border:5px solid transparent;border-top:6px solid #582811}
 #game #townMap button:hover,#game #townMap button:focus{background:#802d1f!important;color:white!important}
 #streets{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-#game #streets button{display:flex;align-items:center;text-align:left;justify-content:center;background:#f5e6c6!important;border:1px solid #b79767!important;color:#632816!important;font: bold 15px Georgia;padding:5px}
+#game #streets button{display:flex;align-items:center;text-align:left;justify-content:center;background:#f5e6c6!important;border:1px solid #b79767!important;color:#632816!important;font: bold 15px var(--heading);padding:5px}
 #game #streets button:hover{outline:2px solid #963c1e}
-#streets small{display:block;color:#695339;font:12px Arial;margin-top:3px}
+#streets small{display:block;color:#695339;font:12px var(--copy);margin-top:3px}
 .pen{display:inline-block;width:1.35em;height:1.35em;vertical-align:middle;background:url(kit.webp) no-repeat;background-size:400%;mix-blend-mode:multiply;flex:none}
 #streets .pen{width:37px;height:37px;margin-right:6px}
-.arms{display:inline-flex;align-items:center;gap:3px;color:#765021;margin-right:5px;font:16px Georgia;vertical-align:middle;cursor:help}
-.arms i{font: bold 12px/16px Georgia;text-align:center;color:#fff4bb;width:15px;height:17px;clip-path:polygon(0 0,100% 0,92% 72%,50% 100%,8% 72%)}
+.arms{display:inline-flex;align-items:center;gap:3px;color:#765021;margin-right:5px;font:16px var(--heading);vertical-align:middle;cursor:help}
+.arms i{font: bold 12px/16px var(--heading);text-align:center;color:#fff4bb;width:15px;height:17px;clip-path:polygon(0 0,100% 0,92% 72%,50% 100%,8% 72%)}
 #game #log>div{border-bottom:1px dotted #dbc8a7;padding:4px}
-#log .log-time{font:11px Arial;color:#7a695d}
+#log .log-time{font:11px var(--copy);color:#7a695d}
 #log .dmg{font-weight:bold;color:#9c1b19}
 #log .guarded{background:#e2ecf4;color:#214f6c}
 #log .dodged,#log .won{color:#196045;background:#e6efdc}
@@ -32,7 +32,7 @@
 #game #chatOverlay.dock{display:flex;flex-direction:column;height:var(--dockH);min-height:0}
 #game #chatOverlay.dock .chat-window-mobile{flex:1;min-height:0;height:auto!important}
 #city .dock{margin-top:auto!important}
-#game #city .chat-messages-mobile{font:14px/1.35 Arial}
+#game #city .chat-messages-mobile{font:14px/1.35 var(--copy)}
 #game .dock .cm-author{margin-right:5px}
 @media(min-width:1200px){
 #game #fight:not(.hidden){grid-template-rows:28px 1fr var(--dockH)}

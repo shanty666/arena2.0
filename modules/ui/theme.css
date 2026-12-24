@@ -1,8 +1,9 @@
-@import url("type.css");
+@import url("type.css?v=type1");
 /* Shared controls. The map, aim grid and battle state buttons have their own interaction rules. */
 :root {
- --heading:"PT Serif",Georgia,serif;
- --copy:Verdana,Arial,sans-serif;
+ --heading:"Alegreya","PT Serif",Georgia,serif;
+ --copy:var(--heading);
+ --game-title:"Yeseva One",var(--heading);
  --ink19:#392317;
  --edge19:#976336;
  --type19:clamp(14px, .92vw, 17px);

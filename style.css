@@ -7,7 +7,7 @@ body {
   /* Градиент по горизонтали: темный край -> чуть светлее центр -> темный край */
   background: linear-gradient(to right, #eed7a9 0%, #eed7a9 20%, #eed7a9 80%, #eed7a9 100%);
   color: #402515;
-  font-family: Verdana, sans-serif;
+  font-family: var(--copy);
   margin: 0;
   padding: 0;
   overflow-x: hidden; /* Запрет горизонтального скролла */

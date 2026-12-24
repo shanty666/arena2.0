@@ -8,10 +8,10 @@ body #game{width:100%;max-width:none!important;margin:0;box-shadow:none;padding-
 #fight .battle-grid{gap:4px;align-items:stretch}
 #fight .center-col{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:4px}
 #centerCol{display:contents}
-.duelName,.roundLine,#fight h3{color:#762314;font:bold clamp(18px,2.4vh,30px) Georgia}
+.duelName,.roundLine,#fight h3{color:#762314;font:bold clamp(18px,2.4vh,30px) var(--heading)}
 .roundLine{display:flex;justify-content:space-around;align-items:center;font-size:clamp(16px,2vh,23px);border-block:1px solid var(--rim);margin:3px 0;padding:3px}
 #game #turnTimer{font:inherit;margin:0}
-.targets{width:100%;border-collapse:collapse;table-layout:fixed;font:clamp(16px,1.9vh,23px) Georgia}
+.targets{width:100%;border-collapse:collapse;table-layout:fixed;font:clamp(16px,1.9vh,23px) var(--heading)}
 .targets :is(th,td){border:1px solid #977144;padding:0;text-align:center}
 .targets th:first-child{width:40%}
 .targets thead th{background:#e8cfa58f;color:var(--red);padding:4px 0}
@@ -19,16 +19,16 @@ body #game{width:100%;max-width:none!important;margin:0;box-shadow:none;padding-
 #game #fight .targets button{display:grid;place-items:center;position:relative;width:100%;padding:0!important;height:clamp(28px,3.55vh,48px);background:transparent!important;box-shadow:none;border:0!important;color:var(--ink)!important}
 .targets button:before{content:"";position:absolute;width:15px;height:15px;background:#fff9e9;border:1px solid #563d23;box-shadow:inset 1px 1px 3px #71461f4d}
 .targets .aim:before{border-radius:100%}
-.targets button[aria-pressed=true]:empty:after{content:"✓";position:absolute;font:bold 19px/1 Georgia;color:#0f4e47}
+.targets button[aria-pressed=true]:empty:after{content:"✓";position:absolute;font:bold 19px/1 var(--heading);color:#0f4e47}
 .targets .aim[aria-pressed=true]:empty:after{content:"";background:#83271a;border-radius:100%;width:11px;height:11px}
 .targets button:not(:empty):before{display:none}
 .targets td:has([aria-pressed=true]),.targets td:hover{background:#e2c28375}
 #skillPanel:not(.hidden){order:4;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 2% 2px;padding-top:5px;border-top:3px double var(--rim)}
-#game #fight button.move{display:grid;justify-items:center;align-content:center;gap:1px;font:bold clamp(11px,1vw,15px) Georgia;padding:3px;background:#f6e1ba!important;color:#532916!important;opacity:1}
+#game #fight button.move{display:grid;justify-items:center;align-content:center;gap:1px;font:bold clamp(11px,1vw,15px) var(--heading);padding:3px;background:#f6e1ba!important;color:#532916!important;opacity:1}
 #game #fight button.move span{font-size:clamp(18px,2.6vh,36px)}
 #game #fight button.move:enabled{background:#185751!important;color:white!important}
 #game #fight button.move[aria-pressed=true]{background:#892915!important}
-#game #fight #fightBtn{width:68%;font:bold clamp(17px,2.3vh,26px) Georgia;padding:6px;background:linear-gradient(#fff5d6,#d7b17b)!important;color:var(--red)!important;border:3px double #85542c!important;letter-spacing:0;text-transform:none;margin:1px auto}
+#game #fight #fightBtn{width:68%;font:bold clamp(17px,2.3vh,26px) var(--heading);padding:6px;background:linear-gradient(#fff5d6,#d7b17b)!important;color:var(--red)!important;border:3px double #85542c!important;letter-spacing:0;text-transform:none;margin:1px auto}
 #fight h3{font-size:clamp(17px,2vh,23px);margin:3px}
 #fight .log{height:clamp(80px,11.8vh,200px);padding:5px 10px;line-height:1.35;display:block;overflow:auto}
 .figure{display:block;width:100%;aspect-ratio:1;background:url(fighters.webp) no-repeat;background-size:300% 200%;mix-blend-mode:multiply}
@@ -57,7 +57,7 @@ body #game{width:100%;max-width:none!important;margin:0;box-shadow:none;padding-
 #fight .slot .gear{width:100%;max-height:100%;max-width:7vh}
 #fight .hpbar{width:82%;margin:2px auto;border-radius:1px}
 #fight .side-header{font-size:clamp(17px,2.4vh,31px);margin:0}
-#fight .side-stats{font: bold clamp(13px,1.6vh,18px)/1.1 Georgia;text-align:left;width:max-content;max-width:100%;margin:0 auto}
+#fight .side-stats{font: bold clamp(13px,1.6vh,18px)/1.1 var(--heading);text-align:left;width:max-content;max-width:100%;margin:0 auto}
 #fight .side-stats b{float:right;margin-left:20px}
 body:has(.dock) #chatFloatingBtn{display:none}
 #game #chatOverlay.dock{display:block;position:static;background:none;backdrop-filter:none;margin-top:4px}
@@ -68,7 +68,7 @@ body:has(.dock) #chatFloatingBtn{display:none}
 .dock .chat-tab{padding:2px 10px;font-size:14px}
 .dock .chat-input-row-mobile,.dock .chat-messages-mobile,.dock .online-player-row{padding:2px 7px}
 .dock #chatInput,.dock .mobile-send-btn{padding:4px 8px!important}
-.dock .chat-title{font: bold 17px Georgia}
+.dock .chat-title{font: bold 17px var(--heading)}
 .dock .online-list-scrollable{overflow:auto}
 }
 @media(max-width:800px){
@@ -106,13 +106,13 @@ body:has(.dock) #chatFloatingBtn{display:none}
 #fight .battle-grid{grid-area:1/1/2/-1;gap:6px;grid-template-columns:33fr 34fr 33fr}
 #fight:not(.in-round) .battle-grid{grid-column:1/3;grid-template-columns:37fr 39fr}
 #fight:not(.in-round) #locationTabs{grid-area:1/3;display:grid;align-content:center;margin:0;padding:12px;border:3px double var(--rim);gap:5px}
-#fight #locationTabs:before{content:"❧   Локации   ☙";text-align:center;color:var(--red);font:bold 18px Georgia;padding:8px}
+#fight #locationTabs:before{content:"❧   Локации   ☙";text-align:center;color:var(--red);font:bold 18px var(--heading);padding:8px}
 #fight #locationTabs .shop-tab{font-size:15px;opacity:1!important;text-align:left;padding:10px 8%}
 #fight #locationTabs .shop-tab[style*="not-allowed"]{color:#81694e;background:#eddec1!important}
 #fight:not(.in-round) .center-col{padding:12px;gap:10px}
 #fight:not(.in-round) .center-col:before{content:"";background:url(atlas.webp) center top/190% auto;height:min(21vh,235px);border:3px double var(--rim);width:100%;box-sizing:border-box}
-#fight:not(.in-round) .turn-indicator{font:bold 20px Georgia;color:var(--red);border:none;background:none}
-#fight:not(.in-round) .turn-timer{font:14px/1.4 Arial;max-width:32em;margin:0 auto}
+#fight:not(.in-round) .turn-indicator{font:bold 20px var(--heading);color:var(--red);border:none;background:none}
+#fight:not(.in-round) .turn-timer{font:14px/1.4 var(--copy);max-width:32em;margin:0 auto}
 #fight:not(.in-round) .center-col p{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #game #fight :is(#newEnemyBtn,#duelBtn){font-size:15px!important;padding:7px 18px!important}
 #game #fight #duelBtn{background:#ecd3a5!important;color:#6b2617!important}
@@ -129,8 +129,8 @@ body:has(.dock) #chatFloatingBtn{display:none}
 #game #fight button.move{font-size:13px}
 #game #fight button.move span{font-size:19px}
 #fight>h3{grid-area:2/1;text-align:center;margin:0;font-size:17px}
-#fight #log{grid-area:3/1;height:auto;min-height:0;contain:size;font:14px/1.55 Arial;padding:10px}
-#fight #log:empty:before{content:"Здесь появятся удары, блоки и итоги поединка.";color:#775639;font:italic 15px Georgia}
+#fight #log{grid-area:3/1;height:auto;min-height:0;contain:size;font:14px/1.55 var(--copy);padding:10px}
+#fight #log:empty:before{content:"Здесь появятся удары, блоки и итоги поединка.";color:#775639;font:italic 15px var(--heading)}
 #game #fight .dock{grid-area:2/2/4/4;margin:0;contain:size}
 #game #fight .dock .chat-window-mobile{height:100%!important}
 #fight .dock :is(.chat-tab,.chat-messages-mobile,.online-player-row,.online-title-small,.online-count-badge,#chatInput,.mobile-send-btn){font-size:14px!important}

@@ -1,21 +1,21 @@
 body #game[data-view=forge] :is(#rail,#railOpen),#forge [hidden]{display:none!important}
-#game[data-view=forge] #forge:not(.hidden){grid-column:1/-1;display:block;padding:6px;border:3px ridge #bb8643;background:repeating-linear-gradient(2deg,#391d13,#562d18 5px,#3e1f11 8px);color:#472113;font:clamp(16px,1.08vw,24px)/1.35 Georgia}
+#game[data-view=forge] #forge:not(.hidden){grid-column:1/-1;display:block;padding:6px;border:3px ridge #bb8643;background:repeating-linear-gradient(2deg,#391d13,#562d18 5px,#3e1f11 8px);color:#472113;font:clamp(16px,1.08vw,24px)/1.35 var(--heading)}
 #forgeSign{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:center;height:clamp(110px,15vh,205px);border:2px solid #98652c;background:linear-gradient(90deg,#27150d,#27150d99),url(scenes.webp) 100% 89%/130% auto}
 #forgeSign:before{content:"";position:absolute;inset:0 auto auto 0;width:108%;aspect-ratio:1;transform:translate(-50%,-75%);background:linear-gradient(90deg,transparent 70%,#260f05 100%),url(scenes.webp) center/cover;mask-image:linear-gradient(90deg,black 80%,transparent);z-index:-1}
-#forgeSign strong{font:bold clamp(28px,2.7vw,62px) Georgia;color:#ffdc91;background:linear-gradient(#693917,#301709);box-shadow:0 3px 14px #150705,inset 0 0 12px #100703;border:5px double #c8984d;padding:.2em .8em;border-radius:20%/48%;text-shadow:1px 2px 3px #210c02}
+#forgeSign strong{font:bold clamp(28px,2.7vw,62px) var(--heading);color:#ffdc91;background:linear-gradient(#693917,#301709);box-shadow:0 3px 14px #150705,inset 0 0 12px #100703;border:5px double #c8984d;padding:.2em .8em;border-radius:20%/48%;text-shadow:1px 2px 3px #210c02}
 #forgeSign>div{position:absolute;right:2%;display:flex;align-items:center;gap:12px}
 #forgeSign .purse{color:#fff3d5;background:#321909;border:2px ridge #c08a42;padding:6px 12px;font-weight:bold}
 .purse:before,#fixOne:enabled:after{content:'';display:inline-block;width:.8em;aspect-ratio:1;vertical-align:-.08em;border-radius:50%;margin:0 5px;background:radial-gradient(circle at 30% 20%,white,#aba9a4 55%,#666);border:2px ridge #bbb;box-shadow:0 1px 2px #402316}
 .forgeDesk{display:grid;grid-template-columns:32% minmax(0,1fr);gap:10px;margin-top:8px}
 #forge .forgeDesk section{min-width:0;background:url(grain.svg),linear-gradient(105deg,#f9dfae,#fff2d6 45%,#f0d19f);box-shadow:inset 0 0 24px #8e4a2473,0 2px 6px #180707;border:5px double #a46b32;border-radius:10px;padding:clamp(10px,1.2vw,24px);text-align:center}
-#game #forge .forgeDesk h3{margin:0 0 .45em;font:bold 1.65em Georgia;color:#712217}
+#game #forge .forgeDesk h3{margin:0 0 .45em;font:bold 1.65em var(--heading);color:#712217}
 #forge #forgeBench h3:before,#forge #forgeBench h3:after{content:'❧';font-size:.8em;margin:0 .6em;color:#996031}
 #forge #forgeBench h3:after{display:inline-block;transform:scaleX(-1)}
 #game #forge #forgeList{display:block;max-height:51vh;overflow:auto;scrollbar-color:#ad763e #f3deba;padding:2px}
-body #game[data-view] #forge #forgeList button.forgeItem{display:grid;grid-template-columns:18% 1fr;gap:4%;align-items:center;text-align:left;width:100%;margin:0;padding:9px 6px;color:#422012!important;font:bold 1em Georgia;background:transparent!important;border:0!important;border-bottom:1px solid #b68352!important;box-shadow:none!important;text-shadow:none!important}
+body #game[data-view] #forge #forgeList button.forgeItem{display:grid;grid-template-columns:18% 1fr;gap:4%;align-items:center;text-align:left;width:100%;margin:0;padding:9px 6px;color:#422012!important;font:bold 1em var(--heading);background:transparent!important;border:0!important;border-bottom:1px solid #b68352!important;box-shadow:none!important;text-shadow:none!important}
 body #game[data-view] #forge #forgeList .forgeItem:is(:hover,[aria-pressed=true]){background:#ffdf9888!important;box-shadow:inset 0 0 0 2px #8b241a,inset 0 0 0 5px #ffedc9,inset 0 0 0 6px #9f5035!important}
 #forge .forgeItem .gear{width:100%;max-width:9vh;border:3px double #986833;border-radius:8px}
-.condition{display:flex;align-items:center;gap:8px;padding-top:5px;font:normal .85em Georgia}
+.condition{display:flex;align-items:center;gap:8px;padding-top:5px;font:normal .85em var(--heading)}
 .condition meter{width:68%;height:1.05em;accent-color:#386112}
 .condition meter::-webkit-meter-bar{background:#d4b683;border:1px solid #734d27;height:.75em}
 .condition meter::-webkit-meter-optimum-value{background:linear-gradient(#76a136,#2c5b10)}
@@ -26,14 +26,14 @@ body #game[data-view] #forge #forgeList .forgeItem:is(:hover,[aria-pressed=true]
 .blueprint:after{content:'⌖';top:auto;left:auto;bottom:2%;right:5%}
 .blueprint .gear{width:min(100%,32vh);filter:drop-shadow(3px 5px 3px #582c1555)}
 .forgeStats{display:flex;flex-direction:column;justify-content:center;font-size:1.12em}
-.forgeStats h4{font:bold 1.32em Georgia;margin:.25em 0}
+.forgeStats h4{font:bold 1.32em var(--heading);margin:.25em 0}
 #forge .pair{display:flex;justify-content:space-between;gap:5px;padding:.32em 0;border-top:1px solid #a87b4288;text-align:left}
 #forge em{font-style:normal;color:#245716}
 #forge .loss{color:#941c14}
 #supplies,#forgeActions{display:flex;align-items:center;justify-content:space-evenly;gap:10px;margin:1em 0;font-weight:bold}
 #supplies span{display:flex;align-items:center;gap:.45em}
 #supplies .gear{width:clamp(40px,5vw,95px)}
-body #game[data-view] #forge .forgeDesk :is(#forgeActions button,#fixOne,#forgeRepairAll){font:bold 1.22em Georgia;padding:.45em .7em;border:4px ridge #c19650!important;background:linear-gradient(#19604c,#0b352c)!important;color:#ffefc7!important}
+body #game[data-view] #forge .forgeDesk :is(#forgeActions button,#fixOne,#forgeRepairAll){font:bold 1.22em var(--heading);padding:.45em .7em;border:4px ridge #c19650!important;background:linear-gradient(#19604c,#0b352c)!important;color:#ffefc7!important}
 #forgeActions button{flex:1}
 body #game[data-view] #forge #forgeActions button:nth-child(2){background:linear-gradient(#982d25,#53130f)!important}
 body #game[data-view] #forge .forgeDesk #forgeBench #fixOne{font-size:1em;background:linear-gradient(#fff0cc,#e7bd77)!important;color:#512313!important;text-shadow:none!important;margin:10px auto 0}

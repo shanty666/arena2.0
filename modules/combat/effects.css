@@ -2,7 +2,7 @@
 #fight .fighter-side{position:relative}
 #fight .impact{position:absolute;inset:0;pointer-events:none;z-index:9;--tint:#ffb64f}
 #fight .impact>span{position:absolute;left:50%;top:51%;animation-delay:var(--wait);animation-fill-mode:both}
-#fight .impact .hitText{z-index:3;top:calc(32% + var(--lane)*15%);width:max-content;max-width:98%;padding:3px 9px;border:1px solid #e8bc78;border-radius:6px;box-shadow:0 2px 6px #270a0977;background:#fff0d9f5;color:#981c0c;font:bold clamp(14px,1.3vw,25px)/1.1 Georgia;text-align:center;transform:translateX(-50%);animation-name:hitFloat;animation-duration:1s}
+#fight .impact .hitText{z-index:3;top:calc(32% + var(--lane)*15%);width:max-content;max-width:98%;padding:3px 9px;border:1px solid #e8bc78;border-radius:6px;box-shadow:0 2px 6px #270a0977;background:#fff0d9f5;color:#981c0c;font:bold clamp(14px,1.3vw,25px)/1.1 var(--heading);text-align:center;transform:translateX(-50%);animation-name:hitFloat;animation-duration:1s}
 #fight .critical .hitText{background:#59180c;color:#ffe599;border-color:#ffc147;font-size:clamp(16px,1.7vw,32px)}
 #fight .healing{--tint:#72ff94}
 #fight .healing .hitText{background:#113929;color:#b1ffbb}
@@ -12,7 +12,7 @@
 #fight .impact .axe{height:14px;rotate:62deg;animation-duration:.48s;background:linear-gradient(90deg,#ff8222,#ffffcb,#fff)}
 #fight .impact :is(.club,.fist){clip-path:none;width:36px;height:36px;background:transparent;border:4px solid #fff3cc;border-radius:50%;animation-name:wave}
 #fight .impact .club{width:62px;height:62px;box-shadow:0 0 16px 8px #db985f99;animation-duration:.5s}
-#fight .impact .hitMark{color:#fff4bf;font:44px Georgia;text-shadow:0 2px 4px #251508,0 0 10px #ed9415;transform:translate(-50%,-50%);animation-name:mark;animation-duration:.52s}
+#fight .impact .hitMark{color:#fff4bf;font:44px var(--heading);text-shadow:0 2px 4px #251508,0 0 10px #ed9415;transform:translate(-50%,-50%);animation-name:mark;animation-duration:.52s}
 #fight .impact .ghost{width:36%;height:70%;background:url(heroes.webp) 0 0/300% 100%;animation-name:evade;animation-duration:.46s}
 #fight .impact .flare{inset:0;background:radial-gradient(ellipse,var(--tint),transparent 65%);animation-name:glint;animation-duration:.45s;z-index:0}
 #fight .impact .spark{background:var(--tint);box-shadow:0 0 6px var(--tint);width:9px;height:3px;animation-name:scatter;animation-duration:.47s}
@@ -22,7 +22,7 @@
 #pop .battleSeal{display:block;width:90px;margin:0 auto}
 .battleSeal.win svg{fill:#b8720f;stroke:#8b4c0a;stroke-width:.4;filter:drop-shadow(0 0 6px #ffcd54);animation:arrival .55s both}
 .battleSeal .picture{animation:fadeHero .6s both;filter:grayscale(1);border:3px double #85532d}
-.levelMoment{z-index:9999;position:fixed;top:18%;left:50%;translate:-50% 0;pointer-events:none;text-align:center;font:bold 20px Georgia;color:#ffe996;background:#552315;border:3px double #efc457;padding:10px 16px;box-shadow:0 0 22px #efb33d;animation:arrival .55s both}
+.levelMoment{z-index:9999;position:fixed;top:18%;left:50%;translate:-50% 0;pointer-events:none;text-align:center;font:bold 20px var(--heading);color:#ffe996;background:#552315;border:3px double #efc457;padding:10px 16px;box-shadow:0 0 22px #efb33d;animation:arrival .55s both}
 #pop .levelMoment{display:block;position:static;translate:none;margin:8px auto}
 html:is(.still,[data-battle-fx=min]) :is(.impact>span,.dangerHp,.battleSeal *,.levelMoment){animation:none!important}
 html:is(.still,[data-battle-fx=min]) #fight .hpbar>div{transition:none!important}

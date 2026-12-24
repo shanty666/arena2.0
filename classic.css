@@ -2,17 +2,17 @@
 #game:has(#fight:not(.hidden)){--rail:54px;--rim:#b7a283;--red:#692c1e;display:flex;flex-direction:column;min-height:100dvh;background:#f8f3e8;padding:0 6px 5px}
 #game:has(#fight:not(.hidden)) .sky{height:68px;background-position:center,center 6%}
 #game .sky h1{font-size:26px}
-#game:has(#fight:not(.hidden)) #folio{display:flex;padding:3px;font:13px Arial;background:#553d2d}
+#game:has(#fight:not(.hidden)) #folio{display:flex;padding:3px;font:13px var(--copy);background:#553d2d}
 #game:has(#fight:not(.hidden)) .tabs{display:flex;justify-content:center;gap:0;margin:0 -6px 4px;background:linear-gradient(#fffdf5,#e8dcc5);border:1px solid #bba78a}
-#game:has(#fight:not(.hidden)) .tab{flex:1;max-width:170px;font: bold 14px Georgia;padding:6px 2px;background:none;border:0;border-right:1px solid #d1bea2;box-shadow:none}
+#game:has(#fight:not(.hidden)) .tab{flex:1;max-width:170px;font: bold 14px var(--heading);padding:6px 2px;background:none;border:0;border-right:1px solid #d1bea2;box-shadow:none}
 #game:has(#fight:not(.hidden)) .tab.active{background:#7a3423;color:white}
 #game #fight:not(.hidden){display:grid;flex:1;grid-template-columns:24fr 32fr 20fr 24fr;grid-template-rows:28px 1fr minmax(185px,30vh);gap:4px;padding:0;background:none;box-shadow:none;border:0}
 #fight>h2,#fight:not(.in-round) #eSide{display:none}
 #fight .battle-grid{grid-area:1/1/3/4;display:grid;grid-template-columns:1fr 1.16fr 1fr;gap:4px}
 #fight:not(.in-round) .battle-grid{grid-column:1/3;grid-template-columns:24fr 32fr}
 #fight:not(.in-round) #locationTabs{grid-area:1/3/3/4;display:flex;flex-direction:column;justify-content:center;gap:0;padding:12px;margin:0;border:1px solid var(--rim);background:#f4ecdc}
-#fight #locationTabs:before{content:"❧   Куда отправиться";text-align:left;font:bold 17px Georgia;color:var(--red);padding:10px}
-#fight #locationTabs .shop-tab{flex:none;width:100%;padding:10px;text-align:left;background:none;box-shadow:none;border:0;border-top:1px solid #d7c8b0;color:#26536e;font:14px Arial;opacity:1!important}
+#fight #locationTabs:before{content:"❧   Куда отправиться";text-align:left;font:bold 17px var(--heading);color:var(--red);padding:10px}
+#fight #locationTabs .shop-tab{flex:none;width:100%;padding:10px;text-align:left;background:none;box-shadow:none;border:0;border-top:1px solid #d7c8b0;color:#26536e;font:14px var(--copy);opacity:1!important}
 #fight #locationTabs .shop-tab.active{background:#e5d7bd;color:#752114;font-weight:bold}
 #fight #locationTabs .shop-tab[style*="not-allowed"]{color:#857865;background:none!important}
 #fight #locationTabs .shop-tab:hover{background:#fffaf0;text-decoration:underline}
@@ -21,32 +21,32 @@
 #fight .doll .avatar{width:min(100%,32vh,322px);margin:7px auto}
 #fight .doll .edge{height:52px;width:52px;top:calc(50% + (var(--i) - 2)*56px);transform:translateY(-50%);border:1px solid #b69e7b;background:#eee3cf;left:max(5px,calc(50% - 215px));right:auto}
 #fight .doll .edge:is([style*="grid-row:4"],[style*="grid-row:5"],[style*="grid-row:6"]){left:auto;right:max(5px,calc(50% - 215px));top:calc(50% + (var(--i) - 5)*56px)}
-#fight .side-header,.duelName{font:bold 18px Georgia}
-#fight .side-stats{font:14px/1.35 Arial}
+#fight .side-header,.duelName{font:bold 18px var(--heading)}
+#fight .side-stats{font:14px/1.35 var(--copy)}
 #fight .hpbar{max-width:258px;height:16px}
-#fight .hp-text{font: bold 12px/15px Arial}
+#fight .hp-text{font: bold 12px/15px var(--copy)}
 #fight:not(.in-round) .center-col{padding:10px;gap:10px}
 #fight:not(.in-round) .center-col:before{content:"";width:100%;height:min(24vh,14vw);background:url(atlas.webp) center top / 215% auto;border:1px solid #ab946e}
-#fight:not(.in-round) .turn-indicator{font:bold 19px Georgia;color:var(--red);background:none;border:0}
-#fight:not(.in-round) .turn-timer{font:14px Arial}
+#fight:not(.in-round) .turn-indicator{font:bold 19px var(--heading);color:var(--red);background:none;border:0}
+#fight:not(.in-round) .turn-timer{font:14px var(--copy)}
 #fight:not(.in-round) .center-col p{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-#game #fight :is(#newEnemyBtn,#duelBtn,#fightBtn){font:bold 15px Georgia!important;padding:6px 12px!important;border-radius:2px}
+#game #fight :is(#newEnemyBtn,#duelBtn,#fightBtn){font:bold 15px var(--heading)!important;padding:6px 12px!important;border-radius:2px}
 #fight.in-round .center-col{padding-inline:max(8px,calc(50% - 205px))}
 #fight .targets,.roundLine{font-size:15px}
 #game #fight .targets button{height:28px}
 #game #fight button.move{font-size:12px}
 #game #fight button.move span{font-size:17px}
-#fight>h3{grid-area:1/4;display:flex;margin:0;background:#e6d7bd;font:bold 16px Georgia}
-#fight #log{grid-area:2/4;height:auto;contain:size;background:#fffdf6;padding:10px;font:14px/1.55 Arial;box-shadow:none}
-#fight #log:empty:before{content:"Здесь появятся удары, блоки и итоги боя.";font:italic 14px Georgia;color:#886f53}
+#fight>h3{grid-area:1/4;display:flex;margin:0;background:#e6d7bd;font:bold 16px var(--heading)}
+#fight #log{grid-area:2/4;height:auto;contain:size;background:#fffdf6;padding:10px;font:14px/1.55 var(--copy);box-shadow:none}
+#fight #log:empty:before{content:"Здесь появятся удары, блоки и итоги боя.";font:italic 14px var(--heading);color:#886f53}
 #game #fight .dock{grid-area:3/1/4/-1;contain:size;margin:0}
 #game #fight .dock .chat-window-mobile{height:100%!important;background:#fffdf7;border:1px solid var(--rim)}
 #fight .dock .chat-header-mobile{display:none}
 #fight .dock .chat-main-panel{flex:1}
 #fight .dock .chat-online-panel{flex:0 0 24%;background:#f4ecdc}
 #fight .dock .chat-tabs-mobile{background:#e6d7bd}
-#fight .dock .chat-tab{font: bold 14px Georgia;padding:4px 18px}
-#fight .dock .online-player-row,#fight .dock .chat-messages-mobile{font:14px/1.35 Arial}
+#fight .dock .chat-tab{font: bold 14px var(--heading);padding:4px 18px}
+#fight .dock .online-player-row,#fight .dock .chat-messages-mobile{font:14px/1.35 var(--copy)}
 #fight .dock .chat-messages-mobile{padding:8px;background:#fffdf7}
 #fight .dock .chat-messages-mobile *{font-size:14px!important}
 }

@@ -6,21 +6,21 @@ body #game[data-view=fight] #fight.in-round:not(.hidden),body #game[data-view=fi
 }
 #bag .pack{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px}
 #bag section{padding:10px;border:3px double #b49565;background:#fff9e885;min-width:0}
-#bag small{font:14px Georgia}
+#bag small{font:14px var(--heading)}
 #bag h3{margin:0 0 12px}
 #game #bag #equipList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #game #bag #equipList .item{display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;margin:0;padding:5px;gap:4px;cursor:pointer;background:#f7e7c2!important}
 #bag #equipList .item .gear{width:min(100%,64px);margin:auto}
 #bag #equipList .item .meta,#bag #equipList .item>div:last-child,#bag #equipList .item b .pen{display:none}
-#bag #equipList .item b{font: bold 13px Georgia}
+#bag #equipList .item b{font: bold 13px var(--heading)}
 #bag #equipList .item.vacant .gear{opacity:.23;filter:sepia(1)}
 #bag #equipList .item.wornPick{outline:2px solid #873722;outline-offset:-2px}
-#bag #slotInfo{margin-top:12px;padding:12px;background:#fff9e3;border:1px solid #c9ab7f;line-height:1.55;font:14px/1.5 Arial}
+#bag #slotInfo{margin-top:12px;padding:12px;background:#fff9e3;border:1px solid #c9ab7f;line-height:1.55;font:14px/1.5 var(--copy)}
 #slotInfo>.gear{float:left;width:49px;margin-right:12px}
 #slotInfo>div:last-child{clear:both;display:flex;gap:4px;flex-wrap:wrap;padding-top:6px}
 #game #bag #slotInfo button{font-size:13px;padding:6px 9px}
 #bag #tools{display:flex;gap:5px;margin-bottom:10px}
-#tools input,#tools select{min-width:0;flex:1;background:#fffcf1;padding:7px;border:1px solid #b39261;color:#542b1c;font:14px Arial}
+#tools input,#tools select{min-width:0;flex:1;background:#fffcf1;padding:7px;border:1px solid #b39261;color:#542b1c;font:14px var(--copy)}
 #game #bag #invList{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:12px}
 #game #bag #invList .item[hidden]{display:none}
 #game #bag #invList .item{margin:0}
@@ -53,16 +53,16 @@ body #game[data-view=fight] #fight.in-round:not(.hidden),body #game[data-view=fi
 #game #bag #invList .item[hidden],#bag .unfold[hidden]{display:none}
 #game #bag #invList .item>.gear{width:42px}
 #bag .summary{min-width:0;overflow-wrap:anywhere}
-#bag .summary .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px/1.6 Arial;color:#694733}
+#bag .summary .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px/1.6 var(--copy);color:#694733}
 #bag .reason,#bag .loss{color:#982f1c}
 #bag .gain{color:#226040}
-#bag .arrow{color:#74441d;font:bold 20px Georgia}
+#bag .arrow{color:#74441d;font:bold 20px var(--heading)}
 #bag [aria-expanded=true] .arrow{transform:rotate(180deg)}
-#bag .unfold{grid-column:1/-1;border-top:1px solid #bc9865;padding:6px;cursor:auto;font:14px/1.5 Georgia}
+#bag .unfold{grid-column:1/-1;border-top:1px solid #bc9865;padding:6px;cursor:auto;font:14px/1.5 var(--heading)}
 #bag .unfold p{margin:4px 0}
 #bag .pair{display:flex;justify-content:space-between;border-bottom:1px dotted #b59866;gap:6px}
 #bag .bagActions,#bag .bagTools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0}
-#bag .bagTools{justify-content:space-between;font:14px Georgia}
+#bag .bagTools{justify-content:space-between;font:14px var(--heading)}
 #bag .bagTools select{padding:5px;border:1px solid #ac8958;background:#fffcf1;color:#542b1c}
 #game #bag button{font-size:14px;padding:6px 9px}
 #bag #stripGear{margin-top:6px}

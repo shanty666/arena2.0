@@ -1,7 +1,7 @@
 #rail,#railOpen,#railClose{display:none}
-#rail{background:var(--paper);border:3px double #936535;padding:4px;text-align:center;overflow:auto;min-width:0;font:14px/1.35 Arial;color:#4f2919}
-#rail h3{margin:0 0 6px;padding:5px 0;border-bottom:1px solid #b49265;font:bold 18px Georgia;color:#77261b}
-#rail strong{display:block;color:#721b13;font:bold 17px Georgia;margin:7px auto}
+#rail{background:var(--paper);border:3px double #936535;padding:4px;text-align:center;overflow:auto;min-width:0;font:14px/1.35 var(--copy);color:#4f2919}
+#rail h3{margin:0 0 6px;padding:5px 0;border-bottom:1px solid #b49265;font:bold 18px var(--heading);color:#77261b}
+#rail strong{display:block;color:#721b13;font:bold 17px var(--heading);margin:7px auto}
 #rail button{margin:5px auto}
 #rail .pair{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:6px;border-bottom:1px solid #c5ab7d88;padding:5px 3%}
 #rail .pair b{white-space:nowrap}
@@ -13,7 +13,7 @@
 #rail .loss{color:#932015}
 #rail .likeness{isolation:isolate;width:100%;height:min(24vh,14vw);min-height:96px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(90deg,#f7eaca66,#ccaa6280,#f7eaca66)}
 #rail .picture{height:100%;width:auto;max-height:min(24vh,14vw);border:3px double #936535}
-.xpLine{font:bold 13px/18px Georgia;border:1px solid #a47737;border-radius:4px;margin:4px 3%;background:linear-gradient(to right,#dbaf58 var(--xp),#fff1cf var(--xp))}
+.xpLine{font:bold 13px/18px var(--heading);border:1px solid #a47737;border-radius:4px;margin:4px 3%;background:linear-gradient(to right,#dbaf58 var(--xp),#fff1cf var(--xp))}
 #game .item[tabindex]{cursor:pointer}
 #game .item.chosen{outline:2px solid #9a5d20;background:#ffedc3!important}
 #game .item[tabindex]:focus-visible{outline:3px solid #27675d}
@@ -26,13 +26,13 @@ body #game[data-view]{display:grid!important;grid-template-columns: minmax(0,4fr
 #game #rail{display:block;position:sticky;top:3px;grid-column:2;grid-row:2/4;height:calc(var(--boxH) - var(--cap,76px));overflow:auto}
 #game:is([data-view=city],[data-view=fight]) #rail{display:flex;flex-direction:column;position:static;height:auto;align-self:stretch;contain:size}
 #rail .chat-online-panel{display:flex;flex-direction:column;margin-top:3px;width:100%;flex:1;min-height:0;border-top:3px double #966537;background:#fff2d6}
-#rail .online-player-row{font:14px Georgia;padding:4px 7px;text-align:left}
-#rail .online-header-mini{justify-content:center;padding:5px;color:#294a20;font:bold 16px Georgia}
+#rail .online-player-row{font:14px var(--heading);padding:4px 7px;text-align:left}
+#rail .online-header-mini{justify-content:center;padding:5px;color:#294a20;font:bold 16px var(--heading)}
 #rail .online-list-scrollable{min-height:0}
 #game .dock .chat-main-panel{flex:1 1 100%!important;width:100%!important}
 #game[data-view=fight] #detail{display:none}
-#rail #log{height:auto;overflow:auto;text-align:left;flex:0 0 58%;background:#fffaf0;font:14px/1.5 Arial}
-#rail #log:empty:before{content:'Здесь появятся удары, блоки и итоги боя.';font:italic 14px Georgia;color:#74502d}
+#rail #log{height:auto;overflow:auto;text-align:left;flex:0 0 58%;background:#fffaf0;font:14px/1.5 var(--copy)}
+#rail #log:empty:before{content:'Здесь появятся удары, блоки и итоги боя.';font:italic 14px var(--heading);color:#74502d}
 #game #fight:not(.hidden){display:grid;grid-template-columns:minmax(0,3fr) minmax(205px,1fr);grid-template-rows:1fr var(--dockH);gap:4px}
 #fight>h2,#fight:not(.in-round) #eSide{display:none}
 #game #fight .battle-grid{grid-area:1/1/2/-1;grid-template-columns:repeat(3,minmax(0,1fr))}

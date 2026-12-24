@@ -1,17 +1,17 @@
 #matchTitle,.choose16{display:none}
 body:has(#fight:is(.multi,.solo):not(.hidden)) #crown :is(#folio,#leave){display:none}
-body:has(#fight:is(.multi,.solo):not(.hidden)) #matchTitle{display:block;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--wine);font:bold clamp(20px,1.65vw,32px) Georgia}
+body:has(#fight:is(.multi,.solo):not(.hidden)) #matchTitle{display:block;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--wine);font:bold clamp(20px,1.65vw,32px) var(--heading)}
 body:has(#fight:is(.multi,.solo):not(.hidden)) #clock{margin-left:auto}
 #game #fight:is(.multi,.solo){background:var(--paper);color:#441b12}
 #game #fight:is(.multi,.solo) #teams15{padding:1px;gap:4px;background:#cdaa80}
 #teams15 section{background:var(--paper);border:1px solid #724422;box-shadow:inset 0 0 0 2px #fff3da;border-radius:4px}
-#teams15 section h4,#score15 b,#score15 strong{background:linear-gradient(#922026,#5d070e 65%,#8c1119);color:#fff3db;border:3px double #f4ba54;text-shadow:1px 1px 2px #220000;font:bold clamp(16px,1.45vw,27px) Georgia;padding:2px 8px}
+#teams15 section h4,#score15 b,#score15 strong{background:linear-gradient(#922026,#5d070e 65%,#8c1119);color:#fff3db;border:3px double #f4ba54;text-shadow:1px 1px 2px #220000;font:bold clamp(16px,1.45vw,27px) var(--heading);padding:2px 8px}
 #teams15 section.blue15 h4,#score15 strong{background:linear-gradient(#174890,#082455 70%,#123b7e)}
 #teams15 h4:before,#teams15 h4:after{content:"❧";color:#f3be58;float:left;transform:scaleX(1.7);margin:0 10px}
 #teams15 h4:after{float:right;transform:scaleX(-1.7)}
-#teams15 .member{padding:2px 2%;gap:2%;font:bold clamp(15px,1.2vw,24px) Georgia;color:#800f13}
+#teams15 .member{padding:2px 2%;gap:2%;font:bold clamp(15px,1.2vw,24px) var(--heading);color:#800f13}
 #teams15 .blue15 .member{color:#092a70}
-#teams15 .member small{font:normal 1em Georgia;color:#28180f;min-width:4em;text-align:center}
+#teams15 .member small{font:normal 1em var(--heading);color:#28180f;min-width:4em;text-align:center}
 #teams15 .member.marked{border-radius:6px;background:linear-gradient(#fff8cb,#ffdb88);box-shadow:inset 0 0 0 2px #971914}
 #teams15 .marked .identity15:before{content:'⌖';float:right;color:#900}
 #teams15 .picture{width:clamp(28px,4.7vh,54px);border:1px solid #ae8354;border-radius:4px}
@@ -24,7 +24,7 @@ body:has(#fight:is(.multi,.solo):not(.hidden)) #clock{margin-left:auto}
 #game #fight:is(.multi,.solo) :is(.member button,#fightBtn,#focus15){
  background:var(--gold-green)!important;
  color:#fff6d6!important;text-shadow:0 2px 2px #341906!important;border-radius:7px;border:1px solid #4d300e!important;box-shadow:var(--frame)!important;
- font:bold clamp(16px,1.25vw,25px) Georgia;padding:5px 9px;opacity:1;filter:none}
+ font:bold clamp(16px,1.25vw,25px) var(--heading);padding:5px 9px;opacity:1;filter:none}
 #game #fight:is(.multi,.solo) .member button{min-width:0;width:23%;height:clamp(30px,4.3vh,48px)}
 #game #fight:is(.multi,.solo) :is(.member button,#focus15)[data-state=reply]{background:linear-gradient(#ffce52,#ab6b05 42%,#633300)!important}
 #game #fight:is(.multi,.solo) :is(.member button,#focus15)[data-state=urgent]{background:linear-gradient(115deg,#540410,#a31d26,#560619)!important}
@@ -34,10 +34,10 @@ body:has(#fight:is(.multi,.solo):not(.hidden)) #clock{margin-left:auto}
 #game #fight:is(.multi,.solo) #fightBtn:disabled{filter:saturate(.6);cursor:not-allowed}
 #game #fight:is(.multi,.solo) .battle-grid{background:linear-gradient(#fff3dc44,#fff0cf11),url(arena.webp) center/100% 100%;padding:0;gap:0;overflow:hidden}
 #game #fight:is(.multi,.solo) .fighter-side{background:transparent!important;box-shadow:none;border:0;padding:0;position:relative;overflow:hidden;isolation:isolate}
-#game #fight:is(.multi,.solo) .side-header{font:bold clamp(20px,1.55vw,32px) Georgia;color:#790907;text-shadow:0 0 4px white,0 0 8px white;background:none;margin:0 auto}
+#game #fight:is(.multi,.solo) .side-header{font:bold clamp(20px,1.55vw,32px) var(--heading);color:#790907;text-shadow:0 0 4px white,0 0 8px white;background:none;margin:0 auto}
 #game #fight:is(.multi,.solo) #eHeader{color:#062875}
 #game #fight:is(.multi,.solo) .hpbar{height:clamp(18px,2.4vh,28px);width:48%;margin:2px auto;border:1px solid #663913;border-radius:4px;background:#e6c599}
-#game #fight:is(.multi,.solo) .hp-text{font:bold clamp(13px,1vw,20px) Georgia;text-shadow:1px 1px 2px black}
+#game #fight:is(.multi,.solo) .hp-text{font:bold clamp(13px,1vw,20px) var(--heading);text-shadow:1px 1px 2px black}
 #game #fight:is(.multi,.solo) .avatar{display:none!important}
 #game #fight:is(.multi,.solo) [data-art]:before{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:84%;width:auto;aspect-ratio:.5;background:url(heroes.webp) 0 0/300% 100%;scale:1.28;transform-origin:top left;pointer-events:none;filter:drop-shadow(2px 4px 3px #46210966)}
 #game #fight:is(.multi,.solo) [data-art="1"]:before{background-position:50% 0}
@@ -48,9 +48,9 @@ body:has(#fight:is(.multi,.solo):not(.hidden)) #clock{margin-left:auto}
 #focus15 strong{display:block;font-size:1.48em;font-variant-numeric:tabular-nums}
 #focus15:before,#focus15:after{content:'❧';position:absolute;left:8px;top:40%;color:#eab64d}
 #focus15:after{left:auto;right:8px;transform:scaleX(-1)}
-.cost16,#next15,.skills16 summary{text-align:center;color:#771013;font:italic bold clamp(14px,1.04vw,21px) Georgia;padding:2px}
+.cost16,#next15,.skills16 summary{text-align:center;color:#771013;font:italic bold clamp(14px,1.04vw,21px) var(--heading);padding:2px}
 .skills16 summary{cursor:pointer;font-size:14px}
-#game #fight:is(.multi,.solo) .targets{margin:0 auto;width:100%;background:#ffefd6;font:bold clamp(15px,1.15vw,23px) Georgia}
+#game #fight:is(.multi,.solo) .targets{margin:0 auto;width:100%;background:#ffefd6;font:bold clamp(15px,1.15vw,23px) var(--heading)}
 #game #fight:is(.multi,.solo) .targets :is(th,td){border-color:#b48958}
 #game #fight:is(.multi,.solo) .targets button[aria-pressed=true]:before{background:#1467da!important;color:white}
 @media(min-width:1100px){
@@ -62,7 +62,7 @@ body:has(#fight:is(.multi,.solo):not(.hidden)) #clock{margin-left:auto}
 #game #fight:is(.multi,.solo) .doll .edge{position:absolute;left:5%;right:auto;top:calc(16% + (var(--i) - 1)*13.4%);width:auto;height:13%;aspect-ratio:1;transform:none;background:radial-gradient(#907859,#211912);border:3px double #ecbc62;border-radius:4px;box-shadow:1px 2px 3px #261000}
 #game #fight:is(.multi,.solo) #eSide .edge{left:auto;right:5%}
 #game #fight:is(.multi,.solo) .targets :is(th,td){height:clamp(22px,3.2vh,44px)}
-body:has(#fight:is(.multi,.solo):not(.hidden)) #rail #log{font:clamp(15px,1.08vw,21px)/1.35 Georgia;background:var(--paper)}
+body:has(#fight:is(.multi,.solo):not(.hidden)) #rail #log{font:clamp(15px,1.08vw,21px)/1.35 var(--heading);background:var(--paper)}
 body:has(#fight:is(.multi,.solo):not(.hidden)) #rail #log>div{border-bottom:1px solid #dcbf97;padding:5px}
 }
 body:has(#fight:is(.multi,.solo):not(.hidden)) #crown #folio{display:none!important}
@@ -92,7 +92,7 @@ body:has(#fight:is(.multi,.solo):not(.hidden)) #crown button:not(#leave){font-si
 body:has(#fight:is(.multi,.solo):not(.hidden)) #crown button:not(#leave):before{content:"⚙";font-size:23px}
 #game #fight:is(.multi,.solo) #score15{display:flex;position:relative;padding:0}
 #score15 b,#score15 strong{flex:1;font-size:17px;padding:5px 0}
-#score15 i{position:absolute;left:50%;transform:translateX(-50%);color:gold;font:28px Georgia;text-shadow:1px 1px 2px #220000}
+#score15 i{position:absolute;left:50%;transform:translateX(-50%);color:gold;font:28px var(--heading);text-shadow:1px 1px 2px #220000}
 #game #fight:is(.multi,.solo) .battle-grid{grid-template-rows:clamp(148px,26dvh,310px) auto;background-size:100% 30dvh;background-position:top;background-repeat:no-repeat}
 #game #fight:is(.multi,.solo) .fighter-side{padding:0}
 #game #fight:is(.multi,.solo) [data-art]:before{height:118%;bottom:auto;top:0;scale:1.13}
@@ -105,14 +105,14 @@ body:has(#fight:is(.multi,.solo):not(.hidden)) #crown button:not(#leave):before{
 #game #fight:is(.multi,.solo) .targets :is(th,td){height:clamp(35px,5dvh,55px);font-size:17px}
 #game #fight:is(.multi,.solo) #sheet15{border-top:3px double #956133;background:var(--paper);padding:2px 3px max(3px,env(safe-area-inset-bottom))}
 #game #fight:is(.multi,.solo) #sheet15 button{background:var(--paper);border:1px solid #b58958;color:#502812;box-shadow:none;border-radius:5px}
-#game #fight:is(.multi,.solo) #sheet15 button:before{content:'⚔';display:block;font:20px/1 Georgia}
+#game #fight:is(.multi,.solo) #sheet15 button:before{content:'⚔';display:block;font:20px/1 var(--heading)}
 #game #fight:is(.multi,.solo) #sheet15 button:nth-child(2):before{content:'♟♟'}
 #game #fight:is(.multi,.solo) #sheet15 button:nth-child(3):before{content:'☷'}
 #game #fight:is(.multi,.solo) #sheet15 button:nth-child(4):before{content:'✉'}
 #game #fight:is(.multi,.solo):not(.showTeams,.showLog) #sheet15 button:first-child,#game #fight:is(.multi,.solo).showTeams #sheet15 button:nth-child(2),#game #fight:is(.multi,.solo).showLog #sheet15 button:nth-child(3){background:linear-gradient(#106258,#073536);color:var(--ivory);box-shadow:var(--frame)}
 #game #fight:is(.multi,.solo).showTeams #teams15{padding:4px;gap:3px;background:var(--paper);max-height:calc(100dvh - 135px)}
-#teams15 .choose16{display:block;color:#78111b;text-align:center;font:bold 20px Georgia;padding:4px}
-.choose16 button{float:right;padding:0 9px;background:none;color:#770000;box-shadow:none;border:0;font:22px Georgia}
+#teams15 .choose16{display:block;color:#78111b;text-align:center;font:bold 20px var(--heading);padding:4px}
+.choose16 button{float:right;padding:0 9px;background:none;color:#770000;box-shadow:none;border:0;font:22px var(--heading)}
 #teams15 section h4{display:none}
 #teams15 .member{gap:4px;font-size:15px;min-height:clamp(53px,7.7dvh,85px);padding:3px}
 #teams15 .picture{width:clamp(35px,5.3dvh,57px)}
@@ -121,7 +121,7 @@ body:has(#fight:is(.multi,.solo):not(.hidden)) #crown button:not(#leave):before{
 #teams15 [data-phase=free]{font-size:11px;white-space:normal}
 #game #fight:is(.multi,.solo) .member button{width:25%;font-size:14px;padding:3px 2px}
 #teams15 section:first-of-type{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));order:2}
-#teams15 section:first-of-type:before{content:'❧ Союзники ☙';grid-column:1/-1;color:#78111b;font:bold 17px Georgia;text-align:center;padding:5px}
+#teams15 section:first-of-type:before{content:'❧ Союзники ☙';grid-column:1/-1;color:#78111b;font:bold 17px var(--heading);text-align:center;padding:5px}
 #teams15 section:first-of-type .member{font-size:13px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 4px;min-height:0}
 #teams15 section:first-of-type .picture{grid-row:span 2;width:36px}
 #teams15 section:first-of-type small{text-align:left}
@@ -159,7 +159,7 @@ body:has(#fight:is(.multi,.solo):not(.hidden)) #crown button:not(#leave):before{
 #game #fight:is(.multi,.solo) #fightBtn{font-size:clamp(18px,1.5vw,28px)!important}
 #game #fight:is(.multi,.solo) .member button{font-weight:bold!important}
 #game #fight:is(.multi,.solo) .targets .guard[aria-pressed=true]:after{color:white!important}
-#game #fight:is(.multi,.solo) #teams15 .member .stateTime{font-family:Georgia,serif}
+#game #fight:is(.multi,.solo) #teams15 .member .stateTime{font-family:var(--heading)}
 @media(max-width:1099px){
 #game #fight:is(.multi,.solo) #sheet15 button,#game #fight:is(.multi,.solo) .choose16 button{background:var(--paper)!important;color:#53260b!important;text-shadow:none!important}
 #game #fight:is(.multi,.solo):not(.showTeams,.showLog) #sheet15 button:first-child,#game #fight:is(.multi,.solo).showTeams #sheet15 button:nth-child(2),#game #fight:is(.multi,.solo).showLog #sheet15 button:nth-child(3){background:linear-gradient(#106258,#073536)!important;color:var(--ivory)!important}
@@ -180,7 +180,7 @@ body:has(#fight:is(.multi,.solo):not(.hidden)) #crown button:not(#leave):before{
 #game #fight:is(.solo,.multi) .battleFace:not([hidden]){display:grid;justify-items:center;position:absolute;top:7px;left:8px;z-index:3;pointer-events:none;background:#fff0d4;border:2px ridge #8e3b2b;border-radius:4px;overflow:hidden;text-shadow:none;color:#79221a}
 #game #fight:is(.solo,.multi) #eFace{left:auto;right:8px;border-color:#274d7b;color:#153a71}
 #game #fight:is(.solo,.multi) .battleFace .picture{width:46px;height:46px;border:0}
-#game #fight:is(.solo,.multi) .battleFace small{font:bold 12px/1.2 Georgia;padding:1px 2px}
+#game #fight:is(.solo,.multi) .battleFace small{font:bold 12px/1.2 var(--heading);padding:1px 2px}
 @media(max-width:1099px){
  #game #fight:is(.solo,.multi) .battleFace{top:5px;left:5px}
  #game #fight:is(.solo,.multi) #eFace{right:5px}

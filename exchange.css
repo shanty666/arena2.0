@@ -1,9 +1,9 @@
 #teams15,#score15,#sheet15,#warning15:empty,#logFilters[hidden]{display:none}
 #fight:is(.multi,.solo) #teams15{display:grid;grid-template-columns:38fr 62fr;gap:4px;grid-column:1/-1;grid-row:1;align-self:start}
 #teams15 section{border:1px solid #a87b47;background:#fff2d6;min-width:0}
-#teams15 h4{margin:0;padding:4px;color:#fff4cd;text-align:center;font:bold 16px Georgia;background:linear-gradient(100deg,#571616,#953325,#591010)}
+#teams15 h4{margin:0;padding:4px;color:#fff4cd;text-align:center;font:bold 16px var(--heading);background:linear-gradient(100deg,#571616,#953325,#591010)}
 #teams15 .blue15 h4{background:linear-gradient(100deg,#18304d,#23557a,#192e48)}
-.member{display:flex;align-items:center;gap:7px;min-height:clamp(34px,4.6vh,58px);border-top:1px solid #c3a475;padding:2px 6px;color:#79221a;font:14px Georgia}
+.member{display:flex;align-items:center;gap:7px;min-height:clamp(34px,4.6vh,58px);border-top:1px solid #c3a475;padding:2px 6px;color:#79221a;font:14px var(--heading)}
 .blue15 .member{color:#193d70}
 .member.marked{background:#ffdf8a;box-shadow:inset 0 0 0 2px #a4601b}
 .member.fallen{filter:grayscale(1);opacity:.65}
@@ -12,13 +12,13 @@
 .identity15{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .bar15{height:7px;border:1px solid #875e3f;background:#d7c6a9;margin-top:3px}
 .bar15 i{display:block;height:100%;background:linear-gradient(#d43422,#8a1616)}
-#game #fight:is(.multi,.solo) [data-state]{background:linear-gradient(#33733d,#154729)!important;color:#fff7d9!important;border:1px solid #a57842!important;box-shadow:inset 0 0 0 1px #ffda92;font:bold 14px Georgia;min-height:30px}
+#game #fight:is(.multi,.solo) [data-state]{background:linear-gradient(#33733d,#154729)!important;color:#fff7d9!important;border:1px solid #a57842!important;box-shadow:inset 0 0 0 1px #ffda92;font:bold 14px var(--heading);min-height:30px}
 #game #fight:is(.multi,.solo) .member button{min-width:153px;padding:4px 7px}
 #game #fight:is(.multi,.solo) [data-state=reply]{background:linear-gradient(#fbd367,#e6a539)!important;color:#562700!important;text-shadow:none!important}
 #game #fight:is(.multi,.solo) [data-state=urgent],#warning15{background:linear-gradient(#a92923,#6c1017)!important;color:#fff9e6!important}
 #game #fight:is(.multi,.solo) [data-state=waiting]{background:#706e68!important}
 #game #fight:is(.multi,.solo) #focus15{width:100%;font-size:18px;padding:6px}
-#next15{display:block;padding:4px;text-align:center;font:bold 13px Georgia;color:#772915}
+#next15{display:block;padding:4px;text-align:center;font:bold 13px var(--heading);color:#772915}
 #warning15{position:fixed;top:3px;left:50%;transform:translateX(-50%);z-index:2147483600;padding:7px 12px;white-space:nowrap}
 #logFilters{display:flex;justify-content:center;gap:3px;padding:3px}
 #logFilters button{font-size:12px;padding:4px}
@@ -41,7 +41,7 @@
 @media(max-width:1099px){
 body:has(#fight:is(.multi,.solo):not(.hidden)) :is(#crown,#railOpen,#chatFloatingBtn,.tabs),#game #fight:is(.multi,.solo)>h3,#game #fight:is(.multi,.solo)>h2,#game #fight:is(.multi,.solo) #locationTabs,#game #fight:is(.multi,.solo) .edge,#game #fight:is(.multi,.solo) .effects{display:none!important}
 #game #fight:is(.multi,.solo):not(.hidden){display:flex;flex-direction:column;gap:3px;padding:0 2px 56px}
-#fight:is(.multi,.solo) #score15{display:block;text-align:center;background:#ffedc7;font:bold 15px Georgia;padding:7px 0;color:#662012}
+#fight:is(.multi,.solo) #score15{display:block;text-align:center;background:#ffedc7;font:bold 15px var(--heading);padding:7px 0;color:#662012}
 #score15 strong{color:#123d74}
 #game #fight:is(.multi,.solo) .battle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:clamp(142px,25dvh,260px) auto;min-height:0;height:auto;overflow:visible}
 #game #fight:is(.multi,.solo) .fighter-side{display:flex;flex-direction:column;align-items:center;justify-content:end;grid-row:1;padding:0!important;overflow:hidden;height:100%;position:relative}
