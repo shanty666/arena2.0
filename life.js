@@ -50,7 +50,7 @@ function draw(t){
  const district=$('square').dataset.district,wide=wideDistrict.matches;
  if(night){
   c.save();c.shadowColor='#ffad20';c.fillStyle='#ffdf78aa';c.shadowBlur=12;
-  const lights=wide?(district==='craft'?(winter?[[490,340],[1300,375]]:[[655,340],[1355,365]]):district==='tavern'?(winter?[[440,335],[595,310]]:[[638,340],[1040,325]]):[[900,220],[1210,323],[530,384]]):(district==='craft'?[[525,350],[1260,310]]:district==='tavern'?[[294,338],[636,337]]:[[918,220],[1390,311],[431,385]]);
+  const lights=wide?(district==='craft'?[[70,245],[645,265],[1095,265],[1700,305]]:district==='tavern'?(winter?[[440,335],[595,310]]:[[638,340],[1040,325]]):[[900,220],[1210,323],[530,384]]):(district==='craft'?[[74,285],[645,285],[1100,285],[1700,300]]:district==='tavern'?[[294,338],[636,337]]:[[918,220],[1390,311],[431,385]]);
   for(const [x,y] of lights){c.globalAlpha=.6+.2*Math.sin(t+x);c.beginPath();c.arc(x,y,3,0,7);c.fill();}
   c.restore();
  }
@@ -62,7 +62,7 @@ function draw(t){
   }
  }
  if(district==='craft')for(let i=0;i<6;i++){
-  const p=(t*.24+i/6)%1,x=wide?(winter?570:735):630;c.fillStyle='rgba(232,222,210,'+(.24*(1-p))+')';c.beginPath();c.arc(x-40*p+Math.sin(p*8+t)*6,70-50*p,4+p*10,0,7);c.fill();
+  const p=(t*.24+i/6)%1,x=wide?440:447,y=wide?52:145;c.fillStyle='rgba(232,222,210,'+(.24*(1-p))+')';c.beginPath();c.arc(x-40*p+Math.sin(p*8+t)*6,y-50*p,4+p*10,0,7);c.fill();
  }
  if(district==='plaza'&&!winter)for(let i=0;i<4;i++){const p=(i/4+t*.16)%1;c.strokeStyle='rgba(255,255,255,'+(.65*(1-p))+')';c.lineWidth=2;c.beginPath();c.ellipse(900,wide?472:452,p*50,p*11,0,0,7);c.stroke();}
  if(district==='tavern'&&!winter)for(let i=0;i<5;i++){c.fillStyle='#ffffff80';c.fillRect(1380+55*i+12*Math.sin(t+i),370+8*i,14,1.5);}
