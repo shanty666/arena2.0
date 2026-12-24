@@ -22,6 +22,24 @@ function updateFightBtn() {
     blockZones.length === maxBlockZones()
   );
 }
+// Player-facing guide: descriptive difficulty, actual enemy examples and possible loot.
+function locationGuide(loc){
+  const info={
+    forest:["Лес · сравнительно лёгкий","Берсерки"],
+    caves:["Пещеры · средняя сложность","Уворотчики"],
+    graveyard:["Кладбище · высокая сложность","Критовики"],
+    office:["Директор · босс","Берсерк, сильные удары"],
+    castle:["Король Замка · босс","Танк, прочная защита и выносливость"]
+  }[loc.id];
+  if(!info)return "";
+  const boss=getBossConfig(loc.id);
+  const maxGear=Math.max(...SHOP_TABLE.map(item=>item.minLvl||0));
+  const first=Math.max(1,loc.minLevel),last=Math.min(maxGear,boss?loc.minLevel+1:maxGear);
+  const gear=first<=last?"экипировка своего уровня (ур. "+(first===last?first:first+"–"+last)+")":"экипировка этого уровня пока отсутствует";
+  const enemies=boss?"Уровень "+loc.minLevel+" · "+info[1]+". Повторный вызов через "+(boss.cooldownMs/3600000)+" ч после победы.":info[1]+": "+loc.enemies.slice(0,3).join(", ")+". Элита — "+(ELITE_NAMES[loc.id]||[]).slice(0,2).join(", ")+".";
+  const loot=(boss?"Легендарный остаток":locationAllowsT2(loc.id)?"Грубый и редкий материалы":"Грубый материал")+"; серебро; "+gear+".";
+  return '<aside class="locationGuide" aria-label="Сведения о локации"><header>'+esc(info[0])+'</header><p><b>Кто ждёт: </b>'+esc(enemies)+'</p><p><b>Возможная добыча: </b>'+esc(loot)+'</p></aside>';
+}
 function renderLocationTabs() {
   var box = document.getElementById("locationTabs");
   if (!box) return;
@@ -32,11 +50,11 @@ function renderLocationTabs() {
   function card(loc){
     const locked=player.level<loc.minLevel, active=currentLocation===loc.id;
     const scene=LOCATIONS.indexOf(loc), tip=loc.isBoss?"Фиксированный уровень · повторный бой после восстановления доступа.":"Обычные и элитные противники твоего уровня.";
-    return '<article class="locationCard'+(active?' selected':'')+'"><div class="locationArt" style="--scene-x:'+(scene%2*100)+'%;--scene-y:'+(Math.floor(scene/2)*100/3)+'%"></div><div class="locationText"><h4>'+loc.name+'</h4><small>С уровня '+loc.minLevel+'</small><p>'+tip+'</p><button class="shop-tab'+(active?' active':'')+'" aria-pressed="'+active+'" '+(locked?'disabled':'onclick="switchLocation(\''+loc.id+'\')"')+'>'+(locked?'Требуется уровень '+loc.minLevel:active?'Выбрано':'Выбрать локацию')+'</button>'+
-      (active&&!locked?'<button class="locationStart" '+(loc.isBoss&&(player.bossCooldowns?.[loc.id]||0)>Date.now()?'disabled':'onclick="document.getElementById(&quot;newEnemyBtn&quot;).click()"')+'>'+(loc.isBoss?'Вызвать босса':'Найти противника')+'</button>':'')+'</div></article>';
+    return '<div class="locationRow"><article class="locationCard'+(active?' selected':'')+'"><div class="locationArt" style="--scene-x:'+(scene%2*100)+'%;--scene-y:'+(Math.floor(scene/2)*100/3)+'%"></div><div class="locationText"><h4>'+loc.name+'</h4><small>С уровня '+loc.minLevel+'</small><p>'+tip+'</p><button class="shop-tab'+(active?' active':'')+'" aria-pressed="'+active+'" '+(locked?'disabled':'onclick="switchLocation(\''+loc.id+'\')"')+'>'+(locked?'Требуется уровень '+loc.minLevel:active?'Выбрано':'Выбрать локацию')+'</button>'+
+      (active&&!locked?'<button class="locationStart" '+(loc.isBoss&&(player.bossCooldowns?.[loc.id]||0)>Date.now()?'disabled':'onclick="document.getElementById(&quot;newEnemyBtn&quot;).click()"')+'>'+(loc.isBoss?'Вызвать босса':'Найти противника')+'</button>':'')+'</div></article>'+locationGuide(loc)+'</div>';
   }
   box.innerHTML='<header class="locationHeading"><h3>Городские ворота</h3><button onclick="switchTab(&quot;city&quot;)">Вернуться в город</button></header>'+
-   '<div class="locationCards">'+locations.filter(l=>!l.isBoss).map(card).join('')+'</div><h3 class="bossHeading">Особые противники</h3><div class="locationCards bossCards">'+locations.filter(l=>l.isBoss).sort((a,b)=>a.minLevel-b.minLevel).map(card).join('')+'</div>';
+   '<div class="locationGuideHeading"><b>Локации и доступ</b><span>Путевые заметки · угрозы и трофеи</span></div><div class="locationCards">'+locations.filter(l=>!l.isBoss).map(card).join('')+'</div><h3 class="bossHeading">Особые противники</h3><div class="locationCards bossCards">'+locations.filter(l=>l.isBoss).sort((a,b)=>a.minLevel-b.minLevel).map(card).join('')+'</div>';
 }
 function switchLocation(id) {
   if (enemy) { alert("Сначала закончи текущий бой!"); return; }
