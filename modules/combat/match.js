@@ -15,7 +15,7 @@ function noOpponentFound() {
 }
 document.getElementById("newEnemyBtn").onclick = function() {
   if(enemy||!document.getElementById("pvpSearchOverlay").classList.contains("hidden"))return;
-  if (!player) return;
+  if (!player || !guardGathering()) return;
   var loc = LOCATIONS.find(function(l) { return l.id === currentLocation; });
 
   if (loc && loc.isBoss) {
@@ -57,7 +57,7 @@ document.getElementById("newEnemyBtn").onclick = function() {
   renderBattleScreen();
 };
 document.getElementById("duelBtn").onclick = function() {
-  if (!player) return;
+  if (!player || !guardGathering()) return;
   if (enemy) return;
   if (player.hp <= 0) { player.hp = Math.max(1, Math.floor(player.maxHp * 0.3)); save(); }
 

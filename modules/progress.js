@@ -169,7 +169,7 @@ function tickHpRegen() {
     player.lastHpRegen = now;
     return;
   }
-  const interval = hpRegenInterval(player.level);
+  const interval = hpRegenInterval(player.level)*(100-homeRegenBonus())/100;
   const ticks = Math.floor((now - player.lastHpRegen) / interval);
   if (ticks < 1) return;
   // Целые сотые HP: без потери дробного лечения и с тем же результатом офлайн.
@@ -236,6 +236,7 @@ function workRewardText(type) {
   return min === max ? String(min) : min + "–" + max;
 }
 function startWork(type) {
+  if (!guardGathering()) return;
   if (player.workShift) { alert("У тебя уже активна смена! Дождись её окончания."); return; }
   if (player.level < WORK_MIN_LEVEL) { alert("Работа доступна с " + WORK_MIN_LEVEL + "-го уровня."); return; }
   const hours = WORK_HOURS[type];

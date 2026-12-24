@@ -66,6 +66,7 @@ function renderHome() {
 function renderWorkSection() {
   var section = document.getElementById("workSection");
   if (!section) return;
+  if (gatheringActive()) { section.innerHTML="<div class='work-panel'><h3>Работа</h3><p>Герой собирает ресурсы: "+gatherCountdown()+". Смену можно начать после сбора.</p></div>"; return; }
   if (!player.workShift && player.level < WORK_MIN_LEVEL) {
     section.innerHTML = "<div class='work-panel'><h3>💼 Работа (пассивный доход)</h3><div class='reset-info'>🔒 Работа доступна с " + WORK_MIN_LEVEL + "-го уровня.</div></div>";
     return;

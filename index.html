@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css?v=type1"><link rel="stylesheet" href="wide.css?v=type1">
-<link rel="stylesheet" href="classic.css?v=type1"><link rel="stylesheet" href="town.css?v=type1"><link rel="stylesheet" href="court.css?v=type1"><link rel="stylesheet" href="side.css?v=type1"><link rel="stylesheet" href="bag.css?v=type1"><link rel="stylesheet" href="life.css?v=type1"><link rel="stylesheet" href="exchange.css?v=type1"><link rel="stylesheet" href="modules/combat/skin.css?v=type1"><link rel="stylesheet" href="modules/ui/components.css?v=type1"><link rel="stylesheet" href="modules/ui/mentor.css?v=type1"><link rel="stylesheet" href="modules/ui/theme.css?v=type1"><link rel="stylesheet" href="shop-book.css?v=type1"><link rel="stylesheet" href="forge.css?v=type1"><link rel="stylesheet" href="modules/combat/effects.css?v=type1"><link rel="stylesheet" href="modules/ui/interface2.css?v=type1"><link rel="stylesheet" href="modules/ui/living-city.css?v=carpenter2"></head>
+<link rel="stylesheet" href="classic.css?v=type1"><link rel="stylesheet" href="town.css?v=type1"><link rel="stylesheet" href="court.css?v=type1"><link rel="stylesheet" href="side.css?v=type1"><link rel="stylesheet" href="bag.css?v=type1"><link rel="stylesheet" href="life.css?v=type1"><link rel="stylesheet" href="exchange.css?v=type1"><link rel="stylesheet" href="modules/combat/skin.css?v=type1"><link rel="stylesheet" href="modules/ui/components.css?v=type1"><link rel="stylesheet" href="modules/ui/mentor.css?v=type1"><link rel="stylesheet" href="modules/ui/theme.css?v=type1"><link rel="stylesheet" href="shop-book.css?v=type1"><link rel="stylesheet" href="forge.css?v=type1"><link rel="stylesheet" href="modules/combat/effects.css?v=type1"><link rel="stylesheet" href="modules/ui/interface2.css?v=type1"><link rel="stylesheet" href="modules/ui/living-city.css?v=carpenter2"><link rel="stylesheet" href="modules/ui/housing.css?v=house1"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -109,12 +109,13 @@
 <button class="house smith" data-district="craft" onclick="switchTab('forge')"><span>Кузница</span></button>
 <button class="house carpenterHouse" data-district="craft" onclick="switchTab('carpenter')"><span>Плотник</span></button>
 <button class="house bazaar" data-district="craft" onclick="switchTab('shop')"><span>Торговые ряды</span></button>
+<button class="house residenceHouse" data-district="residential" onclick="switchTab('residence')"><span id="residentialLabel">Свободный дом</span></button>
 <button class="house tavernHouse" data-district="tavern" onclick="switchTab('tavern')"><span>Таверна</span></button>
 </div></div><nav id="districtNav" aria-label="Улицы города">
-<button data-go="plaza" onclick="enterDistrict('plaza')">Центральная площадь</button><button data-go="craft" onclick="enterDistrict('craft')">Ремесленная улица</button><button data-go="tavern" onclick="enterDistrict('tavern')">Трактирная улица</button><button id="gates" onclick="arena13.gates()">Городские ворота</button></nav>
+<button data-go="plaza" onclick="enterDistrict('plaza')">Центральная площадь</button><button data-go="craft" onclick="enterDistrict('craft')">Ремесленная улица</button><button data-go="tavern" onclick="enterDistrict('tavern')">Трактирная улица</button><button data-go="residential" onclick="enterDistrict('residential')">Жилая улица</button><button id="gates" onclick="arena13.gates()">Городские ворота</button></nav>
 <nav id="cityShortcuts" aria-label="Здания района">
 <button data-district="plaza" onclick="switchTab('fight')">Арена</button><button data-district="plaza" onclick="switchTab('quests')">Замок</button><button data-district="plaza" onclick="switchTab('hall')">Ратуша</button>
-<button data-district="craft" onclick="switchTab('forge')">Кузница</button><button data-district="craft" onclick="switchTab('carpenter')">Плотник</button><button data-district="craft" onclick="switchTab('shop')">Торговые ряды</button><button data-district="tavern" onclick="switchTab('tavern')">Таверна</button></nav></section>
+<button data-district="craft" onclick="switchTab('forge')">Кузница</button><button data-district="craft" onclick="switchTab('carpenter')">Плотник</button><button data-district="craft" onclick="switchTab('shop')">Торговые ряды</button><button data-district="tavern" onclick="switchTab('tavern')">Таверна</button><button data-district="residential" onclick="switchTab('residence')">Дом</button></nav></section>
 <aside id="districtInfo" aria-label="Сведения о районе"><section class="viewCard" id="districtContext"></section><section class="viewCard"><h3>Городская хроника</h3><div id="chronicleText" aria-live="polite"></div><div class="chronicleNav"><button aria-label="Предыдущая заметка" onclick="cityChronicle(-1)">‹</button><small id="chronicleCount"></small><button aria-label="Следующая заметка" onclick="cityChronicle(1)">›</button></div></section><section class="viewCard" id="districtStory"></section><section class="viewCard" id="cityReputation"></section></aside>
 </div><section id="cityJourney" hidden aria-label="Поручение наставника"><img src="mentor.webp" alt=""><button id="cityIntroHint" onclick="openMentor()"></button><b id="cityJourneyNext"></b><button id="cityJourneyGo" onclick="mentorAction()">Продолжить</button><button id="cityJourneyPause" onclick="pauseMentor()">Свернуть</button></section></div>
 <div id="hall" class="panel hidden"><h2>Ратуша</h2><header class="viewBanner hallBanner"><div class="viewArt"></div><div><h3>Городские вести</h3><p>Добро пожаловать, жители и гости города.</p></div></header><div class="hallDesk"><section class="viewCard"><h3>Последние вести</h3><div id="news"></div><section id="hallStory" class="cityStoryAt" hidden></section></section><section class="viewCard"><h3>Городская сводка</h3><strong id="hallPopulation"></strong><p>Тестовый мир · присутствие имитируется</p><button onclick="switchTab('online')">Все жители</button><button onclick="switchTab('leaderboard')">Рейтинг арены</button><button onclick="switchTab('city')">В город</button></section></div></div>
@@ -123,8 +124,11 @@
   <div class="carpenterLayout">
     <section class="carpenterHost viewCard"><img src="assets/city/carpenter.webp" alt="Плотник Мирослав в своей мастерской"><h3>Мастер Мирослав</h3><p>«Дом начинается не со стен, а с того, что делает его твоим. Найдём тебе добрый чертёж, путник».</p>
     <p>Рецепты доступны с 3-го уровня, изучаются однажды. Материалы и стоимость изготовления указаны отдельно.</p><p><b id="carpenterMoney"></b> · Изучено <b id="carpenterKnown"></b></p><button onclick="enterDistrict('craft')">На Ремесленную улицу</button></section>
-    <section class="carpenterCatalog"><h3>Книга рецептов</h3><p class="recipeNotice">Тестовый этап: можно изучать рецепты. Сбор материалов, изготовление, дом и бонусы мебели будут подключены следующим этапом.</p><div id="carpenterRecipes"></div><section class="viewCard trophyRecipe"><h3>Охотничьи трофеи</h3><p>В будущем: 10 клыков одного вида зверя откроют особый рецепт настенного трофея. Пока не доступен.</p></section></section>
+    <section class="carpenterCatalog"><h3>Книга рецептов</h3><p class="recipeNotice">Изучи чертёж один раз. После покупки дома изготовь мебель из ресурсов и установи её. Улучшение заменяет предыдущую вещь, а не складывает бонусы.</p><div id="carpenterResources" class="housingChips"></div><p><button onclick="switchTab('lumber')">Лесозаготовки</button> <button onclick="switchTab('mine')">Шахта</button> <button onclick="switchTab('residence')">Личный дом</button></p><div id="carpenterRecipes"></div><section class="viewCard trophyRecipe"><h3>Охотничьи трофеи</h3><p>Собери 10 клыков одного вида зверя, чтобы открыть его особый чертёж. Клыки и шкура расходуются при изготовлении.</p><div id="trophyRecipes"></div></section></section>
   </div></div>
+<div id="lumber" class="panel hidden housingPanel"><h2>Лесозаготовки</h2><div class="housingLayout"><img class="housingScene" src="assets/housing/lumber.webp" alt="Мирная лесная поляна с лесорубом и древесиной"><section class="housingCard" id="lumberActions"></section></div></div>
+<div id="mine" class="panel hidden housingPanel"><h2>Безопасная шахта</h2><div class="housingLayout"><img class="housingScene" src="assets/housing/mine.webp" alt="Безопасная шахта с рудой и камнем"><section class="housingCard" id="mineActions"></section></div></div>
+<div id="residence" class="panel hidden housingPanel"><h2 id="residenceTitle">Свободный дом</h2><div class="housingLayout"><div><div id="residenceExterior" role="img" aria-label="Красивый дом на Жилой улице"></div><div id="residenceRoom" role="img" aria-label="Интерьер личного дома и установленная мебель" hidden><div id="roomFurniture"></div></div></div><section id="residenceInfo" class="housingCard"></section></div></div>
 <div id="home" class="panel">
     <h2>Паспорт персонажа</h2>
     <div id="homePortraitColumn" class="passportColumn"><div id="portrait"></div><section id="aboutMe"></section><section id="honours"></section></div>
@@ -207,7 +211,7 @@
       <div class="bagTools"><label><input id="wearable" type="checkbox"> Могу надеть</label>
       <select id="bagSort" aria-label="Сортировка"><option value="">По порядку</option><option value="minLvl">По уровню ↓</option><option value="price">По цене ↓</option><option value="name">По названию</option></select>
       <button id="resetBag">Все вещи</button></div>
-      <div id="invList"></div><p id="noMatch" hidden>Ничего не найдено</p>
+      <details class="housingCard resourceBag"><summary>Ресурсы домовладения</summary><div id="housingResourceList" class="housingChips"></div><p>Древесина и руда — в безопасных зонах; шкуры и клыки — с лесных зверей. Эти ресурсы нельзя продать за серебро.</p></details><div id="invList"></div><p id="noMatch" hidden>Ничего не найдено</p>
       <button onclick="switchTab('shop')">В магазин</button> <button onclick="switchTab('forge')">В кузницу</button>
     </section>
   </div></div>
@@ -324,32 +328,32 @@
 
 <script src="data/items.js?v=econ2"></script>
 <script src="data/balance.js?v=regen1"></script>
-<button id="warning15"></button><script src="arena.js?v=regen1"></script><script src="modules/ui/components.js?v=interface2"></script><script src="modules/combat/exchanges.js?v=regen1"></script>
-<script src="modules/core.js?v=carpenter1"></script>
+<button id="warning15"></button><script src="arena.js?v=house1"></script><script src="modules/ui/components.js?v=interface2"></script><script src="modules/combat/exchanges.js?v=regen1"></script>
+<script src="modules/core.js?v=house1"></script>
 <script src="modules/combat/skills.js?v=bot6"></script>
 <script src="modules/bots/personality.js?v=bot7"></script>
 <script src="modules/bots/memory.js?v=bot6"></script>
 <script src="modules/bots/ai.js?v=bot7"></script>
 <script src="modules/combat/weapons.js?v=bb10"></script>
 <script src="modules/combat/abilities.js?v=daily1"></script>
-<script src="modules/progress.js?v=regen1"></script>
-<script src="modules/combat/clock.js?v=daily1"></script>
-<script src="modules/carpenter.js?v=carpenter1"></script>
-<script src="modules/profile.js?v=carpenter1"></script>
+<script src="modules/progress.js?v=house1"></script>
+<script src="modules/combat/clock.js?v=house1"></script>
+<script src="modules/housing.js?v=house1"></script><script src="modules/carpenter.js?v=house1"></script>
+<script src="modules/profile.js?v=house1"></script>
 <script src="modules/equipment.js?v=bb10"></script>
 <script src="modules/bots/power.js?v=1"></script>
 <script src="modules/bots/generator.js?v=bot4"></script>
 <script src="modules/bots/matchmaking.js?v=bot5"></script>
-<script src="modules/combat/view.js?v=gates3"></script>
-<script src="modules/home.js?v=polish1"></script>
+<script src="modules/combat/view.js?v=house1"></script>
+<script src="modules/home.js?v=house1"></script>
 <script src="modules/forge.js?v=cityintro1"></script>
 <script src="modules/quests.js?v=city1"></script>
 <script src="modules/shop.js?v=interface2"></script>
-<script src="modules/inventory.js?v=interface2"></script>
+<script src="modules/inventory.js?v=house1"></script>
 <script src="modules/combat/opponents.js?v=mob1"></script>
-<script src="modules/combat/match.js?v=xp1"></script>
+<script src="modules/combat/match.js?v=house1"></script>
 <script src="modules/combat/damage.js?v=daily1"></script>
-<script src="modules/combat/results.js?v=regen1"></script>
+<script src="modules/combat/results.js?v=house1"></script>
 <script src="modules/ranking.js?v=interface2"></script>
 <script src="modules/community.js?v=interface2"></script>
 <script src="modules/chat.js?v=city1"></script>
@@ -417,4 +421,4 @@
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="modules/living-city.js?v=carpenter1"></script><script src="town.js?v=city1"></script><script src="side.js?v=city1"></script><script src="life.js?v=carpenter2"></script><script src="modules/combat/effects.js?v=interface2"></script></body></html>
+<script src="modules/living-city.js?v=house1"></script><script src="town.js?v=city1"></script><script src="side.js?v=city1"></script><script src="life.js?v=house1"></script><script src="modules/combat/effects.js?v=interface2"></script></body></html>

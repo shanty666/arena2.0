@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('data/balance.js','utf8') + '\n' +
-  fs.readFileSync('modules/progress.js','utf8');
+  fs.readFileSync('modules/housing.js','utf8') + '\n' + fs.readFileSync('modules/carpenter.js','utf8') + '\n' + fs.readFileSync('modules/progress.js','utf8');
 let now = 0;
 const ctx = vm.createContext({ Date: {now:()=>now}, save() {}, player:null, enemy:null });
 vm.runInContext(source,ctx);

@@ -16,6 +16,7 @@ function bagBlock(d,slot){
   return '';
 }
 function renderInv(){
+  renderHousingResources();
   const list=document.getElementById('invList');
   list.replaceChildren();
   if(!player.inventory?.length){list.textContent='Пусто.';return}

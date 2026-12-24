@@ -37,8 +37,8 @@ function locationGuide(loc){
   const first=Math.max(1,loc.minLevel),last=Math.min(maxGear,boss?loc.minLevel+1:maxGear);
   const gear=first<=last?"экипировка своего уровня (ур. "+(first===last?first:first+"–"+last)+")":"экипировка этого уровня пока отсутствует";
   const enemies=boss?"Уровень "+loc.minLevel+" · "+info[1]+". Повторный вызов через "+(boss.cooldownMs/3600000)+" ч после победы.":info[1]+": "+loc.enemies.slice(0,3).join(", ")+". Элита — "+(ELITE_NAMES[loc.id]||[]).slice(0,2).join(", ")+".";
-  const loot=(boss?"Легендарный остаток":locationAllowsT2(loc.id)?"Грубый и редкий материалы":"Грубый материал")+"; серебро; "+gear+".";
-  return '<aside class="locationGuide" aria-label="Сведения о локации"><header>'+esc(info[0])+'</header><p><b>Кто ждёт: </b>'+esc(enemies)+'</p><p><b>Возможная добыча: </b>'+esc(loot)+'</p></aside>';
+  const loot=(boss?"Легендарный остаток":locationAllowsT2(loc.id)?"Грубый и редкий материалы":"Грубый материал")+"; серебро; "+gear+"."+(loc.id==="forest"?" Со зверей также шкуры и клыки.":"");
+  return '<aside class="locationGuide" aria-label="Сведения о локации"><header>'+esc(info[0])+'</header><p><b>Кто ждёт: </b>'+esc(enemies)+'</p><p><b>Возможная добыча: </b>'+esc(loot)+'</p>'+ (['forest','caves'].includes(loc.id)?'<p><b>Мирный сбор с уровня 3:</b> '+(loc.id==='forest'?'сосна, берёза, дуб':'руда и камень')+'</p><button type="button" '+(player.level<3?'disabled':'onclick="switchTab(\''+(loc.id==='forest'?'lumber':'mine')+'\')"')+'>'+(loc.id==='forest'?'Лесозаготовки':'Безопасная шахта')+'</button>':'')+'</aside>';
 }
 function renderLocationTabs() {
   var box = document.getElementById("locationTabs");

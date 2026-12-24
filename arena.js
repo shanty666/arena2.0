@@ -90,7 +90,7 @@ const arena13=(()=>{
   if(!rooms.length||(!pending&&rooms[0].level!==player.level))refresh();else draw()
  }
  function enter(r,k){
-  if(pending||enemy||!allowed(r)||r.until<=Date.now()||r.rows[k].length>=cap(r))return;
+  if(pending||enemy||!allowed(r)||r.until<=Date.now()||r.rows[k].length>=cap(r)||!guardGathering())return;
   if(selected==='duel'){
    const seconds=Math.ceil(((player.pvpLastFight||0)+PVP_COOLDOWN_MS-Date.now())/1000);
    if(seconds>0)return alert('До дуэли '+seconds+' сек.');
@@ -99,6 +99,7 @@ const arena13=(()=>{
   r.rows[k].push(player.name);pending=r;rooms=[r];r.next=Date.now()+3000;renderBattleScreen()
  }
  function create(){
+  if(!guardGathering())return;
   const form=$('roomForm');
   const sel=(key,label,values)=>'<label>'+label+'<select name="'+key+'">'+values.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>';
   form.innerHTML='<h3>'+titles[selected]+'</h3>'+
@@ -133,6 +134,7 @@ const arena13=(()=>{
  function clear(){pending=null;rooms=[]}
  function launch(){
   if(!pending||enemy)return;
+  if(!guardGathering()){clear();renderBattleScreen();return}
   if(chaos()&&count(pending)%2){pending.extra=recruit(pending);pending.rows[0].push(pending.extra)}
   match=pending;clear();used=false;
   if(selected==='duel'){

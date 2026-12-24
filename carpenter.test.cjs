@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 let saves=0,prompt=true;
 const node={textContent:'',innerHTML:''};
 const ctx=vm.createContext({player:{level:2,money:300},enemy:null,exchanges:{active:false},currentTab:'carpenter',confirm:()=>prompt,save:()=>saves++,document:{getElementById:()=>node}});
-vm.runInContext(fs.readFileSync('modules/carpenter.js','utf8'),ctx);
+vm.runInContext(fs.readFileSync('modules/housing.js','utf8')+"\n"+fs.readFileSync('modules/carpenter.js','utf8'),ctx);
 assert.equal(ctx.buyFurnitureRecipe('bed'),false);
 ctx.player.level=3;ctx.player.money=9;assert.equal(ctx.buyFurnitureRecipe('bed'),false);
 ctx.player.money=300;prompt=false;assert.equal(ctx.buyFurnitureRecipe('bed'),false);prompt=true;

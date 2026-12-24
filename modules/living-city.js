@@ -2,7 +2,7 @@
 // Local city stories and recreation. Real shared events will need a server.
 const livingCity=(()=>{
  const $=id=>document.getElementById(id);
- const districts={plaza:"Центральная площадь",craft:"Ремесленная улица",tavern:"Трактирная улица"};
+ const districts={plaza:"Центральная площадь",craft:"Ремесленная улица",tavern:"Трактирная улица",residential:"Жилая улица"};
  const place={hall:"Ратуша",forge:"Кузница",shop:"Торговые ряды",tavern:"Таверна"};
  const stories=[
   {id:"lantern",name:"Фонарь у восточных ворот",steps:[
@@ -97,6 +97,7 @@ const livingCity=(()=>{
   if(!player)return;track();
   $("square").dataset.district=district;
   $("districtName").textContent=districts[district];
+  $("residentialLabel").textContent=ownsHouse()?"Мой дом":"Свободный дом";
   document.querySelectorAll("#districtMap [data-district]:not(#square)").forEach(el=>{el.hidden=el.dataset.district!==district});
   document.querySelectorAll("#districtNav [data-go]").forEach(el=>el.setAttribute("aria-current",String(el.dataset.go===district)));
   const worn=Object.values(player.equipment||{}).filter(Boolean);
@@ -104,6 +105,7 @@ const livingCity=(()=>{
   $("districtContext").hidden=district==="plaza";
   $("districtContext").innerHTML=district==="plaza"?"":
    district==="craft"?card("У ремесленников","<p>Вещей на герое: "+worn.length+" · изношено: "+damaged+"</p>"+button("Кузница","switchTab('forge')")+" "+button("Магазин","switchTab('shop')")+" "+button("Плотник","switchTab('carpenter')")):
+    district==="residential"?card("Уютный квартал","<p>"+(ownsHouse()?"Твой личный дом. Обустрой его по своему вкусу.":"Свободный дом · с уровня 3 · 250 серебра")+"</p>"+button(ownsHouse()?"В мой дом":"Осмотреть дом","switchTab('residence')")):
     card("У доброго очага","<p>Отдохните, сыграйте партию или пообщайтесь с гостями.</p>"+button("В таверну","switchTab('tavern')"));
   $("districtStory").innerHTML=storyHTML();
   $("cityReputation").innerHTML=reputation();

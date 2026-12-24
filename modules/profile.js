@@ -445,6 +445,8 @@ function renderTab() {
   if (currentTab === "home") renderHome();
   if (currentTab === "hall") window.renderHall?.();
   if (currentTab === "carpenter") renderCarpenter();
+  if (currentTab === "residence") renderResidence();
+  if (isGatheringTab()) renderGathering();
   if (currentTab === "fight") renderBattleScreen();
   if(currentTab==="bag"){renderEquip();renderInv();}
   if (currentTab === "forge") renderForge();

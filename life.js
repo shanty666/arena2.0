@@ -50,7 +50,7 @@ function draw(t){
  const district=$('square').dataset.district,wide=wideDistrict.matches;
  if(night){
   c.save();c.shadowColor='#ffad20';c.fillStyle='#ffdf78aa';c.shadowBlur=12;
-  const lights=wide?(district==='craft'?[[70,245],[645,265],[1095,265],[1700,305]]:district==='tavern'?(winter?[[440,335],[595,310]]:[[638,340],[1040,325]]):[[900,220],[1210,323],[530,384]]):(district==='craft'?[[74,285],[645,285],[1100,285],[1700,300]]:district==='tavern'?[[294,338],[636,337]]:[[918,220],[1390,311],[431,385]]);
+  const lights=district==="residential"?(wide?[[800,315],[1000,315]]:[[735,315],[1065,315]]):wide?(district==='craft'?[[70,245],[645,265],[1095,265],[1700,305]]:district==='tavern'?(winter?[[440,335],[595,310]]:[[638,340],[1040,325]]):[[900,220],[1210,323],[530,384]]):(district==='craft'?[[74,285],[645,285],[1100,285],[1700,300]]:district==='tavern'?[[294,338],[636,337]]:[[918,220],[1390,311],[431,385]]);
   for(const [x,y] of lights){c.globalAlpha=.6+.2*Math.sin(t+x);c.beginPath();c.arc(x,y,3,0,7);c.fill();}
   c.restore();
  }
