@@ -101,3 +101,33 @@ body #game #districtMap #square{min-width:0;width:100%;height:100%;inset:0;trans
  #game #cityJourney{order:-1}
  #game #tavern .tavernActivities .viewCard p{font-size:14px}
 }
+
+/* Ремесленная улица — плотник и чертежи мебели */
+#game #square[data-district=craft] .carpenterHouse{left:49%;top:12%;width:18%;height:24%}
+.carpenterLayout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:10px;align-items:start}
+#carpenter .carpenterHost{padding:10px;border:1px solid var(--ui-edge);background:var(--ui-card);border-radius:4px}
+.carpenterHost img{display:block;width:100%;height:auto;border-radius:4px}
+#carpenter h3{margin:8px 0;color:var(--ui-red);font:700 19px/1.2 var(--heading)}
+#carpenter p{margin:6px 0;line-height:1.35}
+#carpenterRecipes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#carpenter .recipeCard,#carpenter .trophyRecipe,.recipeNotice{min-width:0;padding:10px;border:1px solid var(--ui-edge);border-radius:4px;background:var(--ui-card)}
+.recipeCard{display:flex;flex-direction:column;align-items:start}
+.recipeCard .furnitureEffect{color:var(--ui-green);flex:1}
+#carpenter .recipeCard small{color:var(--ui-muted)}
+#carpenter .recipeCard button{width:100%;margin-top:5px;min-height:34px}
+#carpenter .recipeCard.learned{border-color:var(--ui-green)}
+#carpenter button:disabled{opacity:.7;cursor:not-allowed}
+#carpenter .trophyRecipe{margin-top:7px}
+@media(min-width:1100px){
+ body #game[data-view=carpenter]{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
+ body #game[data-view=carpenter] #rail{display:none!important}
+ body #game[data-view=carpenter] #carpenter:not(.hidden){grid-column:1;grid-row:3}
+ #game #square[data-district=craft] .carpenterHouse{left:45%;top:8%;width:18%;height:24%}
+}
+@media(max-width:800px){
+ .carpenterLayout{grid-template-columns:minmax(0,1fr)}
+ #carpenterRecipes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #carpenter .carpenterHost img{max-height:250px;object-fit:cover}
+ #carpenter .recipeCard{padding:7px;font-size:14px}
+ #carpenter .recipeCard h3{font-size:16px}
+}

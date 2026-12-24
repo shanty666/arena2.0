@@ -35,3 +35,5 @@
 - [Подробности по модулям](modules/README.md)
 
 - Живой город — `modules/living-city.js` (районы, хроника, разовые поручения и репутация, мини-игры, локальный розыгрыш); `modules/ui/living-city.css`, `assets/city/` (включая зимние варианты). Навигация: `index.html`, `switchTab` в `modules/profile.js`; сезонные настройки и титулы — `life.js`. Целевой тест: `living-city.test.cjs`.
+
+- Домовладение (первый шаг, `preview/carpenter`) — `modules/carpenter.js` (чертежи/покупка/профиль), раздел в `index.html`, `modules/ui/living-city.css`, `assets/city/carpenter.webp`; `carpenter.test.cjs`. Регенерация — `hpRegenInterval` в `data/balance.js`, `tickHpRegen` в `modules/progress.js` и `regen.test.cjs`.

@@ -103,7 +103,7 @@ const livingCity=(()=>{
   const damaged=worn.filter(inst=>{const t=getTemplate(inst.id);return t&&inst.dur<getMaxDurability(t)}).length;
   $("districtContext").hidden=district==="plaza";
   $("districtContext").innerHTML=district==="plaza"?"":
-   district==="craft"?card("У ремесленников","<p>Вещей на герое: "+worn.length+" · изношено: "+damaged+"</p>"+button("Кузница","switchTab('forge')")+" "+button("Магазин","switchTab('shop')")):
+   district==="craft"?card("У ремесленников","<p>Вещей на герое: "+worn.length+" · изношено: "+damaged+"</p>"+button("Кузница","switchTab('forge')")+" "+button("Магазин","switchTab('shop')")+" "+button("Плотник","switchTab('carpenter')")):
     card("У доброго очага","<p>Отдохните, сыграйте партию или пообщайтесь с гостями.</p>"+button("В таверну","switchTab('tavern')"));
   $("districtStory").innerHTML=storyHTML();
   $("cityReputation").innerHTML=reputation();
