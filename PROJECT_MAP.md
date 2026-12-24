@@ -33,3 +33,5 @@
 - Рост — modules/progress.js. Город — town.js. Эффекты — modules/combat/effects.js.
 - Проверки боя — combat.test.cjs, баланса — balance.test.cjs, симуляции — simulate.cjs.
 - [Подробности по модулям](modules/README.md)
+
+- Живой город — `modules/living-city.js` (районы, хроника, разовые поручения и репутация, мини-игры, локальный розыгрыш); `modules/ui/living-city.css`, `assets/city/` (включая зимние варианты). Навигация: `index.html`, `switchTab` в `modules/profile.js`; сезонные настройки и титулы — `life.js`. Целевой тест: `living-city.test.cjs`.

@@ -8,7 +8,7 @@ window.fitTown=adjust;function adjust(){
  const z=parseInt(select.value)/100||1;
  root.style.setProperty('--mag',z);
  root.style.setProperty('--boxH',innerHeight/z+'px');
- const max=Math.min(.55,Math.max(.22,1-(currentTab==="city"?370:540)*z/innerHeight));
+ const max=Math.min(.55,Math.max(.22,1-(["city","tavern"].includes(currentTab)?370:540)*z/innerHeight));
  const r=Math.min(max,Math.max(.16,ratio));
  root.style.setProperty('--dockH',Math.max(145,innerHeight*r/z)+'px');
  bar.setAttribute('aria-valuenow',Math.round(r*100));
@@ -51,6 +51,7 @@ window.renderHall=()=>{
  id('hallPopulation').textContent=(loadOnlineList()?.list?.length||0)+' жителей в городе';
 };
 id('council').onclick=()=>switchTab('hall');
+if(player&&currentTab==='hall')renderHall();
 const icons={'🏟':1,'🏢':15,'🤖':5,'🏆':13,'🔧':3,'🥊':9,'💍':12,'🏃':8,'💎':13,'📅':15,'🎉':13,'💔':14,'💥':2,'😵':5,'🎯':0,'🔰':4,'🗺':15,'🪓':2,'🪖':5,'🪢':7,'👢':8,'🦿':11,'👂':13,'📿':13,'💼':7,'👩':5,'👨':5,'⚔':1,'🗡':0,'💀':2,'💨':8,'🌀':9,'👤':5,'🛡':4,'🔨':3,'💚':14,'🏰':5,'🌲':8,'🕳':0,'👻':13,'👑':12,'🏫':15,'🔒':7,'🟢':12,'🎁':13,'🧪':14,'📜':15,'💰':12,'🔥':3,'🎒':7,'✨':13};
 const drawings={
  '🔒':'<path d="M6 11V7a6 6 0 0 1 12 0v4h-3V7a3 3 0 0 0-6 0v4Z"/><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M12 14v5" stroke-width="3"/>',

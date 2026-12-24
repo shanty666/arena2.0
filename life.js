@@ -36,45 +36,40 @@ function weather(){
  $('square').toggleAttribute('data-newyear',holiday);
  if(holiday&&!previous)requestAnimationFrame(centerPlaza);
  $('square').dataset.time=mode;$('square').dataset.season=time;
- root.style.setProperty('--city-art','url('+new URL(holiday?'square-newyear.webp':time==='winter'?'square-winter.webp':'square.webp',document.baseURI).href+')');
+ root.style.setProperty('--city-art','url('+new URL(holiday?'assets/city/plaza-newyear.webp':time==='winter'?'assets/city/plaza-winter.webp':'assets/city/plaza.webp',document.baseURI).href+')');
  root.classList.toggle('still',quiet=still.checked);night=mode!=='day';winter=time==='winter';
  const list=loadOnlineList()?.list||[];
  const count=list.filter((p,i)=>!p.isMe&&(i+Math.floor(Date.now()/60000))%4===0).length;
  $('arenaN').textContent=count?' · '+count:'';$('arenaN').parentElement.title='Участники на арене · симуляция';
  draw(0)
 }
-const lamps=[[788,170],[816,174],[847,174],[961,167],[994,172],[1038,174],[1100,173],[1290,260],[1320,260],[1406,263],[1440,260],[493,340],[381,338],[471,482],[1220,470],[1512,445]];
 function draw(t){
  const c=ctx;c.clearRect(0,0,1800,600);
- if(night&&!winter){
-  c.fillStyle=$('square').dataset.time==='night'?'#10234d82':'#bd4a1326';c.fillRect(0,0,1800,600);
-  for(const [x,y] of lamps){
-   c.shadowColor='#ffad20';c.shadowBlur=15+3*Math.sin(t+x);c.fillStyle='#ffdf78';c.fillRect(x,y,5,9);c.shadowBlur=0
-  }
- }
- for(let i=0;i<8;i++){
-  const p=(t*.24+i/8)%1;
-  c.fillStyle='rgba(240,232,218,'+(.35*(1-p))+')';c.beginPath();c.arc(352-65*p+Math.sin(p*8+t)*6,396-105*p,5+p*14,0,7);c.fill()
- }
- for(let i=0;i<5;i++){
-  let p=(i/5+t*.56)%1;
-  if(!winter){c.strokeStyle='rgba(255,255,255,'+(1-p)+')';c.lineWidth=2;c.beginPath();c.ellipse(923,375,p*59,p*14,0,0,7);c.stroke()}
-  c.fillStyle='#ffffff88';c.fillRect(1560+34*i+14*Math.sin(t+i),283+8*i,14,1.5)
- }
- for(const [x,y] of [[914,6],[834,24],[1386,14],[451,157]]){
-  c.beginPath();c.moveTo(x,y);for(let i=0;i<=36;i++)c.lineTo(x+i,y+4*Math.sin(i*.18-t*4));
-  for(let i=36;i>=0;i--)c.lineTo(x+i,y+9+4*Math.sin(i*.18-t*4));c.closePath();c.fillStyle='#c01f0b';c.fill()
- }
- if(holiday){
-  c.save();
-  c.shadowColor='#ffad20';c.fillStyle='#ffefa3';
-  for(const [x,y] of [[928,248],[924,289],[944,306],[910,316],[961,335],[925,350],[889,361],[966,372],[939,383]]){
-   c.globalAlpha=.6+.35*Math.sin(2*t+x);
-   c.shadowBlur=12;c.beginPath();c.arc(x,y,y===248?6:2.6,0,7);c.fill();
-  }
+ const district=$('square').dataset.district;
+ if(night){
+  c.save();c.shadowColor='#ffad20';c.fillStyle='#ffdf78aa';c.shadowBlur=12;
+  const lights=district==='craft'?[[525,350],[1260,310]]:district==='tavern'?[[294,338],[636,337]]:[[918,220],[1390,311],[431,385]];
+  for(const [x,y] of lights){c.globalAlpha=.6+.2*Math.sin(t+x);c.beginPath();c.arc(x,y,3,0,7);c.fill();}
   c.restore();
  }
- if(winter)for(let i=1;i<200;i++){c.fillStyle='#fffC';c.beginPath();c.arc((i*137+10*Math.sin(i+t))%1800,(i*113+t*(16+i%30))%600,1+i%3,0,7);c.fill()}
+ if(district==='plaza'&&!winter){
+  for(const [x,y] of [[908,6],[739,25],[1565,79],[212,224]]){
+   c.beginPath();c.moveTo(x,y);for(let i=0;i<=26;i++)c.lineTo(x+i,y+2*Math.sin(i*.24-t*4));
+   for(let i=26;i>=0;i--)c.lineTo(x+i,y+7+2*Math.sin(i*.24-t*4));c.closePath();c.fillStyle='#c01f0b';c.fill();
+  }
+ }
+
+ if(district==='craft')for(let i=0;i<6;i++){
+  const p=(t*.24+i/6)%1;c.fillStyle='rgba(232,222,210,'+(.24*(1-p))+')';c.beginPath();c.arc(630-40*p+Math.sin(p*8+t)*6,70-50*p,4+p*10,0,7);c.fill();
+ }
+ if(district==='plaza'&&!winter)for(let i=0;i<4;i++){const p=(i/4+t*.16)%1;c.strokeStyle='rgba(255,255,255,'+(.65*(1-p))+')';c.lineWidth=2;c.beginPath();c.ellipse(900,452,p*50,p*11,0,0,7);c.stroke();}
+ if(district==='tavern'&&!winter)for(let i=0;i<5;i++){c.fillStyle='#ffffff80';c.fillRect(1380+55*i+12*Math.sin(t+i),370+8*i,14,1.5);}
+
+ if(winter)for(let i=1;i<110;i++){c.fillStyle='#fffB';c.beginPath();c.arc((i*137+10*Math.sin(i+t))%1800,(i*113+t*(16+i%30))%600,1+i%3,0,7);c.fill()}
+ if(holiday&&$('square').dataset.district==='plaza'){
+  c.save();c.shadowColor='#ffad20';c.fillStyle='#ffefa3';
+  for(const [x,y] of [[900,410],[892,448],[928,470],[866,478],[945,492]]){c.globalAlpha=.6+.35*Math.sin(2*t+x);c.shadowBlur=8;c.beginPath();c.arc(x,y,2,0,7);c.fill()}c.restore();
+ }
 }
 weather();setInterval(weather,60000);
 setInterval(()=>{if(!quiet&&!document.hidden&&currentTab==='city')draw(performance.now()/1000)},65);
@@ -182,7 +177,7 @@ const titles=[
 ];
 function currentTitle(p){
  const earned=titles.filter(([h])=>h*hour<=(p.activeMs||0));
- return earned.some(([,name])=>name===p.heroTitle)||p.oldTitles?.includes(p.heroTitle)
+ return earned.some(([,name])=>name===p.heroTitle)||p.oldTitles?.includes(p.heroTitle)||(typeof livingCity!=="undefined"&&livingCity.titles(p).includes(p.heroTitle))
   ?p.heroTitle:earned.at(-1)[1];
 }
 function identity(p,own=false){
@@ -245,7 +240,7 @@ function refreshTitles(){
  $('titleTime').textContent=Math.floor(ms/hour)+' ч '+Math.floor(ms/60000)%60+' мин';
  $('titleGoal').textContent=next?'Далее — '+next[1]+' · '+next[0]+' ч':'Все титулы за время открыты';
  $('titleProgress').value=next?ms/(next[0]*hour):1;
- const names=titles.filter(([h])=>h*hour<=ms).map(t=>t[1]).concat(player.oldTitles||[]);
+ const names=titles.filter(([h])=>h*hour<=ms).map(t=>t[1]).concat(player.oldTitles||[],typeof livingCity!=="undefined"?livingCity.titles(player):[]);
  if(choice.length!==names.length+1){
   const selected=choice.length?choice.value:player.heroTitle;
   choice.replaceChildren(new Option('Автоматически',''),...names.map(n=>new Option(n,n)));
@@ -312,7 +307,7 @@ window.passport=()=>{
  record(player);trackHero();
  $('portrait').innerHTML=identity(player,true)+fitting(player.equipment)+btn('Открыть рюкзак',"switchTab('bag')");
  $('aboutMe').innerHTML='<h3>О себе</h3>'+about(player)+btn('Редактировать','editAbout()');
- $('honours').innerHTML=btn('Боевые приёмы','openTechniques()')+awards(player,true)+btn('История боёв','showHistory()')+btn('Избранные достижения','editHero()')
+ $('honours').innerHTML=btn('Боевые приёмы','openTechniques()')+awards(player,true)+(typeof livingCity!=="undefined"?livingCity.reputation(player):"")+btn('История боёв','showHistory()')+btn('Избранные достижения','editHero()')
 };
 window.publicSelf=()=>publicCard(player);
 window.openVisitor=profile;

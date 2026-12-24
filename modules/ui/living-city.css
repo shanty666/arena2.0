@@ -1,0 +1,86 @@
+/* Живой город — отдельные карты, общая оболочка интерфейса 2.0. */
+#districtLayout{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:10px;align-items:start;min-width:0;flex:1}
+#districtMap,#districtInfo{min-width:0}
+#districtMap{padding:7px;background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:4px;display:flex;flex-direction:column;align-items:center}
+#game #districtName{font:700 clamp(18px,1.3vw,24px)/1.2 var(--heading);color:var(--ui-red);margin:0 0 7px;text-align:center}
+body #game[data-view=city] #districtMap #pan{width:100%;max-width:calc((var(--boxH) - var(--dockH) - 205px)*1.7778);min-width:min(100%,520px);height:auto;min-height:0;aspect-ratio:16/9;flex:none;overflow:hidden}
+body #game #districtMap #square{min-width:0;width:100%;height:100%;inset:0;transform:none}
+#square[data-district=plaza]{--district-art:url(../../assets/city/plaza.webp)}
+#square[data-district=craft]{--district-art:url(../../assets/city/craft.webp)}
+#square[data-district=tavern]{--district-art:url(../../assets/city/tavern.webp)}
+#square[data-district=plaza][data-season=winter]{--district-art:url(../../assets/city/plaza-winter.webp)}
+#square[data-district=plaza][data-newyear]{--district-art:url(../../assets/city/plaza-newyear.webp)}
+#square[data-district=craft][data-season=winter]{--district-art:url(../../assets/city/craft-winter.webp)}
+#square[data-district=tavern][data-season=winter]{--district-art:url(../../assets/city/tavern-winter.webp)}
+#game #square[data-district]:before{background-image:var(--district-art);background-size:100% 100%}
+#game #square[data-district] .house[hidden],#game #royal[hidden],#cityShortcuts [hidden],.cityStoryAt[hidden],#tavernGame[hidden]{display:none!important}
+#game #square .arena{left:6%;top:34%;width:32%;height:34%}
+#game #square .palace{left:31%;top:5%;width:38%;height:39%}
+#game #square .council{left:60%;top:25%;width:30%;height:40%}
+#game #square .smith{left:9%;top:30%;width:39%;height:42%}
+#game #square .bazaar{left:55%;top:35%;width:40%;height:38%}
+#game #square .tavernHouse{left:7%;top:25%;width:44%;height:50%}
+#game #square #royal{top:45%;left:50%}
+#game #square .house span{max-width:100%;padding:3px clamp(4px,1vw,12px);font-size:calc(clamp(13px,1.05vw,19px)*var(--city-label-scale,.8))}
+#districtNav{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:100%;margin-top:7px}
+#game #districtNav button,#game #cityShortcuts button,#game #districtInfo button,#game #tavern button,.cityStoryAt button{font-family:var(--heading);color:var(--ui-red);background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:4px;box-shadow:none;text-shadow:none;padding:6px 9px;min-height:34px;margin:0}
+#game #districtNav button[aria-current=true]{background:var(--ui-red);color:var(--ui-card)}
+#districtInfo{display:grid;gap:7px;align-content:start}
+#districtInfo .viewCard,.tavernActivities .viewCard,.cityStoryAt{padding:10px;min-width:0;border:1px solid var(--ui-edge);background:var(--ui-card);border-radius:4px;overflow-wrap:anywhere}
+#districtInfo h3,#tavern h3,.cityStoryAt h3{margin:0 0 7px;font:700 18px/1.2 var(--heading);color:var(--ui-red)}
+#districtInfo p,.tavernActivities p,.cityStoryAt p{line-height:1.35;margin:5px 0}
+#districtInfo small,.tavernActivities small{color:var(--ui-muted)}
+#chronicleText{min-height:69px;line-height:1.4}
+.chronicleNav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#cityReputation progress{width:100%;accent-color:var(--ui-green)}
+.cityStoryAt{margin:6px 0}
+.tavernLayout{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:10px;align-items:start}
+.tavernArt img{display:block;width:100%;border:1px solid var(--ui-edge);border-radius:4px}
+.tavernArt p{font-style:italic;color:var(--ui-muted);margin:6px}
+.tavernActivities{display:grid;gap:8px}
+#tavernGame .diceResult{font-size:18px;font-weight:bold}
+#checkersBoard{width:100%;max-width:352px;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid var(--ui-edge)}
+#game #checkersBoard button{padding:0;min-height:0;min-width:0;border:0;border-radius:0;aspect-ratio:1;background:#dfc59a;font:700 clamp(16px,2vw,28px)/1 serif;color:#fff4db}
+#game #checkersBoard button.dark{background:#946a48}
+#game #checkersBoard button.black{color:#2c231f}
+#game #checkersBoard button.selected{outline:3px solid #fac845;outline-offset:-3px}
+#game #checkersBoard button.legal{box-shadow:inset 0 0 0 3px #348276}
+@media(min-width:1100px){
+ body #game[data-view=tavern]{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
+ body #game[data-view=tavern] #rail{display:none!important}
+ body #game[data-view=tavern] #tavern:not(.hidden){grid-column:1;grid-row:3}
+}
+@media(max-width:800px){
+ #districtLayout,.tavernLayout{grid-template-columns:minmax(0,1fr);gap:7px}
+ body #game[data-view=city] #districtMap #pan{width:100%;max-width:none;min-width:0;height:auto}
+ #game #square #royal{display:none!important}
+ #game #districtNav button{flex:1 1 43%;font-size:13px;min-height:36px}
+ #game #cityShortcuts{display:flex;flex-wrap:wrap;gap:5px;width:100%;justify-content:center}
+ #game #cityShortcuts button{flex:1 1 25%;font-size:13px}
+ #game #square .house span{font-size:max(11px,calc(14px*var(--city-label-scale,.8)));padding:2px 3px}
+ #districtInfo{gap:6px}
+ #game #checkersBoard button{font-size:23px}
+}
+/* Fit the complete desktop city and dock inside the viewport at the normal split. */
+#districtContext[hidden]{display:none!important}
+#game #districtNav button,#game #cityShortcuts button{background:var(--ui-card)!important;color:var(--ui-red)!important}
+#game #districtNav button[aria-current=true]{background:var(--ui-red)!important;color:var(--ui-card)!important}
+#game #districtInfo,#game #tavern .tavernActivities{font:15px/1.35 var(--heading)}
+#game #districtInfo p,#game #tavern .tavernActivities p{font-size:15px}
+#game #districtInfo h3,#game #tavern .tavernActivities h3{text-align:left}
+#game #cityReputation progress{height:13px;border:1px solid var(--ui-edge);background:var(--ui-line);border-radius:3px}
+#cityReputation progress::-webkit-progress-bar{background:var(--ui-line)}
+#cityReputation progress::-webkit-progress-value{background:var(--ui-green)}
+#game #tavern button{margin:2px 3px 2px 0}
+#game #tavern .tavernActivities .viewCard{margin:0}
+@media(min-width:1100px){
+ body #game[data-view=city] #districtMap #pan{max-width:calc((var(--boxH) - var(--dockH) - 320px)*1.7778)}
+ body #game[data-view=city]:has(#cityJourney[hidden]) #districtMap #pan{max-width:calc((var(--boxH) - var(--dockH) - 265px)*1.7778)}
+ #game #tavern:has(.dock) .tavernArt img{width:min(100%,calc((var(--boxH) - var(--dockH) - 220px)*1.7778));margin:auto}
+ #game #tavern:has(.dock) .tavernArt{text-align:center;background:var(--ui-card);padding:5px}
+ #game #tavern .dock{margin-top:7px}
+}
+@media(max-width:800px){
+ #game #cityJourney{order:-1}
+ #game #tavern .tavernActivities .viewCard p{font-size:14px}
+}

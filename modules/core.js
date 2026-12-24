@@ -53,7 +53,7 @@ function crest(name){
 }
 function requestedTab(){
   var key=location.hash.slice(1);
-  return ["city","fight","shop","forge","leaderboard","quests","online","home","bag","hall","equip","inv"].includes(key)?key:"city";
+  return ["city","fight","shop","forge","leaderboard","quests","online","home","bag","hall","tavern","equip","inv"].includes(key)?key:"city";
 }
 window.onhashchange=function(){if(player)switchTab(requestedTab());};
 var currentQuestTab = "daily";

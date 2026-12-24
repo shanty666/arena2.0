@@ -53,7 +53,7 @@ function openCityIntroTarget(){
   if(!step)return;
   if(step.event==="start"){openMentor();return;}
   if(step.tab){switchTab(step.tab);return;}
-  switchTab("city");
+  if(typeof livingCity!=="undefined")livingCity.enter(livingCity.districtFor(step.target));else switchTab("city");
   document.querySelector(step.target)?.click();
 }
 function claimCityIntro(){
@@ -125,7 +125,8 @@ function renderMentorGuide(){
   document.querySelectorAll(".mentorHighlight").forEach(el=>el.classList.remove("mentorHighlight"));
   if(!active||paused||enemy||step===n)return;
   const next=route[step];
-  const target=next.tab||currentTab==="city"?next.target:'button[data-tab="city"]';
+  const districtLink=!next.tab&&currentTab==="city"&&typeof livingCity!=="undefined"&&document.querySelector("#square")?.dataset.district!==livingCity.districtFor(next.target)?'button[data-go="'+livingCity.districtFor(next.target)+'"]':null;
+  const target=districtLink||(next.tab||currentTab==="city"?next.target:'button[data-tab="city"]');
   document.querySelector(target)?.classList.add("mentorHighlight");
 }
 function renderCityIntro(){
@@ -293,6 +294,7 @@ function renderQuests() {
     });
   }
 
+  if(typeof livingCity!=="undefined"&&livingCity.history()){if(!completed.length)cList.innerHTML="";cList.insertAdjacentHTML("beforeend",livingCity.history());}
   switchQuestTab(currentQuestTab);
 }
 function claimQuest(qid) {

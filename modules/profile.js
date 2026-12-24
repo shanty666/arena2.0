@@ -249,6 +249,7 @@ function switchTab(tab,outside=false) {
   document.querySelectorAll("#game > .panel").forEach(function(p) { p.classList.add("hidden"); });
   document.getElementById(tab).classList.remove("hidden");
   renderTab();
+  if(typeof livingCity!=="undefined")livingCity.renderAt(tab);
   if(tab==="city")renderCityIntroHint();
   if(tab==="hall")advanceCityIntro("hall");
   if(tab==="home")advanceCityIntro("home");

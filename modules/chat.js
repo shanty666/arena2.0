@@ -22,6 +22,7 @@ function chatRenderTabs() {
     { id:"trade",label:"Торговля" }, { id:"clan",label:"Клан" },
     { id: "pm", label: "Личные" }
   ];
+  if(!exchanges.active)tabs.splice(2,0,{id:"tavern",label:"Таверна"});
   var html = "";
   if(exchanges.active)tabs.splice(1,2,{id:exchanges.channel(),label:"Команда"});
   tabs.forEach(function(t) {
@@ -110,7 +111,7 @@ function switchChatTab(tab) {
 }
 
 function docked() {
-  return (currentTab==="fight" || currentTab==="city") && !!player && window.innerWidth>(document.getElementById("fight").matches(".multi,.solo")?1099:800);
+  return (currentTab==="fight" || currentTab==="city" || currentTab==="tavern") && !!player && window.innerWidth>(document.getElementById("fight").matches(".multi,.solo")?1099:800);
 }
 function syncDock(){
   var box=document.getElementById("chatOverlay");
@@ -179,7 +180,7 @@ function sendChatMessage() {
     setTimeout(function() {
       chatAdd("pm", to, CHAT_PM_PHRASES[Math.floor(Math.random() * CHAT_PM_PHRASES.length)]);
     }, 3000 + Math.random() * 3000);
-  } else if (["general","trade","clan",exchanges.channel()].includes(CHAT_ACTIVE_TAB)) {
+  } else if (["general","trade","clan","tavern",exchanges.channel()].includes(CHAT_ACTIVE_TAB)) {
     chatAdd(CHAT_ACTIVE_TAB, player.name, text);
   } else {
     // в системном канале писать нельзя
