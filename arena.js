@@ -219,7 +219,7 @@ const arena13=(()=>{
   if(active!=='practice')return false;
   battleRecording=false;
   const result={enemy:esc(enemy.name)+' · тренировка',xp:0,gold:0,rounds:battleRounds,result:win?'win':'loss',damage:combatState.damage};
-  end();enemy=null;skillState=null;combatState={dodgeBoost:0};
+  end();enemy=null;skillState=null;combatState={dodgeBoost:0};player.lastHpRegen=Date.now();player.hpRegenRemainder=0;
   renderBattleScreen();save();renderHome();window.results(result);
   const box=$('pop');box.querySelector('button')?.remove();
   box.querySelector('p:last-of-type').textContent='Тренировка окончена. Здоровье и снаряжение сохранены.';

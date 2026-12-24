@@ -169,7 +169,7 @@ function victory() {
   arena13.end();
   showTotals(gain);
   enemy = null; isDuel = false; skillState = null; combatState = { dodgeBoost: 0 };
-  player.lastHpRegen = Date.now();
+  player.lastHpRegen = Date.now(); player.hpRegenRemainder = 0;
   renderBattleScreen(); save(); renderHome();
 }
 function defeat() {
@@ -194,7 +194,7 @@ function defeat() {
   arena13.end();
   showTotals(gain);
   enemy = null; isDuel = false; skillState = null; combatState = { dodgeBoost: 0 };
-  player.lastHpRegen = Date.now();
+  player.lastHpRegen = Date.now(); player.hpRegenRemainder = 0;
   renderBattleScreen(); save(); renderHome();
 }
 

@@ -28,7 +28,8 @@ function ensureFields() {
 if (!player.materials) player.materials = { t1: 0, t2: 0, t3: 0 };
 if (!player.craftLevel) player.craftLevel = {};
 if (!player.craftMods) player.craftMods = {};
-  if (player.lastHpRegen === undefined) player.lastHpRegen = Date.now();
+  if (!Number.isFinite(player.lastHpRegen)) player.lastHpRegen = Date.now();
+  if (!Number.isInteger(player.hpRegenRemainder) || player.hpRegenRemainder < 0 || player.hpRegenRemainder >= 100) player.hpRegenRemainder = 0;
   if (player.fatigue === undefined) player.fatigue = 0;
   if (player.lastFatigueTick === undefined) player.lastFatigueTick = Date.now();
   if (!player.lastDailyReward) player.lastDailyReward = 0;
@@ -161,17 +162,26 @@ function timeTillMidnight() {
   return Math.floor(diff / 3600000) + "ч " + Math.floor((diff % 3600000) / 60000) + "м";
 }
 function tickHpRegen() {
-  if (!player || player.hp >= player.maxHp) return;
-  if (enemy !== null) return;
-  var now = Date.now();
-  var elapsed = now - player.lastHpRegen;
-  if (elapsed < HP_REGEN_INTERVAL) return;
-  var ticks = Math.floor(elapsed / HP_REGEN_INTERVAL);
-  var hpPct = player.hp / player.maxHp;
-  var mult = hpPct < 0.3 ? 1.5 : (hpPct > 0.7 ? 0.7 : 1.0);
-  var regen = Math.max(1, Math.floor(player.maxHp * HP_REGEN_PERCENT * mult * ticks));
-  player.hp = Math.min(player.maxHp, player.hp + regen);
-  player.lastHpRegen = now;
+  if (!player || enemy !== null) return;
+  const now = Date.now();
+  if (player.hp >= player.maxHp) {
+    player.hpRegenRemainder = 0;
+    player.lastHpRegen = now;
+    return;
+  }
+  const interval = hpRegenInterval(player.level);
+  const ticks = Math.floor((now - player.lastHpRegen) / interval);
+  if (ticks < 1) return;
+  // Целые сотые HP: без потери дробного лечения и с тем же результатом офлайн.
+  let health = player.hp * 100 + (player.hpRegenRemainder || 0);
+  const max = player.maxHp * 100;
+  for (let i = 0; i < ticks && health < max; i++) {
+    const rate = health < player.maxHp * 30 ? 3 : health < player.maxHp * 70 ? 2 : 1;
+    health = Math.min(max, health + player.maxHp * rate);
+  }
+  player.hp = Math.floor(health / 100);
+  player.hpRegenRemainder = health % 100;
+  player.lastHpRegen = health >= max ? now : player.lastHpRegen + ticks * interval;
   save();
 }
 function tickFatigue() {

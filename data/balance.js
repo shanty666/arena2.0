@@ -58,8 +58,8 @@ var AP_REWARDS = [
 ];
 
 
-var HP_REGEN_INTERVAL = 10000;
-var HP_REGEN_PERCENT = 0.01;
+// Уровни 0–5: 5–10 с за тик; старшие пока сохраняют верхнюю границу.
+function hpRegenInterval(level) { return 1000 * (5 + Math.min(5, Math.max(0, level))); }
 var FATIGUE_PER_FIGHT = 1;
 var FATIGUE_MAX = 100;
 var FATIGUE_RECOVER_INTERVAL = 60000;
