@@ -12,10 +12,13 @@ function pushHistory(result) {
   });
   if (player.battleHistory.length > 50) player.battleHistory.length = 50;
 }
-function showHistory() {
-  var h = player.battleHistory || [];
+function showHistory(filter = "all") {
+  const allowed=["all","win","loss","draw"];
+  if(!allowed.includes(filter))filter="all";
+  var h = (player.battleHistory || []).filter(b=>filter==="all"||b.result===filter);
+  document.querySelectorAll("#historyFilters [data-history]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.history===filter));
   var html = "";
-  if (h.length === 0) html = "<p style='color:#725333'>Боёв ещё не было. Вперёд на арену!</p>";
+  if (h.length === 0) html = "<p style='color:#725333'>"+(filter==="all"?"Боёв ещё не было. Вперёд на арену!":"Нет боёв по выбранному фильтру.")+"</p>";
   var lastDay = "";
   h.forEach(function(b) {
     var d = new Date(b.ts);
@@ -27,12 +30,15 @@ function showHistory() {
     html += "<details class='hist-entry'><summary>" + time + " · " + icon + ": <b>" + b.enemy + "</b> — " + res + " (" + b.rounds + (["group","chaos"].includes(b.mode)?" разменов":" раундов") + ")</summary><div class='hist-events'>" + (b.damage?"Урон "+b.damage.join(" / ")+" · "+b.xp+" опыта · "+b.gold+" монет<br>":"")+b.events.join("<br>") + "</div></details>";
   });
   document.getElementById("historyContent").innerHTML = html;
+  document.getElementById("historyXpContent").innerHTML = xpTableHtml();
   document.getElementById("historyOverlay").classList.remove("hidden");
+  const xp=document.getElementById("historyXpContent"),row=xp.querySelector(".current-row");
+  if(row)xp.scrollTop+=row.getBoundingClientRect().top-xp.getBoundingClientRect().top-xp.clientHeight/3;
 }
 function closeHistory(e) { if (e.target === document.getElementById("historyOverlay")) document.getElementById("historyOverlay").classList.add("hidden"); }
 function closeHistoryForce() { document.getElementById("historyOverlay").classList.add("hidden"); }
 
-function showXpTable() {
+function xpTableHtml() {
   var html = "<table class='xp-table'><tr><th>Ур.</th><th>Ап</th><th>Порог XP</th><th>Награда</th></tr>";
   for (var i = 0; i <= MAX_LEVEL; i++) {
     var xpArr = XP_TABLE[i];
@@ -49,8 +55,10 @@ function showXpTable() {
       html += "<tr class='" + (isCurrent ? "current-row" : "") + "'><td>" + i + "</td><td>" + apLabel + "</td><td>" + xpArr[j].toLocaleString() + "</td><td>" + rewText + "</td></tr>";
     }
   }
-  html += "</table>";
-  document.getElementById("xpTableContent").innerHTML = html;
+  return html + "</table>";
+}
+function showXpTable() {
+  document.getElementById("xpTableContent").innerHTML = xpTableHtml();
   document.getElementById("xpTableOverlay").classList.remove("hidden");
 }
 function closeXpTable(e) { if (e.target === document.getElementById("xpTableOverlay")) document.getElementById("xpTableOverlay").classList.add("hidden"); }
@@ -230,7 +238,7 @@ function switchTab(tab,outside=false) {
   if(exchanges.active&&tab!=="fight")return;
   if(tab==="equip"||tab==="inv")tab="bag";
   if (!player) return;
-  document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === tab); });
+  document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === (["home","bag"].includes(tab)?tab:"city")); });
   if (tab !== currentTab && matchMedia('(max-width: 750px)').matches) window.scrollTo(0,0);
   currentTab = tab;
   if(window.placeRail)window.placeRail();
@@ -242,6 +250,7 @@ function switchTab(tab,outside=false) {
   document.getElementById(tab).classList.remove("hidden");
   renderTab();
   if(tab==="city")renderCityIntroHint();
+  if(tab==="hall")advanceCityIntro("hall");
   if(tab==="home")advanceCityIntro("home");
   if(tab==="bag")advanceCityIntro("bag");
   if(tab==="quests"&&!advanceCityIntro("castle"))advanceCityIntro("return");
@@ -433,6 +442,7 @@ document.querySelectorAll(".shop-tab").forEach(function(t) { t.onclick = functio
 function renderTab() {
   if (!player) return;
   if (currentTab === "home") renderHome();
+  if (currentTab === "hall") window.renderHall?.();
   if (currentTab === "fight") renderBattleScreen();
   if(currentTab==="bag"){renderEquip();renderInv();}
   if (currentTab === "forge") renderForge();

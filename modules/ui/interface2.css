@@ -1,0 +1,409 @@
+/* Интерфейс 2.0 — согласованный пергаментный стиль. Действия, данные и движок прежние.
+   Единые токены здесь; разметка и поведение остаются в профильных модулях. */
+:root{
+ --ui-paper:#f5e5c1;--ui-card:#fff9e3;--ui-page:#fff4d9;--ui-edge:#bc9056;--ui-line:#d8bd8c;
+ --ui-ink:#392718;--ui-muted:#856c52;--ui-red:#812716;--ui-green:#174e4a;--ui-blue:#254c75;
+ --wine:var(--ui-red);--paper:var(--ui-paper);--aged:var(--ui-card);--vellum:var(--ui-card);
+ --gold-red:var(--ui-red);--gold-green:var(--ui-green);--gold-blue:var(--ui-blue);--gold-cream:var(--ui-card);
+ --teal:var(--ui-green);--edge19:var(--ui-edge);--frame:0 1px 2px #4d270c25;
+ --relief:0 1px 2px #4d270c1a;--panel-shadow:none;--ink19:var(--ui-ink)
+}
+body #game[data-view]{color:var(--ui-ink);padding:10px!important;gap:8px;background:var(--ui-paper)}
+body #game[data-view] #crown{
+ background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:4px;
+ box-shadow:none;padding:8px 14px;min-height:54px;gap:clamp(8px,1.4vw,25px)
+}
+body #game[data-view] #crown strong{font:700 clamp(20px,1.65vw,31px)/1.2 var(--heading);white-space:nowrap;letter-spacing:0}
+#game[data-view] #crown #folio{display:flex!important;gap:clamp(8px,1.5vw,25px);justify-content:space-evenly;padding:0;align-items:center;font:700 16px/1.3 var(--heading)}
+#game #folio #life{background:linear-gradient(90deg,var(--ui-red) var(--pct),#977056 var(--pct));min-width:100px;border:1px solid var(--ui-edge);outline:0;border-radius:4px;font:700 14px/19px var(--heading)}
+.folioXp{display:grid;min-width:125px;text-align:left;gap:2px;color:var(--ui-muted);font:700 13px/1.2 var(--heading)}
+#game #crown #folio .folioXp small{color:var(--ui-muted)!important;display:block!important;line-height:1}
+.folioXpBar{display:block;min-width:125px;max-width:210px;border:1px solid var(--ui-edge);border-radius:3px;padding:2px 6px;text-align:center;background:linear-gradient(90deg,#659184 var(--xp),#e3cfaa var(--xp));color:#28180e;font-size:13px;font-variant-numeric:tabular-nums}
+.folioMoney{color:var(--ui-green)}
+body #game[data-view] :is(#crown button:not(#leave),#crown #leave),body #game[data-view] >.tabs button.tab{background:var(--ui-card)!important;color:var(--ui-red)!important;border:1px solid var(--ui-edge)!important;border-radius:4px!important;box-shadow:none!important;text-shadow:none!important;font-family:var(--heading)!important}
+body #game[data-view] >.tabs:not(.hidden){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px;border:0}
+body #game[data-view] >.tabs button.tab{min-height:37px;font-size:clamp(14px,1vw,18px)!important}
+body #game[data-view] >.tabs button.tab.active{background:var(--ui-red)!important;color:#fff4dc!important;border-color:var(--ui-red)!important}
+body #game[data-view] .panel:not(#fight) h2,body #game[data-view] .pack h3,body .modal-card h3,body #game dialog>h3{
+ text-align:left;justify-content:flex-start;font:700 clamp(20px,1.45vw,28px)/1.2 var(--heading);color:var(--ui-red);margin:4px 0 12px
+}
+body #game[data-view] :is(.panel:not(#fight) h2,.pack h3)::before,body #game[data-view] :is(.panel:not(#fight) h2,.pack h3)::after,
+body .modal-card h3::before,body .modal-card h3::after,body #game dialog>h3::before,body #game dialog>h3::after{display:none!important}
+body #game[data-view]>.panel:not(#city,#fight,#shop,#forge){background:var(--ui-paper);border:0;padding:0;box-shadow:none}
+body #game[data-view] :is(#rail,#bag .pack>section,#dossier>div:not(:empty),#honours,#forgeMaterials,.quest:not(.done,.claimed)),.viewCard,.passportColumn{
+ background:var(--ui-card)!important;border:1px solid var(--ui-edge)!important;border-radius:4px!important;box-shadow:none!important
+}
+body #game[data-view] :is(#home,#bag,#shop,#forge,#quests,#online,#leaderboard,#detail) button:not(.stat-btn,.house,.slot,.pen,.level-tab,.goodsRow,.forgeItem,.heroTitle),
+body #game dialog button:not(.dismiss),body .modal-card button:not(.modal-close,.stat-btn,[onclick^=selectAvatar]),body #chatOverlay .mobile-send-btn,body #game .viewCard button{
+ border:1px solid var(--ui-edge)!important;border-radius:4px!important;box-shadow:none!important;text-shadow:none!important;
+ font-family:var(--heading)!important;letter-spacing:0
+}
+body #game[data-view] :is(#home,#bag,#shop,#forge,#quests,#online,#leaderboard,#detail) button:is([onclick^=switchTab],[onclick^=open],[onclick^=show],[onclick^=edit],[onclick^=replace],#stripGear,#resetBag),
+body #game #historyFilters button,body #game #prefs button:not([type=submit]),body .modal-card #historyFilters button,
+body #game #cityJourney button:not(#cityJourneyGo),body #game #hall .viewCard button:not(:first-of-type){
+ background:var(--ui-card)!important;color:var(--ui-red)!important
+}
+body #game[data-view] button:disabled:not(.stat-btn){opacity:.6;cursor:not-allowed}
+body #game[data-view] .panel :is(.item,.quest,.leaderboard-row,.online-row){border-color:var(--ui-line)!important;box-shadow:none;border-radius:4px}
+body #game[data-view] .panel :is(.item,.quest,.leaderboard-row,.online-row):not(.chosen,.wornPick,.done,.claimed,.me,.vacant){background:var(--ui-page)!important}
+#game .item .gear,#game:not(:has(#fight.in-round:not(.hidden))) .gear{box-shadow:none;border-radius:3px}
+
+/* Город: карта целиком, строка наставника, регулируемый чат. */
+#game #cityJourney{
+ display:grid;grid-template-columns:44px minmax(150px,1fr) minmax(210px,2fr) auto auto;
+ gap:8px;align-items:center;padding:5px 9px;border:1px solid var(--ui-edge);border-radius:4px;background:var(--ui-card);
+ text-align:left;font:700 16px/1.3 var(--heading);flex:none
+}
+#cityJourney[hidden],#cityJourneyPause[hidden]{display:none!important}
+#cityJourney img{width:44px;height:44px;object-fit:cover;border:1px solid var(--ui-edge);border-radius:4px}
+#game #cityJourney #cityIntroHint{width:100%;margin:0;border:0!important;box-shadow:none!important;text-align:left;padding:3px;color:var(--ui-red)!important}
+#game #cityJourney #cityJourneyGo{background:var(--ui-green)!important;color:var(--ui-card)!important;border:1px solid var(--ui-edge)!important;box-shadow:none;border-radius:4px;min-height:36px}
+#game #cityJourney.collapsed{grid-template-columns:44px 1fr auto}
+#cityJourney.collapsed #cityJourneyNext,#cityJourney.collapsed #cityJourneyGo{display:none}
+#game #square .house span,#game #royal button{background:var(--ui-card)!important;color:var(--ui-red)!important;border:1px solid var(--ui-edge)!important;border-radius:4px!important;box-shadow:0 1px 4px #302c2455!important;font-family:var(--heading)!important}
+#game #royal button:has(.badge:not(.hidden)){background:var(--ui-red)!important;color:var(--ui-card)!important}
+#game #pan{border:1px solid var(--ui-edge);border-radius:4px;outline:none}
+#game #square{outline:0}
+#game #chatOverlay.dock .chat-window-mobile{background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:4px;box-shadow:none}
+#game #chatOverlay.dock .chat-body-split,#game #chatOverlay.dock .chat-online-panel,#chatOverlay .chat-online-panel{background:var(--ui-page)}
+body #chatOverlay .chat-tab{background:var(--ui-card)!important;border:1px solid var(--ui-edge)!important;box-shadow:none!important;text-shadow:none!important;color:var(--ui-red)!important}
+body #chatOverlay .chat-tab.active{background:var(--ui-red)!important;color:var(--ui-card)!important}
+body #chatOverlay .mobile-send-btn{background:var(--ui-green)!important;color:var(--ui-card)!important;border:1px solid var(--ui-edge)!important;border-radius:4px;box-shadow:none}
+#game .dock #grip{height:17px;background:#eed7ad;border:1px solid var(--ui-edge);border-radius:4px;text-align:center}
+#game .dock #grip:before{content:'↕  Перетащи для изменения высоты чата';display:block;width:auto;height:auto;margin:0;border:0;color:var(--ui-muted);font:700 11px/15px var(--heading)}
+#chatFloatingBtn{background:var(--ui-red);border-color:var(--ui-edge)}
+@media(min-width:1100px){
+ body #game[data-view]:not(:has(#fight.lobby18:not(.hidden)))>.tabs:not(.hidden){grid-column:1/-1;grid-row:2}
+ body #game[data-view]:not(:has(#fight.lobby18:not(.hidden))) #rail{grid-row:3;height:auto;max-height:calc(var(--boxH) - 128px)}
+ body #game:is([data-view=city],[data-view=home],[data-view=hall],[data-view=shop],[data-view=forge]),body #game:has(#fight.in-round:not(.hidden)),body #game:has(#fight.foyer:not(.hidden)[data-place]:not([data-place=arena])){
+  display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start
+ }
+ #game:is([data-view=city],[data-view=home],[data-view=hall],[data-view=shop],[data-view=forge]) #rail,
+ #game:has(#fight.in-round:not(.hidden)) #rail,#game:has(#fight.foyer:not(.hidden)[data-place]:not([data-place=arena])) #rail{display:none!important}
+ body #game:is([data-view=home],[data-view=hall],[data-view=shop],[data-view=forge]){grid-template-rows:auto auto auto 1fr}
+ body #game:is([data-view=home],[data-view=hall],[data-view=shop],[data-view=forge])>.panel:not(.hidden){grid-row:4;grid-column:1}
+ body #game:is([data-view=home],[data-view=hall],[data-view=shop],[data-view=forge]) #mentorMobile:not([hidden]){
+ display:block!important;grid-row:3;grid-column:1;width:100%;min-height:36px;margin:0;background:var(--ui-card)!important;color:var(--ui-red)!important;border-color:var(--ui-edge)!important;box-shadow:none
+ }
+ body #game:has(#fight.foyer:not(.hidden)[data-place]:not([data-place=arena])){grid-template-rows:auto auto auto 1fr}
+ body #game:has(#fight.foyer:not(.hidden)[data-place]:not([data-place=arena])) #mentorMobile:not([hidden]){display:block!important;grid-column:1;grid-row:3;width:100%;margin:0;min-height:36px;background:var(--ui-card)!important;color:var(--ui-red)!important;border-color:var(--ui-edge)!important;box-shadow:none}
+ body #game:has(#fight.foyer:not(.hidden)[data-place]:not([data-place=arena])) #fight:not(.hidden){grid-column:1;grid-row:4}
+ body #game[data-view=city] #city:not(.hidden){grid-column:1;align-self:stretch;justify-content:start;gap:7px}
+ body #game[data-view=city] #pan{min-height:300px;flex:1}
+ body #game[data-view=city] #square{width:100%;left:0;transform:none;min-width:0}
+ body #game[data-view=city] .dock .chat-main-panel,body #game:has(#fight.in-round:not(.hidden)) .dock .chat-main-panel,body #game:has(#fight.foyer:not(.hidden)[data-place]:not([data-place=arena])) .dock .chat-main-panel{flex:1 1 74%!important;width:74%!important}
+ body #game[data-view=city] .dock .chat-online-panel,body #game:has(#fight.in-round:not(.hidden)) .dock .chat-online-panel,body #game:has(#fight.foyer:not(.hidden)[data-place]:not([data-place=arena])) .dock .chat-online-panel{display:flex;flex:0 0 26%!important;width:26%!important;border:0;border-left:1px solid var(--ui-edge)}
+}
+
+/* Паспорт, рюкзак и состояние предметов. */
+#game #home:not(.hidden){display:grid;grid-template-columns:30fr 34fr 36fr!important;grid-auto-flow:row;gap:10px;align-items:start}
+#game #home>h2{grid-column:1/-1}
+#game #home>.passportColumn{grid-column:auto;grid-row:auto;padding:12px;min-width:0;min-height:0;display:grid;align-content:start;gap:10px}
+#game #home .passportColumn>*{grid-column:auto;grid-row:auto;margin:0;order:0!important}
+#game #home .passportColumn>div:empty,#game #home #dossier>div:empty{display:none!important}
+#game #home #portrait,#game #home #aboutMe,#game #home #honours,#game #home #dossier{grid-column:auto;grid-row:auto;width:100%;float:none;margin:0;background:var(--ui-card)!important;border:0!important;box-shadow:none!important;padding:0;text-align:left}
+#game #home #portrait .fitting{height:clamp(260px,35vh,435px);width:100%;max-width:none;border:1px solid var(--ui-edge);border-radius:4px;margin:8px auto}
+#game #home #portrait .identity{justify-content:flex-start;text-align:left;color:var(--ui-red)}
+#game #home #aboutMe,#game #home #honours{border-top:1px solid var(--ui-line)!important;padding-top:10px}
+#game #home #dossier #homeInfo{margin:0;padding:10px}
+#game #home #dossier #homeInfo .attributes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;text-align:left}
+#home .attributes span{background:var(--ui-page);border:1px solid var(--ui-line);padding:9px;border-radius:4px;font-family:var(--heading)}
+#home .attributes b{display:block;font:700 clamp(20px,1.5vw,27px) var(--heading);color:var(--ui-red)}
+#game #home #combatStatsSection{display:block!important}
+#game #home .passportColumn>div:not(:empty)>:first-child:not(.quick,.hero-name){border-color:var(--ui-line)!important;background:var(--ui-page)!important;box-shadow:none!important;border-radius:4px}
+#game #home #combatStatsSection>div{margin:0!important}
+#home #homeTasksColumn>h3{margin:0;border-bottom:1px solid var(--ui-line);padding-bottom:8px}
+#game #home .work-panel,#game #home .workshop-panel{background:var(--ui-card)!important;border:1px solid var(--ui-line)!important;box-shadow:none}
+#home #homeButtons{display:flex;flex-wrap:wrap;gap:5px}
+#bag .pack{gap:9px}
+#game #bag #invList .item{border:1px solid var(--ui-line)!important;box-shadow:none!important;padding:8px}
+#bag .bagDur{display:flex;align-items:center;gap:5px;color:var(--ui-muted);font:12px/1.3 var(--heading);margin-top:3px}
+#bag .bagDur meter{width:72px;height:10px;accent-color:var(--ui-green)}
+#game #bag #invList .item[aria-expanded=true]{background:#f1deb2!important;border:1px solid var(--ui-edge)!important}
+@media(min-width:1100px){
+ #bag .pack{grid-template-columns:minmax(210px,35fr) minmax(0,65fr)}
+ #game #bag #equipList{display:grid;grid-template-areas:none;grid-template-columns:minmax(0,1fr);max-height:48vh;overflow:auto;align-items:start;gap:5px}
+ #game #bag #equipList>.picture{display:none}
+ #game #bag #equipList .item{display:grid;grid-area:auto!important;grid-template-columns:50px minmax(0,1fr);min-height:58px;align-items:center;text-align:left;gap:5px;padding:5px}
+ #game #bag #equipList .item .gear{width:46px}
+ #game #bag #equipList .item b{font:700 14px/1.3 var(--heading)}
+ #game #bag #equipList .item .meta{display:block;line-height:1.3;font-size:12px}
+ #game #bag #equipList .item .meta span:first-child{font-weight:bold}
+ #game #bag #equipList .item:not(.vacant){background:var(--ui-page)!important}
+ #game #bag #equipList .item.wornPick{background:#f1deb2!important}
+ #game #bag #equipList .item>div:last-child{display:none}
+ #game #bag #invList{max-height:calc(var(--boxH) - 320px)}
+}
+
+/* Торговая лавка и верстак: оригинальные иллюстрации, единые карточки. */
+body #game[data-view=shop] #shop:not(.hidden),body #game[data-view=forge] #forge:not(.hidden){padding:0;background:var(--ui-paper);border:0;color:var(--ui-ink)}
+#game #shop .marketSign,#game #forge #forgeSign,.viewBanner{height:clamp(116px,15vh,168px);background:#66361a;border:1px solid var(--ui-edge);border-radius:4px;overflow:hidden;padding-left:38%;justify-content:flex-start;align-items:center;isolation:isolate}
+#shop #merchant{inset:0 auto 0 0;width:36%}
+#shop #merchant:before,#forgeSign:before{width:100%;height:100%;aspect-ratio:auto;inset:0;transform:none;background:url(../../scenes.webp) 0% 100%/200% 400%;mask-image:none}
+#forgeSign:before{width:36%;background-position:100% 100%}
+#game #shop .marketSign strong,#game #forge #forgeSign strong{background:none;border:0;box-shadow:none;text-shadow:none;color:var(--ui-card);font:700 clamp(24px,2vw,36px)/1.2 var(--heading);padding:0;border-radius:0}
+#game #shop .marketSign .coins,#game #forge #forgeSign .purse{background:transparent;color:var(--ui-card);border:0;font:700 17px var(--heading)}
+#shop .ledger,#forge .forgeDesk{background:var(--ui-paper);border:0;box-shadow:none;padding:0;gap:10px;margin-top:10px}
+#game #shop .ledger section,#game #forge .forgeDesk section{background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:4px;box-shadow:none;padding:12px}
+#game #shop #departments{background:none;padding:0;gap:4px}
+body #game[data-view=shop] #shop #departments button{font:700 15px var(--heading);background:var(--ui-card)!important;color:var(--ui-red)!important;border:1px solid var(--ui-edge)!important;border-radius:4px}
+body #game[data-view=shop] #shop #departments button[aria-pressed=true]{background:var(--ui-red)!important;color:var(--ui-card)!important}
+body #game[data-view=shop] #shop #shopContent :is(.goodsRow,.columns){border-bottom:1px solid var(--ui-line)!important;font:clamp(15px,1vw,19px) var(--heading)}
+body #game[data-view=shop] #shop #shopContent .columns{background:var(--ui-paper)!important}
+body #game[data-view=shop] #shop #shopContent .goodsRow[aria-pressed=true]{background:#f1deb2!important;box-shadow:none!important;border-radius:4px}
+#shop #tryPage .heroPrint{border:1px solid var(--ui-edge);border-radius:4px;display:flex;align-items:center;justify-content:center;gap:10px;height:clamp(126px,19vh,230px);background:var(--ui-page)}
+#shop .heroPrint .shopModel{height:92%;aspect-ratio:338/463;flex:none;border:1px solid var(--ui-edge);border-radius:4px;background:url(../../heroes.webp) calc(.3% + var(--kit)*49.7%) calc(.1% + var(--sex)*43.55%)/303% 332%}
+#shop .heroPrint .picture{mask-image:none;flex:none;border:1px solid var(--ui-edge);height:92%;margin:0;aspect-ratio:1}
+#shop .heroPrint .gear{position:static;width:min(36%,145px);max-width:145px;border:0;flex:none}
+#shop #tryPage h4{text-align:left;color:var(--ui-red);font:700 23px/1.25 var(--heading)}
+body #game[data-view=shop] #shop #tryPage footer button{border:1px solid var(--ui-edge)!important;border-radius:4px;font:700 16px var(--heading);box-shadow:none}
+body #game[data-view=shop] #shop #tryPage footer button.buyNow{background:var(--ui-green)!important;color:var(--ui-card)!important}
+#forge .blueprint,#forge .forgeStats{background:var(--ui-page);border:1px solid var(--ui-line);border-radius:4px}
+#forge .blueprint:before,#forge .blueprint:after{display:none}
+body #game[data-view=forge] #forge .forgeDesk :is(#forgeActions button,#fixOne,#forgeRepairAll){border:1px solid var(--ui-edge)!important;border-radius:4px;font:700 17px var(--heading);background:var(--ui-green)!important;color:var(--ui-card)!important}
+#forge .condition meter{accent-color:var(--ui-green)}
+
+/* Замок, городские локации, жители и рейтинг. */
+#game #cityIntroQuest .quest{display:flow-root;padding:12px}
+.questMentorArt{width:clamp(72px,8vw,130px);aspect-ratio:1;object-fit:cover;float:left;margin:0 15px 8px 0;border:1px solid var(--ui-edge);border-radius:4px}
+#game #quests .quest-tab{background:var(--ui-card)!important;color:var(--ui-red)!important;border:1px solid var(--ui-edge)!important;box-shadow:none}
+#game #quests .quest-tab.active{background:var(--ui-red)!important;color:var(--ui-card)!important}
+#game #quests .quest-progress-bar{border:1px solid var(--ui-edge);border-radius:4px;background:#e1cfab}
+#game #quests .quest-progress-bar>div{background:var(--ui-green)}
+#game .quest .quest-title{font:700 19px var(--heading);color:var(--ui-red)}
+#game #quests .quest{padding:10px 13px}
+#game #quests #dailyQuestList{display:grid;grid-template-columns:1fr!important;gap:8px}
+@media(min-width:1100px){
+ #game #quests #dailyQuestList .quest{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,auto);gap:4px 16px}
+ #game #quests #dailyQuestList .quest-title{grid-column:1;grid-row:1}
+ #game #quests #dailyQuestList .quest-desc{grid-column:1;grid-row:2}
+ #game #quests #dailyQuestList .quest-reward{grid-column:2;grid-row:1;text-align:right}
+ #game #quests #dailyQuestList .quest-progress-bar{grid-column:1;grid-row:3}
+ #game #quests #dailyQuestList .quest-progress-text{grid-column:1;grid-row:4;text-align:left}
+ #game #quests #dailyQuestList .quest button{grid-column:2;grid-row:2/5;align-self:center;justify-self:end}
+}
+#game #quests .quest.done{background:#e5efdc!important;border:1px solid #879d70!important}
+.viewBanner{display:flex;position:relative;padding-left:38%;color:var(--ui-card)}
+.viewBanner .viewArt{position:absolute;inset:0 auto 0 0;width:36%;background:url(../../scenes.webp) 100% 66.6667%/200% 400%}
+body #game[data-view=hall] #hall .viewBanner h3{font:700 clamp(24px,2vw,36px)/1.2 var(--heading);color:var(--ui-card)!important;margin:0}
+.viewBanner p{font:italic 16px var(--heading);margin:8px 0;color:#ffedc5}
+.hallDesk{display:grid;grid-template-columns:65fr 35fr;gap:10px;margin-top:10px}
+.viewCard{padding:14px;min-width:0}
+#game #hall .viewCard h3{color:var(--ui-red);font:700 20px var(--heading);text-align:left;margin:0 0 12px;border-bottom:1px solid var(--ui-line);padding-bottom:10px}
+#news article{background:var(--ui-page);border:1px solid var(--ui-line);border-radius:4px;padding:12px;margin:7px 0;overflow-wrap:anywhere}
+#news time{color:var(--ui-muted);font:14px var(--heading)}
+#news p{margin:6px 0;color:var(--ui-ink)}
+#hallPopulation{font:700 clamp(20px,2vw,33px) var(--heading);color:var(--ui-green)}
+#game #hall .viewCard button{width:100%;margin:7px 0;min-height:38px}
+#game #online .online-list{background:var(--ui-card)!important;border:1px solid var(--ui-edge)!important;padding:6px;box-shadow:none}
+#online .online-row{display:flex;gap:10px;min-height:60px;align-items:center;padding:6px 9px}
+#online .online-row>.picture{width:46px;aspect-ratio:1;flex:none;margin:0;border-radius:4px}
+#onlinePreview{border-top:1px solid var(--ui-line);margin-top:10px;padding:8px 0;overflow-wrap:anywhere}
+#onlinePreview .residentPortrait{display:grid;place-items:center}
+#game #rail #onlinePreview .picture{width:min(100%,150px);height:auto;max-height:none;aspect-ratio:1;margin:0}
+#onlinePreview p{font:14px/1.35 var(--heading);color:var(--ui-muted);margin:6px 0}
+#online .online-row .online-name{flex:1;overflow-wrap:anywhere;font-family:var(--heading)}
+#game #leaderboard .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.podiumCard{display:grid;grid-template-columns:minmax(65px,40%) minmax(0,1fr);gap:10px;align-items:center;background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:4px;padding:10px;overflow-wrap:anywhere}
+.podiumCard:first-child{background:#f1deb2}
+.podiumCard>.picture{width:100%;margin:0;border-radius:4px}
+.podiumCard small{color:var(--ui-muted)}
+#game[data-view] #leaderboard .podiumCard h3{font:700 clamp(15px,1vw,20px)/1.3 var(--heading);color:var(--ui-red);margin:7px 0}
+.podiumCard b{display:block;color:var(--ui-green);font:700 14px var(--heading)}
+.podiumCard button{width:100%}
+#game #leaderboard .leaderboard-row{background:var(--ui-page);border:1px solid var(--ui-line);padding:10px}
+#game #fight.foyer:not([data-place=arena]) #locationTabs.outside{display:block!important;max-height:none;overflow:visible;padding:10px;background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:4px;grid-area:auto;width:100%}
+.locationHeading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#game #fight .locationHeading h3,#game #fight .bossHeading{margin:0;color:var(--ui-red);font:700 24px/1.3 var(--heading)}
+.locationCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.locationCard{background:var(--ui-page);border:1px solid var(--ui-line);border-radius:4px;overflow:hidden;min-width:0}
+.locationCard.selected{border:2px solid var(--ui-green)}
+.locationArt{aspect-ratio:2/1;max-height:230px;background:url(../../scenes.webp) var(--scene-x) var(--scene-y)/200% 400%;width:100%}
+.locationText{padding:10px}
+.locationText h4{margin:0;font:700 20px var(--heading);color:var(--ui-red)}
+.locationText small{color:var(--ui-green);font:700 14px var(--heading)}
+.locationText p{font:15px/1.4 var(--heading);min-height:2.8em;margin:8px 0;color:var(--ui-ink)}
+body #game #fight.foyer #locationTabs .locationCard .shop-tab{width:100%;min-height:36px;margin:0;text-align:center;border:1px solid var(--ui-edge)!important;border-radius:4px;box-shadow:none;background:var(--ui-card)!important;color:var(--ui-red)!important}
+body #game #fight.foyer #locationTabs .locationCard .shop-tab.active{background:var(--ui-green)!important;color:var(--ui-card)!important}
+#game #fight .bossHeading{margin:12px 0 6px}
+#game #fight .locationCard .locationStart{margin:6px 0 0;width:100%;min-height:36px;background:var(--ui-green)!important;color:var(--ui-card)!important;border:1px solid var(--ui-edge)!important;box-shadow:none;border-radius:4px}
+.bossCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bossCards .locationCard{display:grid;grid-template-columns:40% 1fr}
+.bossCards .locationArt{height:100%;aspect-ratio:auto;max-height:none}
+body #game #fight.foyer:not(.hidden):not([data-place=arena]):not(.in-round){display:flex!important;flex-direction:column;gap:8px;padding:0}
+body #game #fight.foyer:not([data-place=arena]) .battle-grid{display:block!important;background:none;min-height:0!important;height:auto;flex:none;padding:0;border:0;outline:none}
+body #game #fight.foyer:not([data-place=arena]) .battle-grid #pSide{display:none!important}
+body #game #fight.foyer:not([data-place=arena]) .center-col{display:flex;flex-direction:column;min-height:0;width:100%;background:var(--ui-card)!important;border:1px solid var(--ui-edge);box-shadow:none;max-height:none}
+body #game #fight.foyer:not([data-place=arena]) .center-col:before{display:none!important}
+body #game #fight.foyer:not([data-place=arena]) #locationTabs{order:-2}
+body #game #fight.foyer:not([data-place=arena])>h3,body #game #fight.foyer:not([data-place=arena])>#log{display:none!important}
+
+/* Арена: прежний выбор режимов, реальные заявки и доступные действия. */
+body #game #arenaModes{background:var(--ui-paper);border:1px solid var(--ui-edge);box-shadow:none}
+body #game #arenaModes button{background:var(--ui-card)!important;color:var(--ui-red)!important;box-shadow:none!important;text-shadow:none!important;border:1px solid var(--ui-edge)!important;font-family:var(--heading)!important}
+body #game #arenaModes button[aria-pressed=true]{background:var(--ui-red)!important;color:var(--ui-card)!important}
+body #game #fight.lobby18 #locationTabs{background:var(--ui-card)!important;border:1px solid var(--ui-edge);border-radius:4px}
+#game #fight.lobby18 .register>header{background:var(--ui-card)!important;color:var(--ui-red);border:0;border-bottom:1px solid var(--ui-line);box-shadow:none}
+#game #fight.lobby18 .register article{box-shadow:none;border:1px solid var(--ui-edge)}
+#game #fight.lobby18 .register article header{background:#efd4a0}
+#arenaLobbyHero>header{background:var(--ui-card)!important;color:var(--ui-red)!important;border:1px solid var(--ui-edge)!important}
+#game #fight:is(.multi,.solo) .center-col{background:var(--ui-card)!important;border:1px solid var(--ui-edge);box-shadow:none}
+#game #fight:is(.multi,.solo) .targets{background:var(--ui-page);font-family:var(--heading)}
+#game #fight:is(.multi,.solo) .targets button[aria-pressed=true]:before{background:var(--ui-red)!important}
+#game #fight:is(.multi,.solo) .targets button.guard[aria-pressed=true]:before{background:var(--ui-blue)!important}
+#game #fight:is(.multi,.solo) #fightBtn{background:var(--ui-green)!important;box-shadow:none!important;border:1px solid var(--ui-edge)!important;max-width:none}
+#game #fight:is(.multi,.solo) #teams15 section{background:var(--ui-card);border:1px solid var(--ui-edge);box-shadow:none}
+#game #fight:is(.multi,.solo) #teams15 section h4{background:var(--ui-red);border:0;font-family:var(--heading);text-shadow:none}
+#game #fight:is(.multi,.solo) #teams15 section.blue15 h4{background:var(--ui-blue)}
+#game #fight:is(.multi,.solo) #teams15 section h4{font-size:clamp(15px,1vw,20px)}
+#game #fight:is(.multi,.solo) #teams15 section h4:before,#game #fight:is(.multi,.solo) #teams15 section h4:after{display:none}
+#game #fight:is(.multi,.solo) .member.marked{background:#f1deb2!important;box-shadow:inset 0 0 0 1px var(--ui-edge)}
+@media(min-width:1100px){
+ body #game[data-view=fight]:has(#fight.in-round){grid-template-rows:auto 1fr}
+ body #game[data-view=fight] #fight.in-round:not(.hidden){grid-column:1;grid-row:2;display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(385px,1fr) auto minmax(100px,17vh) min(var(--dockH),24vh);gap:7px;min-height:calc(var(--boxH) - 80px);height:auto;padding:0}
+ body #game[data-view=fight] #fight.in-round.solo .battle-grid{grid-area:1/1}
+ body #game[data-view=fight] #fight.in-round>h3{display:block!important;grid-area:2/1;align-self:start;text-align:left;color:var(--ui-red);font:700 18px var(--heading);margin:0;padding:4px 8px;background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:4px}
+ body #game[data-view=fight] #fight.in-round>#log{display:block!important;grid-area:3/1;height:100%;min-height:0;overflow:auto;contain:size;background:var(--ui-card)!important;border:1px solid var(--ui-edge)!important}
+ body #game[data-view=fight] #fight.in-round>#chatOverlay.dock{grid-area:4/1;height:100%;min-height:140px;margin:0}
+ body #game[data-view=fight] #fight.in-round.multi:not(.hidden){grid-template-columns:minmax(200px,17fr) minmax(0,66fr) minmax(200px,17fr)}
+ body #game[data-view=fight] #fight.in-round.multi #teams15{display:contents!important}
+ body #game[data-view=fight] #fight.in-round.multi #teams15>section{min-width:0;overflow:auto;max-height:100%;align-self:stretch;grid-row:1}
+ body #game[data-view=fight] #fight.in-round.multi #teams15>section:first-of-type{grid-column:1}
+ body #game[data-view=fight] #fight.in-round.multi #teams15>section:last-of-type{grid-column:3}
+ body #game[data-view=fight] #fight.in-round.multi .battle-grid{grid-area:1/2;grid-template-columns:30fr 40fr 30fr}
+ body #game[data-view=fight] #fight.in-round.multi>h3{grid-area:2/1/3/-1}
+ body #game[data-view=fight] #fight.in-round.multi>#log{grid-area:3/1/4/-1}
+ body #game[data-view=fight] #fight.in-round.multi>#chatOverlay.dock{grid-area:4/1/5/-1}
+ body #game[data-view=fight] #fight.in-round.multi #logFilters{grid-area:2/2/3/-1;justify-self:end;z-index:2;align-self:center;gap:4px;padding:0 8px}
+ body #game[data-view=fight] #fight.in-round.multi #teams15 .member{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:3px;padding:5px;font:700 14px/1.2 var(--heading)}
+ body #game[data-view=fight] #fight.in-round.multi #teams15 .member .picture{width:36px;grid-row:span 2}
+ body #game[data-view=fight] #fight.in-round.multi #teams15 .identity15{white-space:normal;overflow-wrap:anywhere}
+ body #game[data-view=fight] #fight.in-round.multi #teams15 .member small{min-width:0;font-size:12px}
+ body #game[data-view=fight] #fight.in-round.multi #teams15 .member .stateTime{grid-column:2;width:auto;min-width:0;text-align:left;border:0;font-size:12px;white-space:normal}
+ body #game[data-view=fight] #fight.in-round.multi #teams15 .member button{grid-column:3;width:auto;min-width:0;min-height:28px;height:auto;font:700 12px/1.2 var(--heading);padding:4px}
+ /* Сохраняем крупные портреты и видимость боевых ячеек. */
+ body #game[data-view=fight] #fight.in-round :is(#pSide,#eSide) .side-header{font:700 clamp(17px,1.3vw,25px)/1.2 var(--heading);background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:4px;padding:5px 9px;margin:4px auto;max-width:93%;text-shadow:none}
+}
+
+/* Создание героя, наставник, настройки, результаты и история. */
+body #game dialog,body .modal-overlay .modal-card,body .ui-dialog{background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:6px;box-shadow:0 8px 28px #302c2445;color:var(--ui-ink)}
+body #game #prefs{width:min(980px,94vw);padding:17px}
+.prefsGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prefsGrid fieldset{margin:0;min-width:0;border:1px solid var(--ui-edge);border-radius:4px;padding:10px;background:var(--ui-page)}
+.prefsGrid legend{color:var(--ui-red);font:700 19px var(--heading);padding:0 6px}
+.prefsMap{aspect-ratio:3;background:var(--city-art,url(../../square.webp)) center/100% 100%;border-radius:4px;border:1px solid var(--ui-edge);margin-bottom:5px}
+body #game #prefs label{border-color:var(--ui-line);font-family:var(--heading)}
+body #game #prefs .sizer{position:static;color:var(--ui-ink);background:none;border:0;padding:8px 0}
+body #game #prefs form button{background:var(--ui-green)!important;color:var(--ui-card)!important}
+body #createOverlay.initial{background:linear-gradient(#302c2425,#302c2470),var(--city-art,url(../../square.webp)) center/cover}
+body #createOverlay .modal-card{max-width:min(860px,96vw);width:min(860px,96vw);padding:20px;text-align:left}
+.createHelp{color:var(--ui-muted);font:16px var(--heading);margin:4px 0 15px}
+.createFields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.createFields label{display:grid;gap:4px;font:700 15px var(--heading);color:var(--ui-red)}
+.createFields :is(input,select){width:100%;padding:8px;min-height:36px}
+.sampleChoice{border-top:1px solid var(--ui-line);padding:10px 0 0;text-align:center}
+body #createOverlay #sample{background:var(--ui-card)!important;color:var(--ui-red)!important;border:1px solid var(--ui-edge)!important;box-shadow:none!important;padding:8px;min-height:36px}
+.sampleChoice small{display:block;color:var(--ui-muted);font:13px var(--heading);margin-top:5px}
+#avatarBlock{gap:8px}
+#avatarBlock button{border:1px solid var(--ui-edge);border-radius:4px}
+#statsBlock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#statsBlock .stat-row{border:1px solid var(--ui-line);border-radius:4px;background:var(--ui-page);padding:7px;width:100%}
+body #createBtn{width:100%;min-height:44px;background:var(--ui-green)!important}
+body #game #mentorDialog{background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:5px;max-width:min(860px,94vw)}
+#mentorDialog .mentorRibbon,#mentorGuide .mentorRibbon{background:var(--ui-card);color:var(--ui-red);border:0;border-bottom:1px solid var(--ui-line);text-align:left;box-shadow:none}
+#mentorDialog .mentorLeft{background:none;border:0;padding:0;text-align:left}
+#mentorDialog .mentorLeft img{border:1px solid var(--ui-edge);border-radius:4px;box-shadow:none}
+#mentorDialog .mentorQuest{background:var(--ui-page);border:1px solid var(--ui-line)}
+#game #mentorDialog #mentorAccept{background:var(--ui-green)!important;box-shadow:none!important;border:1px solid var(--ui-edge)!important}
+#game #mentorDialog #mentorLater{background:var(--ui-card)!important;color:var(--ui-red)!important}
+body #historyOverlay .modal-card{max-width:min(1280px,96vw);width:min(1280px,96vw)}
+.historyWorkspace{display:grid;grid-template-columns:58fr 42fr;gap:12px;align-items:start}
+.historyWorkspace section{min-width:0;border:1px solid var(--ui-line);background:var(--ui-page);padding:10px;border-radius:4px}
+.historyExperience h4{margin:0 0 9px;color:var(--ui-red);font:700 18px var(--heading)}
+#historyXpContent{max-height:60vh;overflow:auto}
+#historyFilters{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+body .modal-card #historyFilters button[aria-pressed=true]{background:var(--ui-red)!important;color:var(--ui-card)!important}
+#historyContent .hist-entry{background:var(--ui-card);border:1px solid var(--ui-line);border-radius:4px;margin:5px 0;padding:6px}
+#historyContent .hist-entry summary{font-family:var(--heading);cursor:pointer}
+#popup:has(.resultSummary){max-width:min(900px,95vw);width:min(900px,95vw);padding:12px}
+#popup:has(.resultSummary) #pop>h3{display:none}
+#popup:has(.resultSummary) .dismiss{z-index:10;min-width:32px;min-height:32px}
+.resultSummary{display:grid;grid-template-columns:30% minmax(0,1fr);gap:16px;text-align:left;align-items:stretch}
+.resultArt{min-height:290px;position:relative;pointer-events:none;overflow:hidden;background:url(../combat/arena.webp) center/cover;border-radius:4px;border:1px solid var(--ui-edge)}
+.resultArt:before{content:"";position:absolute;inset:auto 0 0;margin:auto;height:100%;aspect-ratio:.5;max-width:100%;background:url(../combat/heroes.webp) var(--resultHero,0%) 0%/300% 100% no-repeat}
+#popup:has(.resultSummary) #pop>.battleSeal{position:absolute;top:18px;right:50px;width:60px;height:60px;margin:0;pointer-events:none}
+.resultSummary h2{color:var(--ui-green);font:700 clamp(26px,3vw,42px)/1.2 var(--heading);margin:8px 0}
+.resultSummary[data-result=loss] h2{color:var(--ui-red)}
+.resultSummary h3{font:700 20px var(--heading);color:var(--ui-red);margin:14px 0 5px}
+.resultRewards,.resultActions{display:flex;flex-wrap:wrap;gap:8px}
+.resultRewards b{background:var(--ui-page);color:var(--ui-green);border:1px solid var(--ui-line);padding:9px;border-radius:4px}
+.resultActions button{flex:1;margin:0}
+#popup .resultActions button:not(:last-child){background:var(--ui-card)!important;color:var(--ui-red)!important}
+
+/* Телефон: проверяем обе ориентации элементов, сохраняем навигацию и управление боем. */
+@media(max-width:1099px){
+ #game #home:not(.hidden){grid-template-columns:1fr 1fr!important}
+ #game #home #homeTasksColumn{grid-column:1/-1}
+ .bossCards .locationCard{display:block}
+ .bossCards .locationArt{aspect-ratio:2/1;max-height:230px;height:auto}
+ #game #shop .marketSign,#game #forge #forgeSign,.viewBanner{height:112px;padding-left:12px}
+ #shop #merchant,#forgeSign:before,.viewBanner .viewArt{width:100%;opacity:.27}
+ #game #shop .marketSign strong,#game #forge #forgeSign strong{font-size:22px}
+ #game #shop .marketSign>div:last-child,#game #forge #forgeSign>div{top:auto;bottom:7px}
+ #game #shop .marketSign .coins,#game #forge #forgeSign .purse{font-size:14px}
+ .locationCards{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+}
+@media(max-width:750px){
+ body #game[data-view]{padding:4px!important;gap:5px}
+ body #game[data-view] #crown{padding:4px 6px;min-height:0;gap:3px 6px}
+ body #game[data-view]:not(:has(#fight.in-round:not(.hidden))) #crown strong{font-size:16px}
+ #game[data-view] #crown #folio{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(85px,1fr) auto;font-size:12px;gap:2px 5px}
+ #game #folio #life{width:100%;max-width:none;min-width:0;font-size:12px;line-height:15px}
+ #game #folio .folioMoney{grid-column:3;grid-row:1;white-space:nowrap}
+ .folioXp{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:5px;font-size:11px;width:100%}
+ .folioXpBar{min-width:0;max-width:none;flex:1;font-size:11px;padding:0 4px;line-height:15px}
+ body #game[data-view]>.tabs button.tab{min-height:38px;font-size:13px!important}
+ body #game:is([data-view=city],[data-view=home],[data-view=hall]) #railOpen{display:none!important}
+ #game #cityJourney{grid-template-columns:34px minmax(0,1fr) auto;gap:4px;padding:5px;font-size:12px}
+ #cityJourney img{height:34px;width:34px}
+ #game #cityJourney #cityIntroHint{font-size:12px;line-height:1.25}
+ #cityJourneyNext{grid-row:2;grid-column:1/-1;text-align:center;font-size:13px}
+ #cityJourneyPause{grid-row:3;grid-column:1/-1;min-height:30px}
+ #game #cityJourney #cityJourneyGo{font-size:12px;min-height:36px;padding:5px}
+ #game #home:not(.hidden){display:flex!important;flex-direction:column;gap:8px}
+ #game #home>.passportColumn{width:100%;margin:0;padding:10px;display:grid;gap:7px}
+ #homeStatsColumn{order:-1}
+ #game #home>h2{order:-2}
+ #game #home #dossier{display:block}
+ #game #home #portrait .fitting{height:280px}
+ #game #home #portrait .identity{font-size:18px}
+ #game #home .attributes span{padding:6px}
+ #game #bag .pack>section{padding:7px}
+ #game #bag .bagDur{font-size:11px}
+ #bag .bagDur meter{width:48px}
+ #game #shop .ledger section,#game #forge .forgeDesk section{padding:8px}
+ #game #shop #departments{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body #game[data-view=shop] #shop #departments button{font-size:13px;overflow-wrap:anywhere;padding:7px 2px}
+ #game #shop .marketSign strong,#game #forge #forgeSign strong{align-self:flex-start;margin-top:12px;font-size:20px}
+ #shop #tryPage h4{font-size:18px}
+ .questMentorArt{width:65px;margin-right:8px}
+ .hallDesk,.prefsGrid,.historyWorkspace{grid-template-columns:minmax(0,1fr)}
+ #game #leaderboard .podium{grid-template-columns:minmax(0,1fr)}
+ .podiumCard{grid-template-columns:65px 1fr}
+ #online .online-row{gap:4px;padding:5px 4px;min-height:48px}
+ #online .online-row>.picture{width:32px}
+ .locationCards,.bossCards{grid-template-columns:1fr}
+ .locationArt{aspect-ratio:3/1}
+ .locationText p{min-height:0}
+ #game #fight .locationHeading h3,#game #fight .bossHeading{font-size:19px}
+ body #createOverlay .modal-card{padding:12px}
+ .createFields{grid-template-columns:1fr 1fr}
+ .createFields label:first-child{grid-column:1/-1}
+ #statsBlock{grid-template-columns:minmax(0,1fr)}
+ #historyXpContent{max-height:50vh}
+ .resultSummary{grid-template-columns:1fr;gap:5px}
+ .resultArt{min-height:140px;height:140px;width:100%;justify-self:center}
+ #popup:has(.resultSummary) #pop>.battleSeal{width:42px;height:42px;top:15px;right:45px}
+ #popup:has(.resultSummary){padding:10px}
+ #game #fight:is(.multi,.solo) .targets button[aria-pressed=true]:before{color:#fff}
+}

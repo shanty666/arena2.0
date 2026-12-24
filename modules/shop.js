@@ -104,7 +104,7 @@ function showShopProduct(d,cat,page){
    '<small>Прочность '+getMaxDurability(d)+(d.twoHand?' · Двуручное':'')+(reqText(d)?' · '+esc(reqText(d)):'')+'</small>';
  }else info='<p>'+esc(d.desc)+'</p>'+line('В наличии',(cat.isPotions?player.potions:player.scrolls)?.[d.id]||0);
  page.innerHTML='<h3>'+(gear?'Примерочная':'Описание')+'</h3>'+
-  (gear?'<div class="heroPrint">'+portrait(getPlayerAvatar())+gearImage(d)+'</div>':gearImage({slot:cat.isPotions?'potion':'scroll'}))+
+  (gear?'<div class="heroPrint">'+(window.shopModel?.()||portrait(getPlayerAvatar()))+gearImage(d)+'</div>':gearImage({slot:cat.isPotions?'potion':'scroll'}))+
   '<h4>'+esc(d.name)+'</h4>'+info+(reason?'<p class="loss">'+esc(reason)+'</p>':'')+
   '<hr>'+line('Цена',d.price)+line(left<0?'Не хватает':'Останется',Math.abs(left))+
   '<footer>'+(gear?'<button data-try="'+esc(d.id)+'">Примерить</button>':'')+'<button class="buyNow">Купить</button></footer>';

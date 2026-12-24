@@ -28,13 +28,15 @@ function renderLocationTabs() {
   var html = "";
   box.classList.toggle('outside',currentLocation!=='arena');
   if(currentLocation==='arena'){if(enemy)box.innerHTML='';return}
-  html='<h3>Городские ворота</h3>';
-  LOCATIONS.filter(l=>l.id!=='arena').forEach(function(loc) {
-    var locked = player.level < loc.minLevel;
-    var active = currentLocation === loc.id;
-    html += "<div class='shop-tab" + (active ? " active" : "") + "' style='" + (locked ? "opacity:.4;cursor:not-allowed;" : "") + "' onclick='" + (locked ? "" : "switchLocation(\"" + loc.id + "\")") + "'>" + loc.name + (locked ? " 🔒" + loc.minLevel : "") + "</div>";
-  });
-  box.innerHTML = html+'<button onclick="switchTab(&quot;city&quot;)">Вернуться в город</button>';
+  const locations=LOCATIONS.filter(l=>l.id!=='arena');
+  function card(loc){
+    const locked=player.level<loc.minLevel, active=currentLocation===loc.id;
+    const scene=LOCATIONS.indexOf(loc), tip=loc.isBoss?"Фиксированный уровень · повторный бой после восстановления доступа.":"Обычные и элитные противники твоего уровня.";
+    return '<article class="locationCard'+(active?' selected':'')+'"><div class="locationArt" style="--scene-x:'+(scene%2*100)+'%;--scene-y:'+(Math.floor(scene/2)*100/3)+'%"></div><div class="locationText"><h4>'+loc.name+'</h4><small>С уровня '+loc.minLevel+'</small><p>'+tip+'</p><button class="shop-tab'+(active?' active':'')+'" aria-pressed="'+active+'" '+(locked?'disabled':'onclick="switchLocation(\''+loc.id+'\')"')+'>'+(locked?'Требуется уровень '+loc.minLevel:active?'Выбрано':'Выбрать локацию')+'</button>'+
+      (active&&!locked?'<button class="locationStart" '+(loc.isBoss&&(player.bossCooldowns?.[loc.id]||0)>Date.now()?'disabled':'onclick="document.getElementById(&quot;newEnemyBtn&quot;).click()"')+'>'+(loc.isBoss?'Вызвать босса':'Найти противника')+'</button>':'')+'</div></article>';
+  }
+  box.innerHTML='<header class="locationHeading"><h3>Городские ворота</h3><button onclick="switchTab(&quot;city&quot;)">Вернуться в город</button></header>'+
+   '<div class="locationCards">'+locations.filter(l=>!l.isBoss).map(card).join('')+'</div><h3 class="bossHeading">Особые противники</h3><div class="locationCards bossCards">'+locations.filter(l=>l.isBoss).sort((a,b)=>a.minLevel-b.minLevel).map(card).join('')+'</div>';
 }
 function switchLocation(id) {
   if (enemy) { alert("Сначала закончи текущий бой!"); return; }

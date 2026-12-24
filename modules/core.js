@@ -53,7 +53,7 @@ function crest(name){
 }
 function requestedTab(){
   var key=location.hash.slice(1);
-  return ["city","fight","shop","forge","leaderboard","quests","online","home","bag","equip","inv"].includes(key)?key:"city";
+  return ["city","fight","shop","forge","leaderboard","quests","online","home","bag","hall","equip","inv"].includes(key)?key:"city";
 }
 window.onhashchange=function(){if(player)switchTab(requestedTab());};
 var currentQuestTab = "daily";
@@ -69,7 +69,8 @@ var turnDeadline = 0;
 function updateFolio(){
   if(!player)return;
   window.updateLobbyHero?.();
-  document.getElementById("folio").innerHTML='<b>'+esc(player.name)+' ['+player.level+']</b><span id="life" style="--pct:'+Math.max(0,100*player.hp/player.maxHp)+'%">'+player.hp+' / '+player.maxHp+'</span><b title="Монеты">🪙 '+Number(player.money).toLocaleString('ru')+'</b>';
+  const base=XP_TABLE[player.level][0], next=XP_TABLE[player.level+1]?.[0], pct=next?Math.max(0,Math.min(100,(player.exp-base)*100/(next-base))):100;
+  document.getElementById("folio").innerHTML='<b>'+esc(player.name)+' ['+player.level+']</b><span id="life" aria-label="Здоровье" style="--pct:'+Math.max(0,100*player.hp/player.maxHp)+'%">'+player.hp+' / '+player.maxHp+'</span><span class="folioXp" title="Опыт до следующего уровня"><small>Опыт</small><span class="folioXpBar" style="--xp:'+pct+'%">'+Number(player.exp).toLocaleString('ru')+(next?' / '+Number(next).toLocaleString('ru'):' · MAX')+'</span></span><b class="folioMoney" title="Серебро">Серебро: '+Number(player.money).toLocaleString('ru')+'</b>';
 }
 function save() { if (player) player.xpVersion = 2; updateFolio(); localStorage.setItem("book_classic_save", JSON.stringify(arena13.saved())); }
 function migrateExperience(saved) {

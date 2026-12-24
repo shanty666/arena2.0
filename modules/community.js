@@ -144,7 +144,7 @@ function renderOnline() {
     var icon = archIcons[p.arch] || "?";
     var gIcon = p.gender === "Ж" ? "♀" : "♂";
     html += "<div data-nick='"+esc(p.name)+"' class='online-row" + (p.isMe ? " me" : "") + "'>" +
-      "<span class='online-rank'>[" + (i + 1) + "]</span>" +
+      portrait(p.isMe?getPlayerAvatar():getBotAvatar(p.name,p.gender))+"<span class='online-rank'>[" + (i + 1) + "]</span>" +
       "<span class='online-arch'>" + icon + "</span>" +
       crest(p.name)+"<span class='online-name'>" + esc(p.name) + "</span>" +
       "<span class='online-lvl'>[" + p.level + "]</span>" +

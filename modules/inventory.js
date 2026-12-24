@@ -29,7 +29,7 @@ function renderInv(){
     const extra=isWeapon(d)?'Урон '+Math.round(d.dmgMin*mult)+'–'+Math.round(d.dmgMax*mult)+(d.twoHand?' · 2Р':''):bonusText(d.bonus)||SLOT_NAMES[d.slot];
     const power=inst.upg||inst.craft;
     div.innerHTML=gearImage(d)+'<div class="summary"><b>'+esc(d.name)+(power?' +'+power:'')+'</b>'+
-      '<div class="meta">Ур. '+(d.minLvl||1)+' · '+esc(extra)+'</div><small class="reason"></small></div>'+
+      '<div class="meta">Ур. '+(d.minLvl||1)+' · '+esc(extra)+'</div><span class="bagDur">Прочность '+(inst.dur??getMaxDurability(d))+'/'+getMaxDurability(d)+' <meter min="0" max="'+getMaxDurability(d)+'" value="'+(inst.dur??getMaxDurability(d))+'"></meter></span><small class="reason"></small></div>'+
       '<button class="quick">Надеть</button><span class="arrow" aria-hidden="true">⌄</span><div class="unfold" hidden></div>';
     list.appendChild(div);
   });

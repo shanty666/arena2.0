@@ -79,7 +79,7 @@
 }
 </style>
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="wide.css?v=compact4">
-<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css?v=labels1"><link rel="stylesheet" href="side.css?v=visual1"><link rel="stylesheet" href="bag.css?v=polish1"><link rel="stylesheet" href="life.css?v=polish1"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=polish1"><link rel="stylesheet" href="modules/ui/components.css?v=lobby18"><link rel="stylesheet" href="modules/ui/mentor.css?v=1"><link rel="stylesheet" href="modules/ui/theme.css"><link rel="stylesheet" href="shop-book.css?v=polish1"><link rel="stylesheet" href="forge.css?v=1"><link rel="stylesheet" href="modules/combat/effects.css?v=1"></head>
+<link rel="stylesheet" href="classic.css"><link rel="stylesheet" href="town.css"><link rel="stylesheet" href="court.css?v=labels1"><link rel="stylesheet" href="side.css?v=visual1"><link rel="stylesheet" href="bag.css?v=polish1"><link rel="stylesheet" href="life.css?v=polish1"><link rel="stylesheet" href="exchange.css?v=17"><link rel="stylesheet" href="modules/combat/skin.css?v=polish1"><link rel="stylesheet" href="modules/ui/components.css?v=lobby18"><link rel="stylesheet" href="modules/ui/mentor.css?v=1"><link rel="stylesheet" href="modules/ui/theme.css"><link rel="stylesheet" href="shop-book.css?v=polish1"><link rel="stylesheet" href="forge.css?v=1"><link rel="stylesheet" href="modules/combat/effects.css?v=1"><link rel="stylesheet" href="modules/ui/interface2.css?v=interface2"></head>
 <body>
 <script>
   // Проверяем, есть ли объект Telegram (только если мы внутри бота)
@@ -92,9 +92,9 @@
 </script>
 <dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button aria-label="Закрыть" class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
 <header id="crown"><strong>♜ Когда есть время</strong><span id="matchTitle"></span><div id="folio"></div><time id="clock"></time><button aria-label="Настройки" onclick="document.getElementById('prefs').showModal()"><span class="prefsText">⚙ Настройки</span></button><button id="leave">Выход</button></header>
-<dialog id="prefs"><h3>Настройки игры</h3><label>Эффекты боя <select id="fxMode"><option value="min">Минимальные</option><option value="normal" selected>Стандартные</option><option value="max">Максимальные</option></select></label><label><input id="beep15" type="checkbox"> Сигнал за 5 секунд до пропуска</label><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Вид арены на ПК <select id="arenaLobbyView"><option value="lobby">Список заявок</option><option value="panorama">Панорама</option></select></label><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><label for="cityLabelSize">Размер названий зданий <input id="cityLabelSize" type="range" min="70" max="120" step="5" value="80"><output id="cityLabelPercent">80%</output></label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p><form method="dialog"><button>Готово</button></form></dialog>
+<dialog id="prefs"><h3>Настройки игры</h3><div class="prefsGrid"><fieldset><legend>Интерфейс и бой</legend><label>Эффекты боя <select id="fxMode"><option value="min">Минимальные</option><option value="normal" selected>Стандартные</option><option value="max">Максимальные</option></select></label><label><input id="beep15" type="checkbox"> Сигнал за 5 секунд до пропуска</label><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Вид арены на ПК <select id="arenaLobbyView"><option value="lobby">Список заявок</option><option value="panorama">Панорама</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p></fieldset><fieldset><legend>Город и окружение</legend><div class="prefsMap" aria-hidden="true"></div><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><label for="cityLabelSize">Размер названий зданий <input id="cityLabelSize" type="range" min="70" max="120" step="5" value="80"><output id="cityLabelPercent">80%</output></label></fieldset></div><form method="dialog"><button>Готово</button></form></dialog>
 <dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
-<dialog id="hall"><h3>Ратуша</h3><p>Городские вести · тестовый мир</p><div id="news"></div><form method="dialog"><button onclick="switchTab('online')">Все игроки</button> <button>Закрыть</button></form></dialog>
+
 <div class="tabs"><button class="tab" data-tab="city"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 21V4h3v3h3V4h2v6h4V4h2v3h3V4h3v17h-7v-5a3 3 0 0 0-6 0v5Z"/></svg>Город</button><button class="tab" data-tab="home"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3 12 1l9 2v8q0 7-9 12-9-5-9-12Zm9 2-1.6 4-4.4.4 3.4 3-1 4.4 3.6-2.4 3.6 2.4-1-4.4 3.4-3-4.4-.4Z"/></svg>Персонаж</button><button class="tab" data-tab="bag"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 5a4 4 0 0 1 8 0h1q4 0 4 5v10q0 2-2 2H5q-2 0-2-2V10q0-5 4-5Zm2 0h4a2 2 0 0 0-4 0ZM5 9v2l6 2v2h2v-2l6-2V9l-7 2Z"/></svg>Рюкзак</button></div>
 <nav id="arenaModes" aria-label="Виды боёв"></nav><button id="mentorMobile" hidden onclick="openMentor()"></button><dialog id="mentorDialog" aria-label="Старый странник"></dialog>
 <aside id="rail"><button id="railClose">Закрыть</button><section id="mentorGuide" hidden aria-label="Подсказки наставника"></section>
@@ -110,19 +110,13 @@
 </div></div><nav id="cityShortcuts" aria-label="Быстрые переходы по городу">
 <button onclick="document.querySelector('#square .arena').click()">Арена</button><button onclick="document.querySelector('#square .palace').click()">Замок</button><button onclick="document.getElementById('council').click()">Ратуша</button>
 <button onclick="document.querySelector('#square .smith').click()">Кузница</button><button onclick="document.querySelector('#square .bazaar').click()">Торговые ряды</button><button onclick="document.getElementById('gates').click()">Ворота</button>
-</nav><button id="cityIntroHint" hidden onclick="openMentor()"></button></div><div id="home" class="panel">
-    <h2>Паспорт игрока</h2><div id="portrait"></div>
-    <div id="dossier"><div id="homeInfo"></div><div id="resetSection"></div><div id="workshopSection"></div></div>
-    <div id="dailyRewardSection"></div>
-    <div id="pointsSection"></div>
-    <div id="workSection"></div>
-    <div id="combatStatsSection"></div>
-    <div id="potionSection"></div>
-
-    <div id="healSection"></div>
-    <div id="fatigueSection"></div>
-
-    <div class="action-buttons" id="homeButtons"></div>
+</nav><section id="cityJourney" hidden aria-label="Поручение наставника"><img src="mentor.webp" alt=""><button id="cityIntroHint" onclick="openMentor()"></button><b id="cityJourneyNext"></b><button id="cityJourneyGo" onclick="mentorAction()">Продолжить</button><button id="cityJourneyPause" onclick="pauseMentor()">Свернуть</button></section></div>
+<div id="hall" class="panel hidden"><h2>Ратуша</h2><header class="viewBanner hallBanner"><div class="viewArt"></div><div><h3>Городские вести</h3><p>Добро пожаловать, жители и гости города.</p></div></header><div class="hallDesk"><section class="viewCard"><h3>Последние вести</h3><div id="news"></div></section><section class="viewCard"><h3>Городская сводка</h3><strong id="hallPopulation"></strong><p>Тестовый мир · присутствие имитируется</p><button onclick="switchTab('online')">Все жители</button><button onclick="switchTab('leaderboard')">Рейтинг арены</button><button onclick="switchTab('city')">В город</button></section></div></div>
+<div id="home" class="panel">
+    <h2>Паспорт персонажа</h2>
+    <div id="homePortraitColumn" class="passportColumn"><div id="portrait"></div><section id="aboutMe"></section><section id="honours"></section></div>
+    <div id="homeStatsColumn" class="passportColumn"><div id="dossier"><div id="homeInfo"></div><div id="resetSection"></div></div><div id="pointsSection"></div><div id="combatStatsSection"></div></div>
+    <div id="homeTasksColumn" class="passportColumn"><h3>Дела героя</h3><div id="dailyRewardSection"></div><div id="workSection"></div><div id="workshopSection"></div><div id="potionSection"></div><div id="healSection"></div><div id="fatigueSection"></div><div class="action-buttons" id="homeButtons"></div></div>
   </div>
 
   <div id="fight" class="panel hidden">
@@ -294,18 +288,15 @@
     <button aria-label="Закрыть" class="modal-close" onclick="closeHistoryForce()">&times;</button>
     <h3>📜 История боёв</h3>
     <p style="color:#725333;font-size:12px;text-align:center;margin:0 0 10px;">Последние 50 боёв. Нажми на бой, чтобы раскрыть подробности.</p>
-    <div id="historyContent"></div>
+    <div class="historyWorkspace"><section><div id="historyFilters" aria-label="Фильтр истории боёв"><button onclick="showHistory('all')" data-history="all">Все</button><button onclick="showHistory('win')" data-history="win">Победы</button><button onclick="showHistory('loss')" data-history="loss">Поражения</button><button onclick="showHistory('draw')" data-history="draw">Ничьи</button></div><div id="historyContent"></div></section><section class="historyExperience"><h4>Опыт и награды</h4><div id="historyXpContent"></div></section></div>
   </div>
 </div>
 <div id="createOverlay" class="modal-overlay hidden" onclick="closeCreateModal(event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <button aria-label="Закрыть" class="modal-close" onclick="closeCreateModalForce()">&times;</button>
     <div class="brand">Когда есть время</div><h3>Создание бойца</h3>
-    <button id="sample" onclick="sampleHero()">Играть за Ладу · 5 уровень</button>
-    <p style="color:#205678;font-size:13px;margin-bottom:12px;">Отдельное тестовое сохранение</p>
-    <p class="or">или создай своего бойца</p><p>Имя: <input type="text" id="nameInput" maxlength="16"></p>
-    <p>Пол: <select id="genderInput" onchange="renderCreateAvatars()"><option value="М">Мужской</option><option value="Ж">Женский</option></select></p>
-    <p>Возраст: <input type="number" id="ageInput" min="14" max="99" value="25" style="width:80px;"></p>
+    <p class="createHelp">Выбери внешность и распредели характеристики героя.</p>
+    <div class="createFields"><label>Имя <input type="text" id="nameInput" maxlength="16"></label><label>Пол <select id="genderInput" onchange="renderCreateAvatars()"><option value="М">Мужской</option><option value="Ж">Женский</option></select></label><label>Возраст <input type="number" id="ageInput" min="14" max="99" value="25"></label></div>
     <p>Аватар:</p>
     <div id="avatarBlock" style="display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap;"></div>
     <p>Осталось очков: <b id="pointsLeft">12</b></p>
@@ -314,13 +305,14 @@
       <button id="createBtn">Создать</button>
       <button onclick="closeCreateModalForce()" style="margin-left:8px;">Отмена</button>
     </p>
+    <div class="sampleChoice"><button id="sample" onclick="sampleHero()">Играть за Ладу · 5 уровень</button><small>Отдельное тестовое сохранение</small></div>
   </div>
 </div>
 
 <script src="data/items.js?v=econ2"></script>
 <script src="data/balance.js?v=daily1"></script>
-<button id="warning15"></button><script src="arena.js?v=lobby18"></script><script src="modules/ui/components.js?v=lobby18"></script><script src="modules/combat/exchanges.js?v=daily1"></script>
-<script src="modules/core.js?v=lobby18"></script>
+<button id="warning15"></button><script src="arena.js?v=lobby18"></script><script src="modules/ui/components.js?v=interface2"></script><script src="modules/combat/exchanges.js?v=daily1"></script>
+<script src="modules/core.js?v=interface2"></script>
 <script src="modules/combat/skills.js?v=bot6"></script>
 <script src="modules/bots/personality.js?v=bot7"></script>
 <script src="modules/bots/memory.js?v=bot6"></script>
@@ -329,23 +321,23 @@
 <script src="modules/combat/abilities.js?v=daily1"></script>
 <script src="modules/progress.js?v=daily1"></script>
 <script src="modules/combat/clock.js?v=daily1"></script>
-<script src="modules/profile.js?v=mentor1"></script>
+<script src="modules/profile.js?v=interface2"></script>
 <script src="modules/equipment.js?v=bb10"></script>
 <script src="modules/bots/power.js?v=1"></script>
 <script src="modules/bots/generator.js?v=bot4"></script>
 <script src="modules/bots/matchmaking.js?v=bot5"></script>
-<script src="modules/combat/view.js?v=bb10"></script>
+<script src="modules/combat/view.js?v=interface2"></script>
 <script src="modules/home.js?v=polish1"></script>
 <script src="modules/forge.js?v=cityintro1"></script>
-<script src="modules/quests.js?v=mentor1"></script>
-<script src="modules/shop.js?v=polish1"></script>
-<script src="modules/inventory.js?v=bb10"></script>
+<script src="modules/quests.js?v=interface2"></script>
+<script src="modules/shop.js?v=interface2"></script>
+<script src="modules/inventory.js?v=interface2"></script>
 <script src="modules/combat/opponents.js?v=mob1"></script>
 <script src="modules/combat/match.js?v=xp1"></script>
 <script src="modules/combat/damage.js?v=daily1"></script>
 <script src="modules/combat/results.js?v=daily1"></script>
-<script src="modules/ranking.js?v=bb10"></script>
-<script src="modules/community.js?v=bb10"></script>
+<script src="modules/ranking.js?v=interface2"></script>
+<script src="modules/community.js?v=interface2"></script>
 <script src="modules/chat.js?v=bb10"></script>
 <!-- Плавающая кнопка чата -->
 <div id="chatFloatingBtn" class="chat-floating-btn" role="button" aria-label="Чат" onclick="toggleChatWindow()">
@@ -411,4 +403,4 @@
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="town.js?v=labels1"></script><script src="side.js?v=polish1"></script><script src="life.js?v=cityintro1"></script><script src="modules/combat/effects.js?v=bb10"></script></body></html>
+<script src="town.js?v=interface2"></script><script src="side.js?v=interface2"></script><script src="life.js?v=interface2"></script><script src="modules/combat/effects.js?v=interface2"></script></body></html>

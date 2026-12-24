@@ -39,12 +39,18 @@ resizeLabels();
 function tick(){id('clock').textContent=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}
 tick();setInterval(tick,10000);
 id('leave').onclick=()=>{if(enemy){switchTab('fight');alert('Сначала заверши бой.');return}if(player){save();id('pause').showModal()}};
-id('council').onclick=()=>{
- const news=chatLoad().filter(m=>m.channel==='system').slice(-5);
- id('news').textContent=news.map(m=>m.text).join('\n')||'Пока новых объявлений нет.';
- id('hall').showModal();
- advanceCityIntro('hall');
+window.renderHall=()=>{
+ const articles=chatLoad().filter(m=>m.channel==='system').slice(-5).reverse(), box=id('news');
+ box.replaceChildren();
+ for(const m of articles){
+  const card=document.createElement('article'), date=document.createElement('time'), content=document.createElement('p');
+  if(m.ts)date.textContent=new Date(m.ts).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  content.textContent=m.text;card.append(date,content);box.append(card);
+ }
+ if(!articles.length)box.textContent='Пока новых объявлений нет.';
+ id('hallPopulation').textContent=(loadOnlineList()?.list?.length||0)+' жителей в городе';
 };
+id('council').onclick=()=>switchTab('hall');
 const icons={'🏟':1,'🏢':15,'🤖':5,'🏆':13,'🔧':3,'🥊':9,'💍':12,'🏃':8,'💎':13,'📅':15,'🎉':13,'💔':14,'💥':2,'😵':5,'🎯':0,'🔰':4,'🗺':15,'🪓':2,'🪖':5,'🪢':7,'👢':8,'🦿':11,'👂':13,'📿':13,'💼':7,'👩':5,'👨':5,'⚔':1,'🗡':0,'💀':2,'💨':8,'🌀':9,'👤':5,'🛡':4,'🔨':3,'💚':14,'🏰':5,'🌲':8,'🕳':0,'👻':13,'👑':12,'🏫':15,'🔒':7,'🟢':12,'🎁':13,'🧪':14,'📜':15,'💰':12,'🔥':3,'🎒':7,'✨':13};
 const drawings={
  '🔒':'<path d="M6 11V7a6 6 0 0 1 12 0v4h-3V7a3 3 0 0 0-6 0v4Z"/><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M12 14v5" stroke-width="3"/>',

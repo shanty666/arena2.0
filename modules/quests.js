@@ -74,7 +74,7 @@ function mentorAction(){
 function pauseMentor(){
   if(!player)return;
   document.getElementById("mentorDialog")?.close?.();
-  player.mentorCollapsed=true;save();renderMentorGuide();
+  player.mentorCollapsed=true;save();renderCityIntroHint();renderMentorGuide();
 }
 function mentorText(route,step){
   return step===route.length?"Теперь ты знаешь наш город. Пусть он станет твоим домом!":route[step].text;
@@ -83,7 +83,7 @@ function openMentor(){
   if(!mentorAvailable())return;
   const route=cityIntroRoute(),step=cityIntroStep(),n=route.length;
   if(step>n)return;
-  if(player.mentorCollapsed&&step>0){player.mentorCollapsed=false;save();renderMentorGuide();}
+  if(player.mentorCollapsed&&step>0){player.mentorCollapsed=false;save();renderCityIntroHint();renderMentorGuide();}
   const dialog=document.getElementById("mentorDialog");
   if(!dialog)return;
   const greeting=step===0;
@@ -103,8 +103,14 @@ function renderCityIntroHint(){
   const hint=document.getElementById("cityIntroHint");
   if(!hint||!player)return;
   const route=cityIntroRoute(),step=cityIntroStep(),n=route.length;
-  hint.hidden=step>n;
-  hint.textContent="Новый житель · "+Math.min(step,n)+"/"+n+" · "+(route[step]?.name||"Награда");
+  const strip=document.getElementById("cityJourney"),collapsed=!!player.mentorCollapsed;
+  hint.hidden=step>n;strip.hidden=step>n;strip.classList[collapsed?"add":"remove"]("collapsed");
+  hint.textContent="Старый странник · Новый житель "+Math.min(step,n)+"/"+n;
+  document.getElementById("cityJourneyNext").textContent=step===n?"Награда готова":"Следующая остановка: "+(route[step]?.name||"");
+  document.getElementById("cityJourneyGo").textContent=step===0?"Знакомство":step===n?"Забрать награду":"Продолжить";
+  // A new player must see the greeting instead of accepting through the short bar.
+  document.getElementById("cityJourneyGo").onclick=step===0||collapsed?openMentor:mentorAction;
+  document.getElementById("cityJourneyPause").hidden=collapsed;
 }
 function renderMentorGuide(){
   if(!player)return;
@@ -113,7 +119,7 @@ function renderMentorGuide(){
   if(!guide||!mobile)return;
   mobile.hidden=step>n||currentTab==="city";
   mobile.textContent="Наставник · "+(route[step]?.name||"Награда");
-  guide.hidden=!active;
+  guide.hidden=!active||currentTab==="city";
   guide.innerHTML=!active?"":paused?'<button class="mentorResume" onclick="openMentor()">Продолжить знакомство</button>':
     '<header class="mentorRibbon">❧ Старый странник ☙</header><div class="guideIntro"><img src="mentor.webp" alt=""><div><b>Новый житель</b><small>'+step+' / '+n+' · '+(route[step]?.name||"Награда")+'</small></div></div><p>'+mentorText(route,step)+'</p><button class="guideGo" onclick="mentorAction()">'+(step===n?'Забрать награду':'Перейти: '+route[step].name)+'</button><button class="mentorPause" onclick="pauseMentor()">Свернуть подсказку</button>';
   document.querySelectorAll(".mentorHighlight").forEach(el=>el.classList.remove("mentorHighlight"));
@@ -130,7 +136,7 @@ function renderCityIntro(){
   box.hidden=step>n;
   if(box.hidden){box.innerHTML="";return;}
   const next=route[step];
-  box.innerHTML='<article class="quest'+(done?' done':'')+'"><div class="quest-title">Сюжет · Новый житель</div>'+
+  box.innerHTML='<article class="quest'+(done?' done':'')+'"><img class="questMentorArt" src="mentor.webp" alt=""><div class="quest-title">Сюжет · Новый житель</div>'+
     '<p class="quest-desc">'+mentorText(route,step)+'</p>'+
     '<div class="quest-reward">Разовая награда: '+CITY_INTRO_REWARD+' серебра</div>'+
     '<div class="quest-progress-bar" role="progressbar" aria-label="Знакомство с городом" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+step+'"><div class="'+(done?'full':'')+'" style="width:'+Math.floor(step/n*100)+'%"></div></div>'+

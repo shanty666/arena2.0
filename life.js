@@ -36,6 +36,7 @@ function weather(){
  $('square').toggleAttribute('data-newyear',holiday);
  if(holiday&&!previous)requestAnimationFrame(centerPlaza);
  $('square').dataset.time=mode;$('square').dataset.season=time;
+ root.style.setProperty('--city-art','url('+new URL(holiday?'square-newyear.webp':time==='winter'?'square-winter.webp':'square.webp',document.baseURI).href+')');
  root.classList.toggle('still',quiet=still.checked);night=mode!=='day';winter=time==='winter';
  const list=loadOnlineList()?.list||[];
  const count=list.filter((p,i)=>!p.isMe&&(i+Math.floor(Date.now()/60000))%4===0).length;
@@ -91,9 +92,11 @@ window.stage=()=>{
  }
 };
 window.results=h=>{
- const [given,lost]=h.damage;
- pop(h.result==='draw'?'Ничья':h.result==='win'?'Победа':'Поражение','<p>Противник · '+h.enemy+'</p><table><tr><th>'+(['chaos','group'].includes(h.mode)?'Разменов':'Раундов')+'</th><th>Нанесено</th><th>Получено</th></tr><tr><td>'+h.rounds+'</td><td>'+given+'</td><td>'+lost+'</td></tr></table><p>Опыт +'+h.xp+' &nbsp; Монеты +'+h.gold+'</p>'+btn('Ход боя',"document.getElementById('popup').close();showHistory()")+btn('На арену',"document.getElementById('popup').close()"));
- window.battleFx?.result(h.result);
+ const [given,lost]=h.damage, title=h.result==='draw'?'Ничья':h.result==='win'?'Победа':'Поражение';
+ const summary='<section class="resultSummary" data-result="'+h.result+'"><div class="resultArt" style="--resultHero:'+(player.gender==='Ж'?'100%':'0%')+'" aria-hidden="true"></div><article><h2>'+title+'!</h2><p>Противник · '+h.enemy+'</p>'+
+ '<div class="resultRewards"><b>Опыт +'+h.xp+'</b><b>Серебро +'+h.gold+'</b></div><h3>Личный вклад</h3><table class="ui-table"><tr><th>'+(['chaos','group'].includes(h.mode)?'Разменов':'Раундов')+'</th><th>Нанесено</th><th>Получено</th></tr><tr><td>'+h.rounds+'</td><td>'+given+'</td><td>'+lost+'</td></tr></table><p>Результат боя сохранён.</p>'+
+ '<div class="resultActions">'+btn('Ход боя',"document.getElementById('popup').close();showHistory()")+btn('В город',"document.getElementById('popup').close();switchTab('city')")+btn('К боям',"document.getElementById('popup').close()")+'</div></article></section>';
+ pop(title,summary);window.battleFx?.result(h.result);
 };
 function banner(n,label,tip){return '<div class="mural" style="background:'+scene(n)+'"></div><div class="words"><strong>'+label+'</strong><p>'+tip+'</p></div>'}
 window.vendor=()=>{
@@ -129,6 +132,7 @@ function look(eq,sex){
  const n=eq.chest&&eq.shield?2:eq.weapon||eq.chest?1:0;
  return '--kit:'+n+';--sex:'+(sex==='Ж'?1:0)
 }
+window.shopModel=()=>'<span class="shopModel" aria-hidden="true" style="'+look(player.equipment,player.gender)+'"></span>';
 function fitting(eq,sex=player.gender){
  const icons=SLOTS.map(k=>{
   const t=eq[k]&&getTemplate(eq[k].id);
@@ -312,7 +316,7 @@ window.passport=()=>{
 };
 window.publicSelf=()=>publicCard(player);
 window.openVisitor=profile;
-$('dossier').insertAdjacentHTML('afterend','<section id="aboutMe"></section><section id="honours"></section>');
+
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-try]');if(!t)return;
  const d=getTemplate(t.dataset.try);if(!d)return;
@@ -393,5 +397,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('contextmenu',e=>{const t=e.target.closest('[data-nick]');if(t){e.preventDefault();profile(t.dataset.nick)}});
 const sync=()=>{if(!player)return;if(currentTab==='forge')workbench();weather()};
 new MutationObserver(sync).observe($('folio'),{childList:true});
-if(player){passport();vendor();stage();workbench();chatRenderMessages();weather()}
+if(player){passport();vendor();stage();workbench();chatRenderMessages();weather();if(currentTab==='shop')renderShop()}
 })();

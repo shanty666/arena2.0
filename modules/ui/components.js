@@ -1,6 +1,7 @@
 "use strict";
 const ArenaUI=(()=>{
  const id=x=>document.getElementById(x),fight=id('fight');
+ let layoutState='';
  const title=()=>currentLocation==='arena'?({practice:'Тренировка',duel:'Дуэль',fists:'Кулачный бой'}[arena13.mode]||'Поединок'):LOCATIONS.find(l=>l.id===currentLocation)?.name;
  const portraits=['Дикий волк','Кабан-секач','Лесной медведь','Рысь','Одичавший пёс','Пещерный паук','Летучая мышь-вампир','Пещерный тролль','Слепой краб','Скелет-воин','Зомби','Призрак','Костяной маг'];
  function heroes(){
@@ -33,6 +34,8 @@ const ArenaUI=(()=>{
    fight.classList.remove('showLog');delete fight.dataset.ours;
    syncDock();
   }
+  const state=(enemy?'battle':'foyer')+':'+currentLocation+':'+lobby;
+  if(state!==layoutState){layoutState=state;window.placeRail?.();}
  }
  const view=id('arenaLobbyView');
  view.value=localStorage.getItem('arenaView')==='panorama'?'panorama':'lobby';

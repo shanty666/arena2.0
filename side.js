@@ -72,7 +72,7 @@ id('resetBag').onclick=()=>{
  id('wearable').checked=false;bagView='inv';render();
 };
 const listNames={shop:'shopContent',forge:'forgeList',inv:'invList',equip:'equipList'};
-const labels={bag:'Осмотр вещи',city:'Мой герой',home:'Боевые показатели',inv:'Осмотр вещи',shop:'Сравнение',forge:'Улучшение',equip:'Экипировка',quests:'Активные задания',leaderboard:'Мой рейтинг',online:'Поиск игроков',fight:'Журнал боя'};
+const labels={hall:'Городская сводка',bag:'Осмотр вещи',city:'Мой герой',home:'Боевые показатели',inv:'Осмотр вещи',shop:'Сравнение',forge:'Улучшение',equip:'Экипировка',quests:'Активные задания',leaderboard:'Мой рейтинг',online:'Поиск игроков',fight:'Журнал боя'};
 function hero(){
  const max=player.level>=MAX_LEVEL, next=max?player.exp:nextThreshold(),base=XP_TABLE[player.level][player.ap]||0;
  const pct=max?100:Math.max(0,Math.min(100,(player.exp-base)*100/Math.max(1,next-base)));
@@ -141,6 +141,11 @@ function inspect(tab){
  if(t.slot==='shield'&&eq.weapon&&getTemplate(eq.weapon.id).twoHand)h+='<p class="loss">Сними двуручное оружие.</p>';
  if(isWeapon(t))h+='<p>Сравнение для '+(slot==='shield'?'левой':'правой')+' руки. '+weaponNote(t)+'</p>';
  if(tab==='shop')h+='<button id="tryKit" data-try="'+esc(t.id)+'">Примерить</button>'+row('Цена' ,t.price)+row('Монеты',player.money)+row('После покупки',player.money>=t.price?player.money-t.price:'Не хватает '+(t.price-player.money));
+ if(tab==='inv'&&d.index!=null){
+  const idx=Number(d.index),reason=bagBlock(t,slot),left=slot==='shield'&&isWeapon(t);
+  h+=row('Прочность',(inst.dur??getMaxDurability(t))+' / '+getMaxDurability(t))+(reason?'<p class="loss">'+esc(reason)+'</p>':'')+
+    '<div class="compareActions"><button '+(reason?'disabled':'')+' onclick="equipItem('+idx+','+left+',\''+slot+'\')">'+(isWeapon(t)?left?'В левую':'В правую':'Надеть')+'</button><button onclick="sellItem('+idx+')">Продать · '+Math.floor(t.price/2)+'</button></div>';
+ }
  return h+'<small>Выбери другую вещь для сравнения.</small>'
 }
 function key(n){return n.dataset.slot||n.dataset.goods||n.dataset.potion||n.dataset.scroll||n.dataset.index}
@@ -172,6 +177,7 @@ function render(){
  if(t==='online'&&detail.querySelector('input'))return;
  let h=title(labels[t]);
  if(t==='city')h=hero();
+ else if(t==='hall')h=link('online','Все жители')+link('leaderboard','Рейтинг');
  else if(listNames[t]) h+=inspect(t);
  else if(t==='home'){
  const grid=id('combatStatsSection').querySelector('.combat-stats-grid');
@@ -179,7 +185,7 @@ function render(){
  }
  else if(t==='quests')h+=quests()+link('leaderboard','Рейтинг игроков');
  else if(t==='leaderboard')h+=row('Рейтинг',player.pvpRating||0)+row('Победы',player.pvpWins||0)+row('Поражения',player.pvpLosses||0)+title('Активные задания')+quests();
- else if(t==='online')h+='<input id="findPlayer" placeholder="Имя игрока" aria-label="Имя игрока"><p id="found"></p>'+link('leaderboard','Рейтинг');
+ else if(t==='online')h+='<input id="findPlayer" placeholder="Имя игрока" aria-label="Имя игрока"><p id="found"></p><section id="onlinePreview"></section>'+link('leaderboard','Рейтинг');
  detail.innerHTML=h;
  if(t==='online'){
   id('findPlayer').oninput=filter;filter()
@@ -190,17 +196,29 @@ function filter(){
  const term=id('findPlayer').value.toLowerCase().trim();
  let n=0;
  document.querySelectorAll('#onlineList .online-row').forEach(x=>{const ok=x.querySelector('.online-name').textContent.toLowerCase().includes(term);x.style.display=ok?'':'none';if(ok)n++});
- id('found').textContent='Найдено игроков · '+n
+ id('found').textContent='Найдено игроков · '+n;
+ const visible=[...document.querySelectorAll('#onlineList .online-row')].filter(el=>el.style.display!=='none');
+ const pick=visible.find(el=>el.dataset.nick===selected.online)||visible.find(el=>!el.classList.contains('me'))||visible[0];
+ renderOnlinePreview(pick?.dataset.nick);
+}
+function renderOnlinePreview(name){
+ const panel=id('onlinePreview');if(!panel)return;
+ const p=loadOnlineList()?.list?.find(x=>x.name===name);
+ if(!p){panel.replaceChildren();return;}
+ selected.online=p.name;
+ const avatar=p.isMe?getPlayerAvatar():getBotAvatar(p.name,p.gender);
+ panel.innerHTML='<div class="residentPortrait">'+portrait(avatar)+'</div><strong>'+esc(p.name)+' ['+p.level+']</strong><p>Публичная информация · тестовый мир</p><p>Чужие скрытые характеристики не отображаются.</p><button data-nick="'+esc(p.name)+'">Паспорт</button>';
 }
 window.placeRail=function(){
  rail.classList.remove('opened');
  const t=currentTab, wide=desktop.matches;
  game.dataset.view=t;
  id('railOpen').textContent=labels[t]||'Сводка';
- if(wide&&['city','fight'].includes(t))rail.append(online);
+ const lobby=wide&&t==='fight'&&!enemy&&currentLocation==='arena';
+ if(lobby){if(online.parentNode!==rail)rail.append(online)}
  else if(online.parentNode!==split)split.append(online);
- if(wide&&t==='fight'){rail.prepend(heading,filters,log);log.scrollTop=log.scrollHeight}
- else if(log.parentNode===rail)anchor.after(heading,filters,log);
+ if(lobby){if(log.parentNode!==rail){rail.prepend(heading,filters,log);log.scrollTop=log.scrollHeight}}
+ else if(log.parentNode===rail){anchor.after(heading,filters,log);log.scrollTop=log.scrollHeight}
  if(t==='leaderboard'&&player)renderQuests();
  queueMicrotask(render)
 };
@@ -229,6 +247,7 @@ function choose(e){
  render()
 }
 game.addEventListener('click',choose);
+game.addEventListener('click',e=>{if(currentTab==='online'){const row=e.target.closest('.online-row[data-nick]');if(row)renderOnlinePreview(row.dataset.nick)}});
 game.addEventListener('keydown',e=>{if(e.key==='Enter')choose(e);if(e.key==='Escape')rail.classList.remove('opened')});
 id('railOpen').onclick=()=>rail.classList.toggle('opened');
 id('railClose').onclick=()=>rail.classList.remove('opened');

@@ -28,6 +28,8 @@
 - `modules/inventory.js`, `modules/equipment.js`, `modules/shop.js`, `modules/quests.js`, `modules/chat.js` — соответствующие разделы.
 - Сохранение основной игры — `book_classic_save` в localStorage. Архив `archive/legacy/` использует отдельное сохранение `arena_save`.
 
+- Интерфейс 2.0 — `modules/ui/interface2.css` (единство цвета, компоновка и адаптация), `index.html` (структура); профильные функции по строкам выше. Ратуша — `town.js` + `modules/profile.js`; локации — `modules/combat/view.js`; история и XP — `modules/profile.js`.
+
 - Рост — modules/progress.js. Город — town.js. Эффекты — modules/combat/effects.js.
 - Проверки боя — combat.test.cjs, баланса — balance.test.cjs, симуляции — simulate.cjs.
 - [Подробности по модулям](modules/README.md)

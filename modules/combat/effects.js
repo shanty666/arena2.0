@@ -96,8 +96,8 @@ function result(outcome){
  if(outcome==='win')seal.innerHTML=wreath();
  else if(outcome==='loss'||outcome==='lose')seal.innerHTML=portrait(getPlayerAvatar());
  else seal.remove();
- const level=get('levelMoment');
- if(level)pop.insertBefore(level,pop.querySelector('table'));
+ const level=get('levelMoment'),table=pop.querySelector('table');
+ if(level&&table)table.before(level);
 }
 function level(n){
  get('levelMoment')?.remove();

@@ -34,7 +34,11 @@ function renderLeaderboard() {
       "</div>" +
     "</div>";
   });
-  document.getElementById("leaderboardList").innerHTML = html;
+  const leaders=all.slice(0,3).map((p,i)=>{
+    const avatar=p.isMe?getPlayerAvatar():getBotAvatar(p.name,typeof ENEMY_GENDERS!=="undefined"?ENEMY_GENDERS[p.name]:undefined);
+    return '<article class="podiumCard">'+portrait(avatar)+'<div><small>Место '+(i+1)+'</small><h3 data-nick="'+esc(p.name)+'">'+esc(p.name)+' ['+p.level+']</h3><b>'+p.pvpWins+' побед · рейтинг '+p.pvpRating.toLocaleString('ru')+'</b><button data-nick="'+esc(p.name)+'">Паспорт</button></div></article>';
+  }).join('');
+  document.getElementById("leaderboardList").innerHTML = '<div class="podium">'+leaders+'</div><h3>Таблица бойцов</h3>'+html;
 }
 /* === ОНЛАЙН-СПИСОК === */
 var ONLINE_STORAGE_KEY = "book_classic_online";
