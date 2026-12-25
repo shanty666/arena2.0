@@ -28,27 +28,28 @@ function calcEquipBonusFromMap(equipMap) {
     var mult = isWeapon(item) ? getInstUpgMult(inst) : getInstCraftMult(inst);
     const factor=half&&s==="shield"?.5:1;
     var bon = item.bonus;
+    const scale = n => n * (isWeapon(item) && n < 0 ? 1 : mult);
     if(item.ranges){
       ranges.push(item.ranges);
       for(const [zone,[lo,hi]] of Object.entries(item.ranges)) b.zoneArmor[zone]+=(lo+hi)/2;
     }
     if (bon) {
-      if (bon.str) b.str += factor * Math.round(bon.str * mult);
-      if (bon.agi) b.agi += factor * Math.round(bon.agi * mult);
-      if (bon.intu) b.intu += factor * Math.round(bon.intu * mult);
-      if (bon.end) b.end += factor * Math.round(bon.end * mult);
-      if (bon.crit) b.crit += factor * bon.crit * mult;
-      if (bon.critDmg) b.critDmg += factor * bon.critDmg * mult;
-      if (bon.dodge) b.dodge += factor * bon.dodge * mult;
-      if (bon.counter) b.counter += factor * bon.counter * mult;
-      if (bon.block) b.block += factor * bon.block * mult;
-      if (bon.antiCrit) b.antiCrit += factor * bon.antiCrit * mult;
-      if (bon.antiDodge) b.antiDodge += factor * bon.antiDodge * mult;
-      if (bon.hpFlat) b.hpFlat += factor * Math.round(bon.hpFlat * mult);
-      if (bon.dmgBonus) b.dmgBonus += factor * Math.round(bon.dmgBonus * mult);
-      if (bon.armorPierce) b.armorPierce += factor * bon.armorPierce * mult;
-      if (bon.parry) b.parry += factor * bon.parry * mult;
-      if (bon.dmgReduction) b.dmgReduction += factor * Math.round(bon.dmgReduction * mult);
+      if (bon.str) b.str += factor * Math.round(scale(bon.str));
+      if (bon.agi) b.agi += factor * Math.round(scale(bon.agi));
+      if (bon.intu) b.intu += factor * Math.round(scale(bon.intu));
+      if (bon.end) b.end += factor * Math.round(scale(bon.end));
+      if (bon.crit) b.crit += factor * scale(bon.crit);
+      if (bon.critDmg) b.critDmg += factor * scale(bon.critDmg);
+      if (bon.dodge) b.dodge += factor * scale(bon.dodge);
+      if (bon.counter) b.counter += factor * scale(bon.counter);
+      if (bon.block) b.block += factor * scale(bon.block);
+      if (bon.antiCrit) b.antiCrit += factor * scale(bon.antiCrit);
+      if (bon.antiDodge) b.antiDodge += factor * scale(bon.antiDodge);
+      if (bon.hpFlat) b.hpFlat += factor * Math.round(scale(bon.hpFlat));
+      if (bon.dmgBonus) b.dmgBonus += factor * Math.round(scale(bon.dmgBonus));
+      if (bon.armorPierce) b.armorPierce += factor * scale(bon.armorPierce);
+      if (bon.parry) b.parry += factor * scale(bon.parry);
+      if (bon.dmgReduction) b.dmgReduction += factor * Math.round(scale(bon.dmgReduction));
     }
     if (item.zoneArmor) {
       for (var z in item.zoneArmor) {
@@ -86,7 +87,7 @@ function getFullCombatStats() {
   var dmgMax = wr.max + weaponPower(player, eb) + eb.dmgBonus;
   var crit = Number(critRates[0]);
   var critMult = Math.min(3.0, 1.5 + effIntu * 0.02 + eb.critDmg);
-  var dodge = Math.min(45, effAgi * 0.3 + eb.dodge / 10);
+  var dodge = Math.max(0, Math.min(45, effAgi * 0.3 + eb.dodge / 10));
   var counter = Math.min(25, effAgi * 0.3 + (types.includes("knives") ? 5 : 0) + Math.floor(eb.counter / 3));
   var block = 100 * (1 - critThroughBlock(eb));
   var antiCrit = Math.min(40, eb.antiCrit / 10);

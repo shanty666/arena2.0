@@ -47,7 +47,7 @@ function renderHome() {
     "<span class='cs-label'>🛡 Блок крита:</span><span class='cs-val'>" + cs.block.toFixed(1) + "%</span>" +
     "<span class='cs-label'>🔰 Анти-крит:</span><span class='cs-val'>" + cs.antiCrit.toFixed(1) + "%</span>" +
     "<span class='cs-label'>🎯 Анти-уворот:</span><span class='cs-val'>" + cs.antiDodge.toFixed(1) + "%</span>" +
-    "<span class='cs-label'>🗡️ Пробитие брони:</span><span class='cs-val' style='color:#904311'>" + cs.armorPierce + "%</span>" +
+    "<span class='cs-label'>🗡️ Пробитие блока:</span><span class='cs-val' style='color:#904311'>" + cs.armorPierce + "%</span>" +
     "<span class='cs-label'>🛡 Парирование:</span><span class='cs-val' style='color:#16604d'>" + cs.parry + "%</span>" +
     "<span class='cs-label'>🎯 Бонус урона:</span><span class='cs-val' style='color:#205678'>+" + cs.dmgBonus + "</span>" +
     "<span class='cs-label'>🔰 Снижение урона:</span><span class='cs-val'>−" + cs.dmgReduction + "</span>" +

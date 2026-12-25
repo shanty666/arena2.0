@@ -135,3 +135,33 @@ game.enemy.hp=1;
 game.attackWithHands(hero,game.enemy,['голова','ноги'],[]);
 assert.equal(game.enemy.hp,1-game.scaledHit(12+game.weaponPower(hero,game.getEquipBonus(),'weapon')+game.getEquipBonus().dmgBonus,hero,"weapon",true));
 console.log('OK dual wield, shield swap, upgrade, broken hand, lethal first hit and counter');
+
+// Weapon balance experiment: same statline, no armor, no skill or critical.
+function cleanPair(id,stats){
+  const inst=game.makeItemInstance(id);
+  const p=game.player={...stats,equipment:{weapon:{...inst},shield:{...inst}}};
+  const b=game.getEquipBonus();
+  return game.weaponHands(p).reduce((sum,slot)=>{
+    const range=game.getWeaponRange(p,slot);
+    let total=0;
+    for(let n=range.min;n<=range.max;n++)total+=game.scaledHit(n+game.weaponPower(p,b,slot)+b.dmgBonus,p,slot,true);
+    return sum+total/(range.max-range.min+1);
+  },0);
+}
+const oldDodgePair=cleanPair('w_kinjal_geroya',{str:9,agi:22,intu:22,end:46});
+const newDodgePair=cleanPair('w_zhalo_strannika',{str:9,agi:22,intu:22,end:46});
+assert.ok(newDodgePair>oldDodgePair*1.10,'higher-level dodger pair must improve');
+const axe=game.getTemplate('w_sekira_voenachalnika');
+const unupgraded=game.calcEquipBonusFromMap({weapon:{id:axe.id,dur:1,upg:0}});
+const upgraded=game.calcEquipBonusFromMap({weapon:{id:axe.id,dur:1,upg:3}});
+assert.equal(upgraded.dodge,unupgraded.dodge);
+assert.equal(upgraded.antiCrit,unupgraded.antiCrit);
+assert.ok(upgraded.dmgBonus>unupgraded.dmgBonus);
+for(const [prefix,list] of [['Ветер',[1,2,3,4,5].map(l=>'bb_'+l+'_2_k')],['Сумерки',[1,2,3,4,5].map(l=>'bb_'+l+'_4_k')]]){
+  const avg=list.map(id=>{const t=game.getTemplate(id);return (t.dmgMin+t.dmgMax)/2;});
+  assert.ok(avg.every((n,i)=>i===0||n>avg[i-1]),prefix);
+}
+assert.match(game.bonusText({parry:4,armorPierce:15,antiCrit:-15,crit:55}),/\+4% парирование/);
+assert.match(game.bonusText({parry:4,armorPierce:15,antiCrit:-15,crit:55}),/\+15% пробитие блока/);
+assert.match(game.bonusText({antiCrit:-15,crit:55}),/-1.5% анти-крит/);
+console.log('Weapon progression: pair upgrade, preserved penalties, dagger lines, real modifier labels OK');

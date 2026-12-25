@@ -114,21 +114,19 @@ function showShopProduct(d,cat,page){
 }
 function bonusText(b) {
   if (!b) return "—";
-  var p = [];
-  if (b.str) p.push("+" + b.str + " силы");
-  if (b.agi) p.push("+" + b.agi + " ловк.");
-  if (b.intu) p.push("+" + b.intu + " инту.");
-  if (b.end) p.push("+" + b.end + " вын.");
-  if (b.crit) p.push("+" + (b.crit / 10) + "% крит");
-  if (b.critDmg) p.push("+" + Math.round(b.critDmg * 100) + "% крит.урон");
-  if (b.dodge) p.push("+" + (b.dodge / 10) + "% уворот");
-  if (b.counter) p.push("+" + b.counter + " МФ контрудара");
-  if (b.block) p.push("+" + b.block + "% блок");
-  if (b.antiCrit) p.push("+" + (b.antiCrit / 10) + "% анти-крит");
-  if (b.antiDodge) p.push("+" + (b.antiDodge / 10) + "% анти-уворот");
-  if (b.hpFlat) p.push("+" + b.hpFlat + " HP");
+  const signed=v=>(v>0?"+":"")+Number(v.toFixed(2));
+  const stats={str:"силы",agi:"ловк.",intu:"инту.",end:"вын.",hpFlat:"HP",dmgBonus:"к урону",dmgReduction:"снижение урона"};
+  const rates={crit:"крит",dodge:"уворот",antiCrit:"анти-крит",antiDodge:"анти-уворот"};
+  const direct={block:"блок",armorPierce:"пробитие блока",parry:"парирование"};
+  const p=[];
+  for(const [k,label] of Object.entries(stats))if(b[k])p.push(signed(b[k])+" "+label);
+  for(const [k,label] of Object.entries(rates))if(b[k])p.push(signed(b[k]/10)+"% "+label);
+  for(const [k,label] of Object.entries(direct))if(b[k])p.push(signed(b[k])+"% "+label);
+  if(b.critDmg)p.push(signed(b.critDmg*100)+"% крит.урон");
+  if(b.counter)p.push(signed(b.counter)+" МФ контрудара");
   return p.join(", ");
 }
+
 function reqText(item) {
   if (!item.req) return "";
   var parts = [];

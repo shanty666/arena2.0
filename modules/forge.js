@@ -103,7 +103,7 @@ function renderBench(slot,bench){
 // Compare only the selected item's contributions, using the combat bonus calculator.
 function forgeComparison(inst,after,slot){
  const t=getTemplate(inst.id);
- const names={...STAT_NAMES,hpFlat:'Здоровье',crit:'Крит',critDmg:'Множитель крита',dodge:'Уворот',counter:'Контратака',block:'Блок',antiCrit:'Антикрит',antiDodge:'Антиуворот',parry:'Парирование',armorPierce:'Пробитие',dmgReduction:'Снижение урона',dmgBonus:'Бонус урона',head:'Броня головы',chest:'Броня груди',belly:'Броня живота',belt:'Броня пояса',legs:'Броня ног'};
+ const names={...STAT_NAMES,hpFlat:'Здоровье',crit:'Крит',critDmg:'Множитель крита',dodge:'Уворот',counter:'Контратака',block:'Блок',antiCrit:'Антикрит',antiDodge:'Антиуворот',parry:'Парирование',armorPierce:'Пробитие блока',dmgReduction:'Снижение урона',dmgBonus:'Бонус урона',head:'Броня головы',chest:'Броня груди',belly:'Броня живота',belt:'Броня пояса',legs:'Броня ног'};
  const stats=item=>{
   const {zoneArmor,...rest}=calcEquipBonusFromMap({[slot]:item});
   return {...rest,...zoneArmor};
@@ -114,8 +114,9 @@ function forgeComparison(inst,after,slot){
  let html=isWeapon(t)?row('Урон',damage(inst),damage(after)):'';
  for(const key of Object.keys(before)){
   if(!before[key]&&!next[key])continue;
-  const percent=['crit','critDmg','dodge','counter','block','antiCrit','antiDodge','parry','armorPierce'].includes(key);
-  const format=v=>(v*(key==='critDmg'?100:1)).toLocaleString('ru',{maximumFractionDigits:2})+(percent?'%':'');
+  const tenths=['crit','dodge','antiCrit','antiDodge'].includes(key);
+  const percent=tenths||['critDmg','block','parry','armorPierce'].includes(key);
+  const format=v=>(v*(key==='critDmg'?100:tenths ? 0.1 : 1)).toLocaleString('ru',{maximumFractionDigits:2})+(percent?'%':key==='counter'?' МФ':'');
   html+=row(names[key]||key,format(before[key]),format(next[key]));
  }
  return html;
