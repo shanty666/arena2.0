@@ -82,7 +82,7 @@ function stats(){
  const s=getFullCombatStats();
  return row('Урон',s.damageText)+row('Крит',s.critText+'%')+row('Уворот',fmt(s.dodge)+'%')+row('Парирование',fmt(s.parry)+'%')+row('Зоны блока',maxBlockZones())+row('Макс. здоровье',s.maxHp)+row('Победы',player.wins)+row('Поражения',player.losses);
 }
-const names={...STAT_NAMES,hpFlat:'Здоровье',crit:'Крит',dodge:'Уворот',counter:'Контратака',block:'Блок',antiCrit:'Антикрит',antiDodge:'Антиуворот',critDmg:'Множитель крита',armorPierce:'Пробитие',parry:'Парирование',dmgReduction:'Снижение урона',dmgBonus:'Бонус урона',head:'Броня головы',chest:'Броня груди',belly:'Броня живота',belt:'Броня пояса',legs:'Броня ног'};
+const names={...STAT_NAMES,hpFlat:'Здоровье',crit:'Крит',dodge:'Уворот',counter:'Контратака',block:'Блок',antiCrit:'Антикрит',antiDodge:'Антиуворот',critDmg:'Множитель крита',armorPierce:'Пробитие блока',parry:'Парирование',dmgReduction:'Снижение урона',dmgBonus:'Бонус урона',head:'Броня головы',chest:'Броня груди',belly:'Броня живота',belt:'Броня пояса',legs:'Броня ног'};
 function values(inst,slot){
  const {zoneArmor,...b}=calcEquipBonusFromMap({[slot]:inst});
  const t=inst&&getTemplate(inst.id);
