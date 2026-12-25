@@ -8,7 +8,11 @@
 <script>
 /* Telegram is optional: the local game must start even when its SDK fails. */
 (function () {
-  var connected = false, firstIssue = null;
+  var connected = false, firstIssue = null, telegramRetry = false, telegramUnavailable = false;
+  function showTelegramStatus() {
+    var status = document.getElementById("telegramStatus");
+    if (status) status.hidden = !telegramUnavailable;
+  }
   function showIssue() {
     if (!firstIssue || !document.body || document.getElementById("startupNotice")) return;
     var notice = document.createElement("aside");
@@ -36,7 +40,11 @@
   };
   window.addEventListener("error", function (event) {
     if (event.message) window.reportArenaIssue(event.message, event.filename, event.lineno, event.error);
-    else if (event.target && event.target.tagName === "SCRIPT") window.reportArenaIssue("Не загрузился скрипт", event.target.src);
+    else if (event.target && event.target.tagName === "SCRIPT") {
+      // The optional Telegram SDK has its own retry and diagnostics; local scripts still report errors.
+      if (event.target.id === "telegramSdk" && /^https:\/\/telegram\.org\/js\/telegram-web-app\.js(?:\?|$)/.test(event.target.src)) return;
+      window.reportArenaIssue("Не загрузился скрипт", event.target.src);
+    }
   }, true);
   window.addEventListener("unhandledrejection", function (event) {
     var reason = event.reason;
@@ -45,17 +53,34 @@
   function connectTelegram() {
     var app = window.Telegram && window.Telegram.WebApp;
     if (connected || document.readyState === "loading" || !app) return;
-    connected = true;
+    connected = true; telegramUnavailable = false; showTelegramStatus();
     try { if (typeof app.ready === "function") app.ready(); }
     catch (error) { window.reportArenaIssue("Telegram ready: " + error.message, "", 0, error); }
     try { if (typeof app.expand === "function") app.expand(); }
     catch (error) { window.reportArenaIssue("Telegram expand: " + error.message, "", 0, error); }
   }
   window.arenaTelegramReady = connectTelegram;
-  document.addEventListener("DOMContentLoaded", function () { showIssue(); connectTelegram(); });
+  window.arenaTelegramRetry = function (script) {
+    console.warn("Arena Telegram: SDK did not load", script.src);
+    if (window.Telegram && window.Telegram.WebApp) { connectTelegram(); return; }
+    if (script.src.indexOf("&retry=1") >= 0) {
+      telegramUnavailable = true; showTelegramStatus(); return;
+    }
+    if (telegramRetry) return;
+    telegramRetry = true;
+    setTimeout(function () {
+      if (window.Telegram && window.Telegram.WebApp) { connectTelegram(); return; }
+      var retry = document.createElement("script");
+      retry.id = script.id; retry.async = true; retry.src = script.src + "&retry=1";
+      retry.onload = connectTelegram;
+      retry.onerror = function () { window.arenaTelegramRetry(retry); };
+      script.replaceWith(retry);
+    }, 1500);
+  };
+  document.addEventListener("DOMContentLoaded", function () { showIssue(); showTelegramStatus(); connectTelegram(); });
 })();
 </script>
-<script async crossorigin="anonymous" src="https://telegram.org/js/telegram-web-app.js?v=20261225" onload="arenaTelegramReady()"></script>
+<script id="telegramSdk" async src="https://telegram.org/js/telegram-web-app.js?65" onload="arenaTelegramReady()" onerror="arenaTelegramRetry(this)"></script>
 <style>
 /* --- УМНЫЕ СТИЛИ ДЛЯ ЧАТА --- */
 
@@ -123,7 +148,7 @@
 
 <dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button aria-label="Закрыть" class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
 <header id="crown"><strong>♜ Когда есть время</strong><span id="matchTitle"></span><div id="folio"></div><time id="clock"></time><button aria-label="Настройки" onclick="document.getElementById('prefs').showModal()"><span class="prefsText">⚙ Настройки</span></button><button id="leave">Выход</button></header>
-<dialog id="prefs"><h3>Настройки игры</h3><div class="prefsGrid"><fieldset><legend>Интерфейс и бой</legend><label>Эффекты боя <select id="fxMode"><option value="min">Минимальные</option><option value="normal" selected>Стандартные</option><option value="max">Максимальные</option></select></label><label><input id="beep15" type="checkbox"> Сигнал за 5 секунд до пропуска</label><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Вид арены на ПК <select id="arenaLobbyView"><option value="lobby">Список заявок</option><option value="panorama">Панорама</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p></fieldset><fieldset><legend>Город и окружение</legend><div class="prefsMap" aria-hidden="true"></div><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><label for="cityLabelSize">Размер названий зданий <input id="cityLabelSize" type="range" min="70" max="120" step="5" value="80"><output id="cityLabelPercent">80%</output></label></fieldset></div><form method="dialog"><button>Готово</button></form></dialog>
+<dialog id="prefs"><h3>Настройки игры</h3><div class="prefsGrid"><fieldset><legend>Интерфейс и бой</legend><label>Эффекты боя <select id="fxMode"><option value="min">Минимальные</option><option value="normal" selected>Стандартные</option><option value="max">Максимальные</option></select></label><label><input id="beep15" type="checkbox"> Сигнал за 5 секунд до пропуска</label><label>Яркость всей игры <input id="gameLight" type="range" min="55" max="100" step="1" value="100"><output id="lightValue"></output></label><label class="sizer">Масштаб <select id="scaleUI"><option>80%</option><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select></label><label>Вид арены на ПК <select id="arenaLobbyView"><option value="lobby">Список заявок</option><option value="panorama">Панорама</option></select></label><label><input id="still" type="checkbox"> Отключить анимацию</label><p>Потяни разделитель над чатом для изменения высоты.<br>Двойной щелчок вернёт исходную высоту.</p></fieldset><fieldset><legend>Город и окружение</legend><div class="prefsMap" aria-hidden="true"></div><label>Время суток <select id="skyMode"><option value="auto">По часам</option><option value="day">День</option><option value="sunset">Закат</option><option value="night">Ночь</option></select></label><label>Сезон <select id="season"><option value="auto">По календарю</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option></select></label><label>Подсветка зданий <input id="light" type="range" min="0" max="100" value="55"><output id="brightness"></output></label><label for="cityLabelSize">Размер названий зданий <input id="cityLabelSize" type="range" min="70" max="120" step="5" value="80"><output id="cityLabelPercent">80%</output></label></fieldset></div><p id="telegramStatus" hidden role="status">Связь с Telegram недоступна. Игра продолжает работать, персонаж сохраняется в этом браузере.</p><form method="dialog"><button>Готово</button></form></dialog>
 <dialog id="pause"><h3>До встречи в городе!</h3><p>Персонаж сохранён в этом браузере.</p><form method="dialog"><button>Вернуться в игру</button></form></dialog>
 
 <div class="tabs"><button class="tab" data-tab="city"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 21V4h3v3h3V4h2v6h4V4h2v3h3V4h3v17h-7v-5a3 3 0 0 0-6 0v5Z"/></svg>Город</button><button class="tab" data-tab="home"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3 12 1l9 2v8q0 7-9 12-9-5-9-12Zm9 2-1.6 4-4.4.4 3.4 3-1 4.4 3.6-2.4 3.6 2.4-1-4.4 3.4-3-4.4-.4Z"/></svg>Персонаж</button><button class="tab" data-tab="bag"><svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 5a4 4 0 0 1 8 0h1q4 0 4 5v10q0 2-2 2H5q-2 0-2-2V10q0-5 4-5Zm2 0h4a2 2 0 0 0-4 0ZM5 9v2l6 2v2h2v-2l6-2V9l-7 2Z"/></svg>Рюкзак</button></div>

@@ -2,18 +2,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const html=fs.readFileSync('index.html','utf8');
 const code=html.match(/<script>\s*\/\* Telegram is optional:[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g,'');
 function fixture(app){
- const events={},docEvents={},nodes={},warnings=[];
- const element=()=>({setAttribute(){},appendChild(n){this.child=n}});
+ const events={},docEvents={},nodes={},warnings=[],timers=[],status={hidden:true};
+ const element=tag=>({tagName:tag?.toUpperCase(),setAttribute(){},appendChild(n){this.child=n}});
  const document={
   readyState:'loading',
   createElement:element,
-  getElementById:id=>nodes[id],
+  getElementById:id=>id==="telegramStatus"?status:nodes[id],
   body:{appendChild(n){nodes[n.id]=n}},
   addEventListener:(k,fn)=>docEvents[k]=fn
  };
  const window={Telegram:app?{WebApp:app}:undefined,addEventListener:(k,fn)=>events[k]=fn};
- vm.runInNewContext(code,{document,window,console:{warn:(...args)=>warnings.push(args)}});
- return {window,document,events,nodes,warnings,loaded(){document.readyState='interactive';docEvents.DOMContentLoaded()}};
+ vm.runInNewContext(code,{document,window,setTimeout:fn=>timers.push(fn),console:{warn:(...args)=>warnings.push(args)}});
+ return {window,document,events,nodes,warnings,timers,status,loaded(){document.readyState='interactive';docEvents.DOMContentLoaded()}};
 }
 let ready=0,expanded=0;
 const normal=fixture({ready(){ready++},expand(){expanded++}});
@@ -40,4 +40,23 @@ const missing=fixture();missing.loaded();
 missing.events.error({target:{tagName:'SCRIPT',src:'https://example.test/missing.js'}});
 assert.match(missing.nodes.startupNotice.textContent,/missing.js/);
 assert.ok(html.indexOf('src="modules/core.js?') < html.indexOf('src="arena.js?'));
-console.log('PASS: early/late SDK, initialization order, bridge, opaque vs actionable diagnostics.');
+function failedSdk(f){
+ let retry;
+ const script={id:'telegramSdk',tagName:'SCRIPT',src:'https://telegram.org/js/telegram-web-app.js?65',replaceWith(next){retry=next;}};
+ f.events.error({target:script});f.window.arenaTelegramRetry(script);
+ assert.equal(f.nodes.startupNotice,undefined);assert.equal(f.status.hidden,true);
+ assert.equal(f.timers.length,1);f.timers.shift()();assert.equal(retry.src,script.src+'&retry=1');
+ return retry;
+}
+const restored=fixture();restored.loaded();const retry=failedSdk(restored);
+let recovered=0;restored.window.Telegram={WebApp:{ready(){recovered++},expand(){recovered++}}};
+retry.onload();retry.onload();assert.equal(recovered,2);assert.equal(restored.status.hidden,true);
+assert.equal(restored.nodes.startupNotice,undefined);
+const unavailable=fixture();unavailable.loaded();const final=failedSdk(unavailable);
+unavailable.events.error({target:final});final.onerror();assert.equal(unavailable.status.hidden,false);
+assert.equal(unavailable.nodes.startupNotice,undefined);assert.equal(unavailable.timers.length,0);
+unavailable.events.error({target:{tagName:'SCRIPT',src:'https://example.test/arena.js'}});
+assert.match(unavailable.nodes.startupNotice.textContent,/arena.js/);
+assert.equal(unavailable.warnings.length,3);
+assert.match(html,/<script id="telegramSdk" async src="https:\/\/telegram\.org\/js\/telegram-web-app\.js\?65"/);
+console.log('PASS: early/late SDK, single recovery attempt, permanent failure in settings only, local errors preserved, initialization order.');
