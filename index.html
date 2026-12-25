@@ -118,7 +118,7 @@
 #startupNotice[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="book.css?v=telegram1"><link rel="stylesheet" href="wide.css?v=telegram1">
-<link rel="stylesheet" href="classic.css?v=telegram1"><link rel="stylesheet" href="town.css?v=telegram1"><link rel="stylesheet" href="court.css?v=telegram1"><link rel="stylesheet" href="side.css?v=telegram1"><link rel="stylesheet" href="bag.css?v=telegram1"><link rel="stylesheet" href="life.css?v=telegram1"><link rel="stylesheet" href="exchange.css?v=telegram1"><link rel="stylesheet" href="modules/combat/skin.css?v=telegram1"><link rel="stylesheet" href="modules/ui/components.css?v=telegram1"><link rel="stylesheet" href="modules/ui/mentor.css?v=telegram1"><link rel="stylesheet" href="modules/ui/theme.css?v=telegram1"><link rel="stylesheet" href="shop-book.css?v=telegram1"><link rel="stylesheet" href="forge.css?v=telegram1"><link rel="stylesheet" href="modules/combat/effects.css?v=telegram1"><link rel="stylesheet" href="modules/ui/interface2.css?v=questnav1"><link rel="stylesheet" href="modules/ui/living-city.css?v=telegram1"><link rel="stylesheet" href="modules/ui/housing.css?v=telegram1"></head>
+<link rel="stylesheet" href="classic.css?v=telegram1"><link rel="stylesheet" href="town.css?v=telegram1"><link rel="stylesheet" href="court.css?v=telegram1"><link rel="stylesheet" href="side.css?v=rail1"><link rel="stylesheet" href="bag.css?v=telegram1"><link rel="stylesheet" href="life.css?v=telegram1"><link rel="stylesheet" href="exchange.css?v=telegram1"><link rel="stylesheet" href="modules/combat/skin.css?v=telegram1"><link rel="stylesheet" href="modules/ui/components.css?v=telegram1"><link rel="stylesheet" href="modules/ui/mentor.css?v=telegram1"><link rel="stylesheet" href="modules/ui/theme.css?v=telegram1"><link rel="stylesheet" href="shop-book.css?v=telegram1"><link rel="stylesheet" href="forge.css?v=telegram1"><link rel="stylesheet" href="modules/combat/effects.css?v=telegram1"><link rel="stylesheet" href="modules/ui/interface2.css?v=questnav1"><link rel="stylesheet" href="modules/ui/living-city.css?v=telegram1"><link rel="stylesheet" href="modules/ui/housing.css?v=telegram1"></head>
 <body>
 
 <dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button aria-label="Закрыть" class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
@@ -131,7 +131,7 @@
 <aside id="rail"><button id="railClose">Закрыть</button><section id="mentorGuide" hidden aria-label="Подсказки наставника"></section>
 <section id="arenaLobbyHero" aria-label="Ваш персонаж">
   <header>Ваш персонаж</header><div class="lobbyPortrait"><div class="lobbyIdentity"><b id="lobbyHeroName"></b><div class="lobbyHP"><i id="lobbyHpFill"></i><span id="lobbyHpText"></span></div></div><div id="lobbyFigure"></div></div><footer>Ожидание боя</footer>
-</section><section id="detail"></section></aside><button id="railOpen">Сводка</button><div id="city" class="panel hidden"><div id="districtLayout">
+</section><section id="detail"></section></aside><button id="railOpen" hidden></button><div id="city" class="panel hidden"><div id="districtLayout">
 <section id="districtMap" aria-label="Городская карта"><h2 id="districtName">Центральная площадь</h2><div id="pan"><div id="square" data-district="plaza"><canvas id="weather"></canvas>
 <button class="house arena" data-district="plaza" onclick="switchTab('fight')"><span>Арена <small id="arenaN"></small></span></button>
 <button class="house palace" data-district="plaza" onclick="switchTab('quests')"><span>Замок</span></button>
@@ -454,4 +454,4 @@
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="modules/living-city.js?v=telegram1"></script><script src="town.js?v=telegram1"></script><script src="side.js?v=telegram1"></script><script src="life.js?v=avatars2"></script><script src="modules/combat/effects.js?v=avatars2"></script></body></html>
+<script src="modules/living-city.js?v=telegram1"></script><script src="town.js?v=telegram1"></script><script src="side.js?v=rail1"></script><script src="life.js?v=avatars2"></script><script src="modules/combat/effects.js?v=avatars2"></script></body></html>

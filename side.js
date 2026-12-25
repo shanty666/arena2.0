@@ -174,6 +174,7 @@ function render(){
  if(!player)return;
  const t=currentTab==='bag'?refreshBag():currentTab;
  if(t==='fight'||t==='shop')return;
+ if(!labels[t]){detail.replaceChildren();return;}
  if(t==='online'&&detail.querySelector('input'))return;
  let h=title(labels[t]);
  if(t==='city')h=hero();
@@ -213,7 +214,8 @@ window.placeRail=function(){
  rail.classList.remove('opened');
  const t=currentTab, wide=desktop.matches;
  game.dataset.view=t;
- id('railOpen').textContent=labels[t]||'Сводка';
+ id('railOpen').hidden=!labels[t];
+ id('railOpen').textContent=labels[t]||'';
  const lobby=wide&&t==='fight'&&!enemy&&currentLocation==='arena';
  if(lobby){if(online.parentNode!==rail)rail.append(online)}
  else if(online.parentNode!==split)split.append(online);

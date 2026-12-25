@@ -59,7 +59,7 @@ body #game[data-view]{display:grid!important;grid-template-columns: minmax(0,4fr
 #game #shopContent,#game #forgeList,#game #equipList,#game #invList{min-width:0}
 }
 @media(max-width:1099px){
-#game:not([data-view=fight]) #railOpen{display:block;width:100%;margin-bottom:5px}
+#game:not([data-view=fight]) #railOpen:not([hidden]){display:block;width:100%;margin-bottom:5px}
 #game[data-view] #rail.opened{display:block;position:fixed;inset:10% 5% auto auto;z-index:2000;width:min(90%,340px);max-height:76vh;box-shadow:0 5px 25px #3219}
 #railClose{display:block}
 }
