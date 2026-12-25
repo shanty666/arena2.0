@@ -186,6 +186,42 @@ function updateQuestBadge() {
   var badge = document.getElementById("questBadge");
   if (count > 0) { badge.textContent = count; badge.classList.remove("hidden"); } else badge.classList.add("hidden");
 }
+// Navigation only: never join a fight, buy, collect or claim anything automatically.
+function questDestination(q) {
+  const special={
+    d_team1:"group",d_chaos1:"chaos",d_duel3:"duel",
+    d_forest2:"forest",d_forest3:"forest",d_material1:"forest",d_elite1:"forest",d_caves2:"caves",
+    d_work1:"work",d_heal3:"heal",d_buy1:"shop",d_upgrade1:"forge"
+  };
+  const id=q.type==="locationKills"?q.location:q.type==="buys"?"shop":q.type==="equipped"?"bag":special[q.id]||"group";
+  const label={group:"Групповые бои",chaos:"Хаотичные бои",duel:"Дуэли",forest:"Лес",caves:"Пещеры",graveyard:"Кладбище",work:"Работа",heal:"Целитель",shop:"Торговые ряды",forge:"Кузница",bag:"Рюкзак"}[id];
+  const loc=LOCATIONS.find(l=>l.id===id);
+  return {id,label,location:!!loc,minLevel:Math.max(q.minLevel||0,loc?.minLevel||0,id==="work"?WORK_MIN_LEVEL:id==="duel"?DUEL_MIN_LEVEL:0)};
+}
+function questGoButton(q) {
+  const dest=questDestination(q);
+  if(!dest.label)return "";
+  const locked=player.level<dest.minLevel;
+  return "<button type='button' class='questGo' "+(locked?"disabled":"onclick='goQuest(\""+q.id+"\")'")+" >"+(locked?"С "+dest.minLevel+" ур.: ":"Перейти: ")+dest.label+"</button>";
+}
+function goQuest(id) {
+  if(!player||enemy||arena13.waiting)return;
+  const daily=dailyQuest(id),q=daily||QUEST_TABLE.find(x=>x.id===id);
+  if(!q)return;
+  if(daily?(!player.dailyQuests.includes(id)||player.dailyClaimed.includes(id)||getDailyQuestProgress(q)>=q.target):
+    (player.questsClaimed.includes(id)||getQuestProgress(q)>=q.target))return;
+  const d=questDestination(q);
+  if(!d.label||player.level<d.minLevel)return;
+  if(d.location){arena13.gates();if(d.id!=="forest")switchLocation(d.id);return;}
+  if(["group","duel","chaos"].includes(d.id)){
+    switchTab("fight");document.querySelector('[data-mode="'+d.id+'"]')?.click();return;
+  }
+  if(d.id==="work"||d.id==="heal"){
+    switchTab("home");document.getElementById(d.id+"Section")?.scrollIntoView({block:"start"});return;
+  }
+  switchTab(d.id);
+}
+
 function renderQuests() {
   ensureFields();
   checkDailyReset();
@@ -221,8 +257,11 @@ function renderQuests() {
     var div = document.createElement("div");
     div.className = "quest daily" + (dq.done ? " done" : "");
     var h = "<div class='quest-title'>" + q.name + "</div><div class='quest-desc'>" + q.desc + "</div><div class='quest-reward'>Награда: " + q.rewardMoney + " монет" + (q.rewardPct > 0 ? ", " + q.rewardPct + "% опыта уровня" : "") + "</div><div class='quest-progress-bar'><div class='" + (dq.done ? "full" : "") + "' style='width:" + pct + "%'></div></div><div class='quest-progress-text'>" + c + " / " + q.target + "</div>";
+    h += "<div class='questActions'>";
+    if (!dq.done) h += questGoButton(q);
     if (!dq.done && !player.dailyReplaced && q.key) h += "<button onclick='replaceDailyQuest(\""+q.id+"\")'>Заменить (1 раз в день)</button>";
     if (dq.done) h += "<button onclick='claimDailyQuest(\"" + q.id + "\")' style='margin-top:6px;background:#eed7a9;border-color:#16604d;color:#16604d;'>Забрать награду</button>";
+    h += "</div>";
     div.innerHTML = h;
     dList.appendChild(div);
   });
@@ -253,7 +292,10 @@ function renderQuests() {
       var div = document.createElement("div");
       div.className = "quest" + (done ? " done" : "");
       var h = "<div class='quest-title'>" + q.name + "</div><div class='quest-desc'>" + q.desc + "</div><div class='quest-reward'>Награда: " + q.rewardMoney + " монет" + (q.rewardPct > 0 ? ", " + q.rewardPct + "% опыта уровня" : "") + "</div><div class='quest-progress-bar'><div class='" + (done ? "full" : "") + "' style='width:" + pct + "%'></div></div><div class='quest-progress-text'>" + c.toLocaleString() + " / " + q.target.toLocaleString() + "</div>";
+      h += "<div class='questActions'>";
+      if (!done) h += questGoButton(q);
       if (done) h += "<button onclick='claimQuest(\"" + q.id + "\")' style='margin-top:6px;background:#eed7a9;border-color:#16604d;color:#16604d;'>Забрать награду</button>";
+      h += "</div>";
       div.innerHTML = h;
       list.appendChild(div);
     });
