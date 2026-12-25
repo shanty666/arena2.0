@@ -12,6 +12,11 @@ function getBotAvatar(name,gender){
   return gender==="Ж"?6:8+(name.length%2);
 }
 function gearImage(t){
+  const art=typeof ITEM_ICON_INDEX!=="undefined"&&ITEM_ICON_INDEX.get(t.id);
+  if(art){
+    const {sheet,cols,rows,i}=art;
+    return "<span class='gear' style='background-image:url(assets/items/"+sheet+".webp);background-size:"+(cols*100)+"% "+(rows*100)+"%;background-position:"+(cols>1?i%cols*100/(cols-1):0)+"% "+(rows>1?Math.floor(i/cols)*100/(rows-1):0)+"%'></span>";
+  }
   var n=({knives:0,swords:1,axes:2,clubs:3,shield:4,head:5,chest:6,belt:7,legs:8,wrists:9,bracers:10,greaves:11,ring1:12,ring2:12,earring:13,amulet:13,potion:14,scroll:15,weapon:1})[t.slot==="weapon"&&t.type?t.type:t.slot];
   return "<span class='gear' style='background-position:"+(n%4*100/3)+"% "+(Math.floor(n/4)*100/3)+"%'></span>";
 }

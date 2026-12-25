@@ -26,6 +26,7 @@
 - `modules/combat/` — бой, `arena.js` — заявки и составы, `data/` — предметы и баланс.
 - `modules/ui/` — общие стили и компоненты. `modules/profile.js`, `modules/home.js`, `life.js`, `side.js` — профиль, паспорт и боковая панель.
 - `modules/inventory.js`, `modules/equipment.js`, `modules/shop.js`, `modules/quests.js`, `modules/chat.js` — соответствующие разделы.
+- Индивидуальные иконки экипировки — `data/item-icons.js` (ID → атлас и ячейка), `assets/items/` (15 WebP-атласов), общий `gearImage` в `modules/combat/opponents.js`; проверка `item-icons.test.cjs`. Общие иконки пустых слотов, зелий и свитков остаются в `kit.webp`.
 - Сохранение основной игры — `book_classic_save` в localStorage. Архив `archive/legacy/` использует отдельное сохранение `arena_save`.
 
 - Интерфейс 2.0 — `modules/ui/interface2.css` (единство цвета, компоновка и адаптация), `index.html` (структура); профильные функции по строкам выше. Ратуша — `town.js` + `modules/profile.js`; локации — `modules/combat/view.js`; история и XP — `modules/profile.js`.
