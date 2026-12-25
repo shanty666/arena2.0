@@ -26,6 +26,9 @@
   window.reportArenaIssue = function (message, source, line, error) {
     // No alert/dialog loop on keyboard, viewport or bridge events.
     console.warn("Arena startup:", message, source || "", line || 0, error || "");
+    // WebView can redact native/third-party exceptions to this exact string.
+    // Keep diagnostics, but do not label an opaque, source-less event as a game failure.
+    if (/^Script error\.?$/i.test(String(message).trim()) && !source && !line && !error) return;
     if (firstIssue) return;
     var file = source ? String(source).split("?")[0].split("/").pop() : "";
     firstIssue = String(message).slice(0, 150) + (file ? " · " + file + ":" + (line || 0) : "");
@@ -357,8 +360,9 @@
 <script src="data/items.js?v=telegram1"></script>
 <script src="data/item-icons.js?v=telegram1"></script>
 <script src="data/balance.js?v=telegram1"></script>
-<button id="warning15"></button><script src="arena.js?v=telegram1"></script><script src="modules/ui/components.js?v=avatars2"></script><script src="modules/combat/exchanges.js?v=telegram1"></script>
-<script src="modules/core.js?v=telegram1"></script>
+<button id="warning15"></button>
+<script src="modules/core.js?v=boot2"></script>
+<script src="arena.js?v=boot2"></script><script src="modules/ui/components.js?v=avatars2"></script><script src="modules/combat/exchanges.js?v=telegram1"></script>
 <script src="modules/combat/skills.js?v=telegram1"></script>
 <script src="modules/bots/personality.js?v=telegram1"></script>
 <script src="modules/bots/memory.js?v=telegram1"></script>

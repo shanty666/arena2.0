@@ -144,7 +144,7 @@ const arena13=(()=>{
   }else $('newEnemyBtn').onclick()
  }
  setInterval(()=>{
-  if(!player||enemy||currentTab!=='fight'||currentLocation!=='arena')return;
+  if(typeof player==='undefined'||!player||enemy||currentTab!=='fight'||currentLocation!=='arena')return;
   const now=Date.now();
   if(pending){
    if($('popup').open)return;

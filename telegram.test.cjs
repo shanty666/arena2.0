@@ -30,4 +30,14 @@ failure.nodes.startupNotice.child.onclick();assert.equal(failure.nodes.startupNo
 failure.events.error({message:'Script error.',lineno:0});assert.equal(failure.nodes.startupNotice.hidden,true);
 assert.equal((html.match(/telegram\.org\/js\/telegram-web-app\.js/g)||[]).length,1);
 assert.ok(!fs.readFileSync('modules/core.js','utf8').includes('window.onerror ='));
-console.log('PASS: early/late SDK, one initialization, failed bridge, repeated nonblocking diagnostics.');
+const opaque=fixture();opaque.loaded();
+opaque.events.error({message:'Script error.',lineno:0});
+assert.equal(opaque.warnings.length,1);
+assert.equal(Object.keys(opaque.nodes).length,0);
+opaque.events.error({message:'ReferenceError: game state',filename:'https://example.test/arena.js',lineno:147,error:new Error('game state')});
+assert.match(opaque.nodes.startupNotice.textContent,/arena.js:147/);
+const missing=fixture();missing.loaded();
+missing.events.error({target:{tagName:'SCRIPT',src:'https://example.test/missing.js'}});
+assert.match(missing.nodes.startupNotice.textContent,/missing.js/);
+assert.ok(html.indexOf('src="modules/core.js?') < html.indexOf('src="arena.js?'));
+console.log('PASS: early/late SDK, initialization order, bridge, opaque vs actionable diagnostics.');
