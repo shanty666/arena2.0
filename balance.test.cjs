@@ -408,3 +408,9 @@ console.log("Daily quests: equal-strength personal damage threshold and techniqu
  game.claimCityIntro();assert.equal(game.player.money,16);
 }
 console.log("New resident: ordered route, persisted steps, no premature or duplicate payment, zero XP OK");
+
+// General quests must leave the arena mode to the hero; dedicated quests keep their routes.
+for(const q of game.QUEST_TABLE.filter(q=>['kills','level'].includes(q.type))) assert.equal(game.questDestination(q).id,'fight');
+for(const id of ['d_win1','d_fights2','d_hits5','d_kill10','d_crit10']) assert.equal(game.questDestination(game.dailyQuest(id)).id,'fight');
+for(const [id,dest] of [['d_team1','group'],['d_chaos1','chaos'],['d_duel3','duel'],['d_material1','forest']]) assert.equal(game.questDestination(game.dailyQuest(id)).id,dest);
+console.log('Quest routes: general arena vs dedicated modes OK');

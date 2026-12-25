@@ -193,8 +193,8 @@ function questDestination(q) {
     d_forest2:"forest",d_forest3:"forest",d_material1:"forest",d_elite1:"forest",d_caves2:"caves",
     d_work1:"work",d_heal3:"heal",d_buy1:"shop",d_upgrade1:"forge"
   };
-  const id=q.type==="locationKills"?q.location:q.type==="buys"?"shop":q.type==="equipped"?"bag":special[q.id]||"group";
-  const label={group:"Групповые бои",chaos:"Хаотичные бои",duel:"Дуэли",forest:"Лес",caves:"Пещеры",graveyard:"Кладбище",work:"Работа",heal:"Целитель",shop:"Торговые ряды",forge:"Кузница",bag:"Рюкзак"}[id];
+  const id=q.type==="locationKills"?q.location:q.type==="buys"?"shop":q.type==="equipped"?"bag":special[q.id]||"fight";
+  const label={fight:"Арена",group:"Групповые бои",chaos:"Хаотичные бои",duel:"Дуэли",forest:"Лес",caves:"Пещеры",graveyard:"Кладбище",work:"Работа",heal:"Целитель",shop:"Торговые ряды",forge:"Кузница",bag:"Рюкзак"}[id];
   const loc=LOCATIONS.find(l=>l.id===id);
   return {id,label,location:!!loc,minLevel:Math.max(q.minLevel||0,loc?.minLevel||0,id==="work"?WORK_MIN_LEVEL:id==="duel"?DUEL_MIN_LEVEL:0)};
 }
@@ -202,7 +202,7 @@ function questGoButton(q) {
   const dest=questDestination(q);
   if(!dest.label)return "";
   const locked=player.level<dest.minLevel;
-  return "<button type='button' class='questGo' "+(locked?"disabled":"onclick='goQuest(\""+q.id+"\")'")+" >"+(locked?"С "+dest.minLevel+" ур.: ":"Перейти: ")+dest.label+"</button>";
+  return "<button type='button' class='questGo' "+(locked?"disabled":"onclick='goQuest(\""+q.id+"\")'")+" >"+(locked?"С "+dest.minLevel+" ур.: "+dest.label:dest.id==="fight"?"Перейти на арену":"Перейти: "+dest.label)+"</button>";
 }
 function goQuest(id) {
   if(!player||enemy||arena13.waiting)return;
