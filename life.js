@@ -89,7 +89,7 @@ window.stage=()=>{
 };
 window.results=h=>{
  const [given,lost]=h.damage, title=h.result==='draw'?'Ничья':h.result==='win'?'Победа':'Поражение';
- const summary='<section class="resultSummary" data-result="'+h.result+'"><div class="resultArt" style="--resultHero:'+(player.gender==='Ж'?'100%':'0%')+'" aria-hidden="true"></div><article><h2>'+title+'!</h2><p>Противник · '+h.enemy+'</p>'+
+ const summary='<section class="resultSummary" data-result="'+h.result+'"><div class="resultArt" style="--resultHero:'+(player.gender==='Ж'?'100%':'0%')+';'+heroStyle(getPlayerAvatar(),player.equipment)+'" aria-hidden="true"></div><article><h2>'+title+'!</h2><p>Противник · '+h.enemy+'</p>'+
  '<div class="resultRewards"><b>Опыт +'+h.xp+'</b><b>Серебро +'+h.gold+'</b></div><h3>Личный вклад</h3><table class="ui-table"><tr><th>'+(['chaos','group'].includes(h.mode)?'Разменов':'Раундов')+'</th><th>Нанесено</th><th>Получено</th></tr><tr><td>'+h.rounds+'</td><td>'+given+'</td><td>'+lost+'</td></tr></table><p>Результат боя сохранён.</p>'+
  '<div class="resultActions">'+btn('Ход боя',"document.getElementById('popup').close();showHistory()")+btn('В город',"document.getElementById('popup').close();switchTab('city')")+btn('К боям',"document.getElementById('popup').close()")+'</div></article></section>';
  pop(title,summary);window.battleFx?.result(h.result);
@@ -124,17 +124,16 @@ window.workbench=slot=>{
 window.anvil=(ok,str)=>{tell((ok?'Успех · ':'Неудача · ')+str,ok);if(!quiet)$('smithy').animate([{filter:ok?'brightness(2)':'sepia(1)'},{filter:'none'}],700)};
 const hashName=name=>Array.from(name).reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,0);
 const emblem=i=>'<i aria-hidden="true" class="insignia" style="--ix:'+i%6+';--iy:'+(i>=6?1:0)+'"></i>';
-function look(eq,sex){
- const n=eq.chest&&eq.shield?2:eq.weapon||eq.chest?1:0;
- return '--kit:'+n+';--sex:'+(sex==='Ж'?1:0)
+function look(eq,sex,avatar){
+ return '--kit:'+heroStage(eq)+';--sex:'+(sex==='Ж'?1:0)+';'+heroStyle(avatar,eq)
 }
-window.shopModel=()=>'<span class="shopModel" aria-hidden="true" style="'+look(player.equipment,player.gender)+'"></span>';
-function fitting(eq,sex=player.gender){
+window.shopModel=()=>'<span class="shopModel" aria-hidden="true" style="'+look(player.equipment,player.gender,getPlayerAvatar())+'"></span>';
+function fitting(eq,sex=player.gender,avatar=getPlayerAvatar()){
  const icons=SLOTS.map(k=>{
   const t=eq[k]&&getTemplate(eq[k].id);
   return '<span class="pin '+(t?'':'blank')+'" title="'+esc(t?.name||SLOT_NAMES[k])+'">'+gearImage(t||{slot:k})+'</span>'
  });
- return '<div class="fitting" style="'+look(eq,sex)+'"><div>'+icons.slice(0,7).join('')+'</div><div>'+icons.slice(7).join('')+'</div></div>'
+ return '<div class="fitting" style="'+look(eq,sex,avatar)+'"><div>'+icons.slice(0,7).join('')+'</div><div>'+icons.slice(7).join('')+'</div></div>'
 }
 const medals=[
  ['Первая кровь',1,0],['Воин',10,1],['Ветеран',100,2],['Легенда',1000,3],['Бессмертный',10000,4],
@@ -183,7 +182,7 @@ function currentTitle(p){
 }
 function identity(p,own=false){
  const title=own?'<button class="heroTitle" type="button" onclick="showTitles()">'+esc(currentTitle(p))+'</button>':esc(currentTitle(p));
- return '<div class="identity"><i class="cameo" style="'+look(p.equipment,p.gender)+'"></i><div>'+esc(p.name)+' ['+p.level+']<small>'+title+'</small></div></div>'
+ return '<div class="identity"><i class="cameo" style="'+look(p.equipment,p.gender,p.avatarUrl)+'"></i><div>'+esc(p.name)+' ['+p.level+']<small>'+title+'</small></div></div>'
 }
 let tracked, lastTick, lastInput, lastWrite;
 function trackHero(){
@@ -300,15 +299,25 @@ window.editHero=()=>{
  }
 };
 function publicCard(p){
- pop('Паспорт игрока',identity(p)+'<div class="visitor">'+fitting(p.equipment,p.gender)+'<aside><h3>О герое</h3>'+
+ pop('Паспорт игрока',identity(p)+'<div class="visitor">'+fitting(p.equipment,p.gender,p.avatarUrl??-1)+'<aside><h3>О герое</h3>'+
  about(p)+
  '<p>Клан · '+['Соколы','Стражи','Рыси'][hashName(p.name)%3]+' (демо)</p>'+emblem(9)+'<p>Характеристики скрыты</p><div id="actions"></div></aside></div>'+awards(p,false))
 }
 window.passport=()=>{
  record(player);trackHero();
- $('portrait').innerHTML=identity(player,true)+fitting(player.equipment)+btn('Открыть рюкзак',"switchTab('bag')");
+ $('portrait').innerHTML=identity(player,true)+fitting(player.equipment)+btn('Выбрать внешность','chooseHeroAppearance()')+btn('Открыть рюкзак',"switchTab('bag')");
  $('aboutMe').innerHTML='<h3>О себе</h3>'+about(player)+btn('Редактировать','editAbout()');
  $('honours').innerHTML=btn('Боевые приёмы','openTechniques()')+awards(player,true)+(typeof livingCity!=="undefined"?livingCity.reputation(player):"")+btn('История боёв','showHistory()')+btn('Избранные достижения','editHero()')
+};
+window.chooseHeroAppearance=()=>{
+ const ids=player.gender==='Ж'?FEMALE_AVATARS:MALE_AVATARS;
+ pop('Внешность героя','<p>Три бесплатных образа. Характеристики и вещи не изменятся.</p><div class="heroChoices">'+heroChoices(ids,getPlayerAvatar(),'changeHeroAppearance')+'</div>');
+};
+window.changeHeroAppearance=id=>{
+ const ids=player.gender==='Ж'?FEMALE_AVATARS:MALE_AVATARS;
+ if(!ids.includes(id)||enemy)return;
+ player.avatarUrl=id;
+ save();passport();$('popup').close();tell('Внешность сохранена');
 };
 window.publicSelf=()=>publicCard(player);
 window.openVisitor=profile;

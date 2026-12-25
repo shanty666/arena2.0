@@ -123,7 +123,7 @@ function sampleHero() {
   player=null;
   document.getElementById("nameInput").value="Лада";
   document.getElementById("genderInput").value="Ж";
-  selectedAvatar=4;
+  selectedAvatar=FEMALE_AVATARS[0];
   newStats={str:18,agi:12,intu:10,end:11};
   left=0;
   creatingSample=true;
@@ -163,12 +163,7 @@ function renderCreateAvatars() {
   if (list.indexOf(selectedAvatar) < 0) {
     selectedAvatar = list[0];
   }
-  var html = "";
-  list.forEach(function(url) {
-    var isSel = (url === selectedAvatar);
-    html += "<button type='button' aria-label='Портрет "+(url+1)+"' aria-pressed='"+isSel+"' onclick='selectAvatar("+url+")'>"+portrait(url)+"</button>";
-  });
-  box.innerHTML = html;
+  box.innerHTML = heroChoices(list,selectedAvatar,"selectAvatar");
 }
 
 function selectAvatar(url) {
@@ -200,7 +195,8 @@ document.getElementById("createBtn").onclick = function() {
   if (!name) { alert("Введи имя."); return; }
   if (left > 0) { alert("Распредели все очки."); return; }
   if (player && player.name && !confirm("Удалить персонажа «" + player.name + "»?")) return;
-  var chosenAvatar = selectedAvatar ?? (gender === "Ж" ? FEMALE_AVATARS[0] : MALE_AVATARS[0]);
+  var choices = gender === "Ж" ? FEMALE_AVATARS : MALE_AVATARS;
+  var chosenAvatar = choices.includes(selectedAvatar)?selectedAvatar:choices[0];
   player = {
     name: name, gender: gender, age: age,
     avatarUrl: chosenAvatar,
