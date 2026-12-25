@@ -361,6 +361,6 @@ setInterval(function() {
       startFakeChat();
     }
   } catch (e) {
-    alert("⚠ Ошибка при запуске игры:\n" + e.message + "\n\nПопробуй создать нового персонажа.");
+    window.reportArenaIssue("Ошибка запуска игры: " + e.message, "", 0, e);
   }
 })();

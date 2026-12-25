@@ -5,15 +5,6 @@ function esc(s) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
-window.onerror = function(msg, url, line, col, error) {
-  var errorText = "⚠ Ошибка JS:\n" + msg + "\nСтрока: " + line + "\n";
-  if (error && error.stack) {
-    errorText += "\nПодробности (Стек вызовов):\n" + error.stack;
-  }
-  alert(errorText);
-  return false;
-};
-
 /* === СИСТЕМА ЭКЗЕМПЛЯРОВ ПРЕДМЕТОВ ===
    Экземпляр: { id: "w_kinjal", dur: 27, upg: 3, craft: 0 }
    Шаблон берётся из SHOP_TABLE по id */
