@@ -54,7 +54,10 @@ window.pulse=(fighter,kind,amount,meta={})=>{
   if(dodge){
    const art=side.querySelector('[data-art]')||side;
    const ghost=tag(fx,'ghost');
-   ghost.style.backgroundPosition=getComputedStyle(art,'::before').backgroundPosition;
+   const style=getComputedStyle(art,'::before');
+   ghost.style.backgroundPosition=style.backgroundPosition;
+   ghost.style.backgroundImage=style.backgroundImage;
+   ghost.style.backgroundSize=style.backgroundSize;
   }
   if(mode.value==='max'||blocked||meta.parried){
    const count=mode.value==='max'?12:4;

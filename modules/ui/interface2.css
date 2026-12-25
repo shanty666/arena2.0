@@ -426,3 +426,18 @@ body .modal-card #historyFilters button[aria-pressed=true]{background:var(--ui-r
 /* The title alone uses the display face; the interface uses Alegreya. */
 body #createOverlay .brand{font-family:var(--game-title);font-weight:400}
 #game #folio,#clock,.folioXpBar,.coins,.purse,.xp-table{font-variant-numeric:lining-nums tabular-nums}
+
+/* Six free hero identities; legacy illustrations still render for saved old IDs. */
+#avatarBlock,.heroChoices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.heroChoices button{padding:4px}
+.heroChoices button[aria-pressed=true]{outline:2px solid #8c2415}
+.picture.heroFace,.cameo[style*="--hero-face"]{background:var(--hero-face) center/cover no-repeat,#e9d4ad}
+.fitting[style*="--hero-art"]:after{background:var(--hero-art) center bottom/contain no-repeat;aspect-ratio:2/3;mask-image:none}
+#home .fitting[style*="--hero-art"],#popup .fitting[style*="--hero-art"]{background:radial-gradient(ellipse at center,#ecdbb7,#9b7049)}
+.fitting[style*="--hero-art"]:before{display:none}
+#shop .heroPrint .shopModel[style*="--hero-art"]{background:var(--hero-art) center/contain no-repeat,#e9d4ad}
+.figure.heroFigure{background:var(--hero-art) center/contain no-repeat;mix-blend-mode:normal}
+#game #fight:is(.solo,.multi,.foyer) [data-art="hero"]:before{background:var(--hero-art) center bottom/contain no-repeat;aspect-ratio:2/3;scale:1;transform-origin:center}
+#game #fight:is(.solo,.multi) #eDoll[data-art="hero"]:before{transform:translateX(-50%) scaleX(-1)}
+#lobbyFigure[data-art="hero"]{background:var(--hero-art) center bottom/contain no-repeat;aspect-ratio:2/3}
+.resultArt[style*="--hero-art"]:before{background:var(--hero-art) center bottom/contain no-repeat;aspect-ratio:2/3}

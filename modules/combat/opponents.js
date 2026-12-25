@@ -1,11 +1,30 @@
 "use strict";
 /* === АВАТАРЫ === */
-var MALE_AVATARS=[0,1,2,3], FEMALE_AVATARS=[4,5,6,7];
+// IDs 0–11 remain reserved for old saves and NPC portraits.
+var MALE_AVATARS=[12,13,14], FEMALE_AVATARS=[15,16,17];
+function isHeroAvatar(id){return MALE_AVATARS.includes(id)||FEMALE_AVATARS.includes(id);}
+function heroStage(eq={}){return eq.chest&&eq.shield?2:eq.weapon||eq.chest?1:0;}
+function avatarAsset(id,suffix){return 'url('+new URL('assets/avatars/'+id+'-'+suffix+'.webp',document.baseURI).href+')';}
+function heroArt(id,eq){
+  return isHeroAvatar(id)?avatarAsset(id,heroStage(eq)):'';
+}
+function heroStyle(id,eq){
+  const art=heroArt(id,eq);
+  return art?'--hero-art:'+art+';--hero-face:'+avatarAsset(id,'face')+';':'';
+}
+function heroChoices(ids,current,action){
+  return ids.map((id,i)=>"<button type='button' aria-label='Образ "+(i+1)+"' aria-pressed='"+(id===current)+"' onclick='"+action+"("+id+")'>"+
+    portrait(id)+"</button>").join("");
+}
 function portrait(i){
+  if(isHeroAvatar(i))return "<span class='picture heroFace' style='"+heroStyle(i)+"'></span>";
   var y=[30,64,98.8][Math.floor(i/4)];
   return "<span class='picture' style='background-position:"+((i%4)*100/3)+"% "+y+"%'></span>";
 }
-function getPlayerAvatar(){return Number.isInteger(player.avatarUrl)?player.avatarUrl:0;}
+function getPlayerAvatar(){
+  const id=player.avatarUrl;
+  return Number.isInteger(id)&&id>=0&&id<=17?id:player.gender==='Ж'?4:0;
+}
 function getBotAvatar(name,gender){
   if(/волк/i.test(name)) return 10;
   if(/скелет|мертв|зомби/i.test(name)) return 11;

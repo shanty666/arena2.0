@@ -135,7 +135,7 @@ html += "<div class='avatar' style='grid-column:2;grid-row:2/5;" + (dim ? "opaci
 var col=[0,2,1,0,0,2,1,2,1,0,0,0][avatarUrl] || 0;
 var female=avatarUrl>=4 && avatarUrl<8;
 var mirror=(who==="player")!==female;
-html += dim ? "<span class='waiting'>?</span>" : (avatarUrl===10||avatarUrl===11 ? portrait(avatarUrl) :
+html += dim ? "<span class='waiting'>?</span>" : (isHeroAvatar(avatarUrl) ? "<span class='figure heroFigure' style='"+heroStyle(avatarUrl,equipMap||{})+"'></span>" : avatarUrl===10||avatarUrl===11 ? portrait(avatarUrl) :
   "<span class='figure' style='background-position:"+col*50+"% "+(female?0:100)+"%;transform:scaleX("+(mirror?-1:1)+")'></span>");
 html += "</div>";
 /* Кнопка "Вещи" — на телефоне она видна, на компе скрыта через CSS */
