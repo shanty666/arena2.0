@@ -4,7 +4,7 @@ function prepareMove(f,action){
   const round=f===player?battleRounds:++state.round;
   if(state.until<round)state.fx=-1;
   const available=availableMoves(f), deck=moveDeck(f,available);
-  if(action&&state.next<=round&&deck.length&&arena13.mode!=='fists'){
+  if(action&&state.next<=round&&deck.length&&!isUnarmedBattle()){
     const id=action.skill;
     if(deck.includes(id)&&!waitForMove(f,id,round)){
       state.ready[id]=id===17?Infinity:round+((f.level??player.level)===2&&available.length===1?3:6);

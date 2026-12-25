@@ -257,6 +257,7 @@ function switchTab(tab,outside=false) {
   if(tab==="forge")advanceCityIntro("forge");
   if(tab==="fight"&&!enemy)advanceCityIntro(currentLocation==="arena"?"arena":"gates");
   renderMentorGuide();
+  if(tab==="fight"&&currentLocation==="arena"&&!enemy)arena13.guide(true);
 }
 function switchQuestTab(tab) {
   currentQuestTab = tab;

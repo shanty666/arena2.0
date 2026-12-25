@@ -2,7 +2,7 @@
 // Сравниваем полностью здоровых бойцов. На входе герой или кандидат с baseStats.
 function powerComponents(f) {
   const base = f.baseStats || f;
-  const equipMap = arena13.mode==="fists" ? {} : f.equipMap || f.equipment || {};
+  const equipMap = isUnarmedBattle() ? {} : f.equipMap || f.equipment || {};
   const b = calcEquipBonusFromMap(equipMap);
   const unit = {level:f.level, baseStats:base, equipMap,
     str:base.str+b.str, agi:base.agi+b.agi, intu:base.intu+b.intu};

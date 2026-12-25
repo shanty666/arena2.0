@@ -61,7 +61,7 @@ const exchanges=(()=>{
    return '<section class="'+(navy?'blue15':'red15')+'"><h4><span>'+(navy?'⚜ Синие · '+blue:'♞ Красные · '+red)+' в строю</span></h4>'+list.map(f=>line(f,opposite)).join('')+'</section>'
   };
   teams.innerHTML='<div class="choose16">❧ Выбрать цель ☙ <button data-ex="back" aria-label="Закрыть">×</button></div>'+section(ours,false)+section(foes,true);
-  $('matchTitle').textContent=(arena13.mode==='chaos'?'Хаотичный':'Групповой')+' бой · '+ours.length+' × '+foes.length;
+  $('matchTitle').textContent=(arena13.mode==='chaos'?'Хаотичный':'Групповой')+' бой · '+ours.length+' × '+foes.length+(arena13.mode==='group'?(isUnarmedBattle()?' · Кулаки':' · Оружие'):'');
   $('score15').innerHTML='<b>♞ Красные '+red+'</b><i>⚔</i><strong>Синие '+blue+' ⚜</strong>';
   ArenaUI.heroes();
   paint()

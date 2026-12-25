@@ -1,6 +1,7 @@
 "use strict";
+function isUnarmedBattle(){return arena13.mode==="fists"||arena13.unarmed===true;}
 function gearOf(f) {
-  if(arena13.mode==="fists")return {};
+  if(isUnarmedBattle())return {};
   return (f === player ? f.equipment : f.equipMap || f.bossEquipment) || {};
 }
 function handItem(eq, slot) {

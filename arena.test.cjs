@@ -1,4 +1,4 @@
-// node arena.test.cjs [repetitions]. Real combat and pair timers, deterministic clock, no DOM rendering.
+// node arena.test.cjs [repetitions] [--fists]. Real combat and pair timers, deterministic clock, no DOM rendering.
 const assert=require('node:assert/strict');
 const read=f=>require('node:fs').readFileSync(__dirname+'/'+f,'utf8');
 const noop=()=>{}, node={style:{},classList:{add:noop,remove:noop},addEventListener:noop,removeAttribute:noop,querySelector:()=>node};
@@ -12,8 +12,8 @@ const pairs=src.slice(0,src.indexOf(' function closePanels()'))+`
 const game=require('./load-game.cjs').replace(/^const exchanges=.*$/m,'const arena13={seconds:60,mode:"",end:noop};');
 require('node:vm').compileFunction([read('data/items.js'),read('data/balance.js'),
  'const matchMedia=()=>({matches:false,addEventListener:noop});',game,pairs,
- '('+run.toString()+')();'].join('\n'),['document','window','setTimeout','setInterval','noop','Math','Date','count','assert'])
- (document,{},noop,noop,noop,Object.create(Math),{now:()=>0},count,assert);
+ '('+run.toString()+')();'].join('\n'),['document','window','setTimeout','setInterval','noop','Math','Date','count','assert','fistGroups'])
+ (document,{},noop,noop,noop,Object.create(Math),{now:()=>0},count,assert,process.argv.includes("--fists"));
 
 function run(){
  let seed=7001,t=0,outcome;
@@ -51,7 +51,7 @@ function run(){
  for(let level=1;level<=5;level++)for(const style of Object.keys(BOT_PATHS)){
   for(const ap of [0,XP_TABLE[level].length-1])for(let i=0;i<count;i++){
    for(const [outfit,upg] of [['bare',0],['partial',0],['full',0],['full',3]]){
-    arena13.mode='duel';
+    arena13.mode='duel';arena13.unarmed=false;
     hero(level,ap,style,outfit,upg);
     enemy=makePvPEnemy();if(!enemy){console.warn('miss duel',level,ap,style,outfit,upg);continue;}
     const band=duelBand(battlePower(player),battlePower(enemy));assert.ok(band);
@@ -68,9 +68,15 @@ function run(){
     for(const key of ['duel',band,pattern,style,botMind(enemy).level.name,level,outfit+upg,ap?'late':'early'])record(key,battleRounds);
    }
    for(const size of [2,3]){
-    arena13.mode='group';
+    arena13.mode='group';arena13.unarmed=fistGroups;
     hero(level,ap,style,'full',0);
+    if(fistGroups)player.hp=player.maxHp=50+6*player.end;
     const lineup=balancedGroup(player,size);if(!lineup){console.warn('miss group',size,level,ap,style);continue;}
+    if(fistGroups){
+      assert.ok(isUnarmedBattle());
+      assert.ok([...lineup.ours,...lineup.theirs].every(b=>!Object.keys(b.equipMap).length));
+      assert.equal(weaponAt(player),null);
+    }
     enemy=lineup.theirs[0];initSkillState();outcome=.5;t=0;
     exchanges.start({...lineup,own:0});
     while(exchanges.active){

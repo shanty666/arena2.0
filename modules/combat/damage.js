@@ -137,7 +137,7 @@ function strike(att, def, zone, blocks, forcedDmg, slot, dual) {
     }
   }
 
-  if((isP||def===player)&&arena13.mode!=="practice"&&arena13.mode!=="fists"){
+  if((isP||def===player)&&arena13.mode!=="practice"&&!isUnarmedBattle()){
   if (isP) {
     if (Math.random() < WEAPON_WEAR_CHANCE) {
       wearSlot(slot);

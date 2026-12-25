@@ -180,7 +180,7 @@ function renderBattleScreen() {
 function renderFightTop() { renderBattleScreen(); }
 
 function renderSkillPanel() {
-  if(arena13.mode==="fists")return;
+  if(isUnarmedBattle())return;
   var panel = document.getElementById("skillPanel");
   if (!panel) return;
   if (!skillState || !enemy) { panel.innerHTML = ""; panel.classList.add("hidden"); return; }

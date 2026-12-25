@@ -128,3 +128,30 @@ for(const size of [2,3]){
   assert.ok(gaps.filter(x=>x<=1).length>=.95*gaps.length);
   console.log(size,gaps.length,'failed',failed,'mean',gaps.reduce((a,b)=>a+b)/gaps.length,'max',Math.max(...gaps),'within 1%',gaps.filter(x=>x<=1).length);
 }
+
+// Кулачные группы: реальные вещи не учитываются, все боты без экипировки.
+arena.unarmed=true;
+let fistGroups=0;
+for(let level=0;level<=5;level++)for(const style of vm.runInContext('Object.keys(BOT_PATHS)',game)){
+  const b=game.generateBot({level,ap:0},{style,ap:0,outfit:"full"});
+  const hero=game.player={...b.baseStats,level,ap:0,equipment:b.equipMap};
+  const before=JSON.stringify(hero),power=game.battlePower(hero);
+  assert.equal(power,game.battlePower({...hero,equipment:{}}));
+  assert.equal(game.weaponAt(hero),null);
+  for(const size of [2,3]){
+    const teams=game.balancedGroup(hero,size);
+    assert.ok(teams);
+    assert.equal(JSON.stringify(hero),before);
+    for(const bot of [...teams.ours,...teams.theirs]){
+      assert.equal(Object.keys(bot.equipMap).length,0);
+      assert.equal(bot.maxHp,50+6*bot.baseStats.end);
+      assert.deepEqual([bot.dmgMin,bot.dmgMax],[3,5]);
+    }
+    const total=list=>list.reduce((sum,f)=>sum+game.battlePower(f),0);
+    const a=total([hero,...teams.ours]),c=total(teams.theirs);
+    assert.ok(Math.max(a,c)<=1.05*Math.min(a,c));
+    fistGroups++;
+  }
+}
+arena.unarmed=false;
+console.log('Кулачные группы:',fistGroups,'подборов, без экипировки, баланс команд ≤5%');

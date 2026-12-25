@@ -1,7 +1,7 @@
 "use strict";
 // Получаем только бойцов и историю. Заявленные действия текущего размена недоступны.
 function botSkill(bot,rival,history,random) {
-  if(arena13.mode==="fists") return null;
+  if(isUnarmedBattle()) return null;
   const {state,trait}=botMind(bot), round=state.round+1;
   if(round<state.next) return null;
   const hp=bot.hp/bot.maxHp, finish=rival.hp/rival.maxHp<=.18;

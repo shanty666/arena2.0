@@ -12,12 +12,13 @@ const arena13=(()=>{
   practice:['Тренировочные','Отработка ударов с ботом. Здоровье и вещи сохраняются. Без наград и статистики.','Начать тренировку'],
   fists:['Физические','Кулачный бой один на один. Без снаряжения и особых приёмов.','Выйти на бой'],
   duel:['Дуэли','Рейтинговый поединок один на один с ботом.','Искать соперника'],
-  group:['Групповые','Выбери размер команды. Союзники и противники — боты.','Собрать команду'],
+  group:['Групповые','Выбери формат 2×2 или 3×3: на кулаках либо с оружием.','Собрать команду'],
   chaos:['Хаотичные','Шесть бойцов случайно делятся на две команды. Союзники и противники — боты.','Вступить в бой']
  };
  let selected='practice',active='',squad=null,initialHp;
  let rooms=[],pending=null,match=null,filter=0,mine=true,used=false;
- const label=()=>modes[active]?.[0]||'Поединок';
+ const unarmed=()=>active==='fists'||(active==='group'&&!!match?.unarmed);
+ const label=()=> (modes[active]?.[0]||'Поединок')+(active==='group'&&unarmed()?' · На кулаках':'');
  const board=$('locationTabs'), modeNav=$('arenaModes');
  const panorama=()=>localStorage.getItem('arenaView')==='panorama'&&matchMedia('(min-width:1100px)').matches;
  const titles={group:'Групповые бои',chaos:'Хаотичные бои',practice:'Тренировки',fists:'Физические бои',duel:'Дуэли'};
@@ -39,10 +40,11 @@ const arena13=(()=>{
  }
  function refresh(){
   rooms=[];
-  for(let i=0;i<3;i++){
-   const limit=chaos()?[5,6,8][i]:selected==='group'?[4,6,4][i]:2;
-   const r=room(limit,[60,90,180][i],120+i*60);
-   if(i===2&&player.level<MAX_LEVEL){r.low=player.level+1;r.high=Math.min(MAX_LEVEL,r.low+2);r.level=r.low}
+  for(let i=0;i<(selected==='group'?5:3);i++){
+   const limit=chaos()?[5,6,8][i]:selected==='group'?[4,6,4,6,4][i]:2;
+   const r=room(limit,[60,90,180][i%3],120+i*60);
+   r.unarmed=selected==='group'&&(i===2||i===3);
+   if(i===(selected==='group'?4:2)&&player.level<MAX_LEVEL){r.low=player.level+1;r.high=Math.min(MAX_LEVEL,r.low+2);r.level=r.low}
    rooms.push(r);
    for(let j=0;j<Math.max(1,limit-1-i);j++)fill(r)
   }
@@ -50,13 +52,13 @@ const arena13=(()=>{
  }
  function card(r){
   const i=rooms.indexOf(r);
-  const title=chaos()?'Общий набор':cap(r)+' на '+cap(r);
+  const title=chaos()?'Общий набор':selected==='group'?'Групповой бой '+cap(r)+'×'+cap(r):cap(r)+' на '+cap(r);
   const row=(names,k)=>{
    const list=names.map(n=>'<b data-nick="'+esc(n)+'">'+esc(n)+' ['+(n===player.name?player.level:r.level)+']</b>').join(', ');
    const join=!pending&&allowed(r)&&names.length<cap(r)?'<button data-join="'+i+'" data-team="'+k+'">'+(r.limit===2?'Принять':'Вступить')+'</button>':'';
    return '<div class="band '+(chaos()?'pool':k?'blue':'red')+'"><span>'+(list||'Свободно')+'</span><strong>'+names.length+'/'+cap(r)+'</strong>'+join+'</div>'
   };
-  return '<article><header><time data-clock="'+i+'">'+stamp(r)+'</time>'+title+' · Ур. '+r.low+'–'+r.high+' · Ход '+r.seconds+' с</header>'+
+  return '<article><header><time data-clock="'+i+'">'+stamp(r)+'</time>'+title+(selected==='group'?(r.unarmed?' · Кулаки':' · Оружие'):'')+' · Ур. '+r.low+'–'+r.high+' · Ход '+r.seconds+' с</header>'+
    (r.note?'<p>'+esc(r.note)+'</p>':'')+r.rows.map(row).join('')+
    '<small>'+(r.potion?'Одно зелье за бой':'Без зелий')+(r.pass?' · Закрытая заявка':'')+(!allowed(r)?' · Не подходит уровень':'')+'</small></article>'
  }
@@ -65,15 +67,31 @@ const arena13=(()=>{
   const list=rooms.filter(r=>(!mine||allowed(r))&&(!filter||r.limit===filter));
   const listMode=!panorama();
   board.innerHTML='<div class="register"><header>'+(pending?'Сбор участников':'Заявки · '+titles[selected])+
-   (!pending?'<div class="requestActions"><button data-do="refresh">Обновить</button>'+
+   (!pending?'<div class="requestActions"><button data-do="guide">О боях</button><button data-do="refresh">Обновить</button>'+
     (listMode?'<button id="createRoom" data-do="create">Создать заявку</button>':'')+'</div>':'')+'</header>'+
    (pending?'':'<div class="filters">'+(selected==='group'?[0,4,6].map(n=>'<button aria-pressed="'+(filter===n)+'" data-filter="'+n+'">'+(n?n/2+' на '+n/2:'Все')+'</button>').join(''):'')+'<label><input id="myLevel" type="checkbox" '+(mine?'checked':'')+'> Мой уровень</label>'+(listMode?'<span class="requestCount">Заявок: '+list.length+'</span>':'')+'</div>')+
-   (listMode&&!pending&&['practice','fists','chaos'].includes(selected)?'<p class="lobbyNote">'+modes[selected][1]+'</p>':'')+
+   (listMode&&!pending&&['practice','fists','group','chaos'].includes(selected)?'<p class="lobbyNote">'+modes[selected][1]+'</p>':'')+
    (pending?card(pending)+'<p>'+(count(pending)===pending.limit?'Начинаем через несколько секунд…':pending.pass?'Пригласи ботов по коду.':'Боты присоединяются. Бой начнётся при заполнении.')+'</p>'+
     (pending.pass&&count(pending)<pending.limit?'<button data-do="invite">Пригласить бота</button>':'')+
     (chaos()&&count(pending)<pending.limit?'<button data-do="now">Начать сейчас</button>':'')+'<button data-do="leave">Покинуть заявку</button>':
     list.map(card).join('')||'<p>Подходящих заявок нет. Создай свою или измени фильтры.</p>')+
    '<p class="hint">'+(chaos()?'Перед боем все перемешиваются. При нечётном составе добавится бот.':'Локальная арена · соперники и союзники — боты.')+'</p></div>'
+ }
+ function guide(auto=false){
+  if(!player||enemy||pending||currentLocation!=='arena'||(auto&&player.arenaGuideSeen))return;
+  const dialog=$('mentorDialog');
+  if(dialog.open)return;
+  const lessons=[
+   ['Тренировочные','Для знакомства с боевой системой. Выбирай зоны удара и блока, учись побеждать. Здоровье и вещи сохраняются; опыта и серебра нет.'],
+   ['Физические','Кулачный поединок 1×1 без экипировки и особых приёмов. Опыт за личный урон, серебро за победу.'],
+   ['Дуэли','Рейтинговый бой 1×1 в своей экипировке. Даёт опыт, серебро и изменение рейтинга.'],
+   ['Групповые','Командный бой 2×2 или 3×3, на кулаках или с оружием. У кулачных групп экипировка не учитывается и не изнашивается, приёмы и зелья отключены. Опыт за личный вклад.'],
+   ['Хаотичные','Общий набор: после сбора участники случайно делятся на две команды. Опыт за личный вклад.']
+  ];
+  dialog.innerHTML='<header class="mentorRibbon">❧ Урок старого странника ☙</header><div class="mentorBody"><div class="mentorLeft"><img src="mentor.webp" alt="Седой старец с посохом"><strong>Старый странник</strong><small>Хранитель городских историй</small></div><article><h2>Как сражаться на арене</h2><p>Не спеши в бой, путник. Выбери то испытание, которое тебе по душе.</p><div class="mentorQuest">'+lessons.map(([name,desc])=>'<p><b>'+name+'</b><br>'+desc+'</p>').join('')+'</div><div class="mentorActions"><button id="arenaGuideClose" type="button">Понятно, к выбору боёв</button></div><small class="mentorNote">Урок можно открыть снова кнопкой «О боях».</small></article></div>';
+  $('arenaGuideClose').onclick=()=>dialog.close();
+  dialog.showModal();
+  if(!player.arenaGuideSeen){player.arenaGuideSeen=true;save();}
  }
  function lobby(c){
   const buttons=Object.entries(modes).map(([k,m])=>'<button data-mode="'+k+'" aria-pressed="'+(k===selected)+'" '+(pending?'disabled':'')+'>'+m[0]+'</button>').join('');
@@ -103,15 +121,16 @@ const arena13=(()=>{
   const form=$('roomForm');
   const sel=(key,label,values)=>'<label>'+label+'<select name="'+key+'">'+values.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>';
   form.innerHTML='<h3>'+titles[selected]+'</h3>'+
-   (chaos()?'<label>Мест до распределения<input type="number" min="2" max="10" value="6" required name="limit"></label>':selected==='group'?sel('limit','Формат',[[4,'2 на 2'],[6,'3 на 3']]):'<p>Поединок 1 на 1</p>')+
+   (chaos()?'<label>Мест до распределения<input type="number" min="2" max="10" value="6" required name="limit"></label>':selected==='group'?sel('limit','Формат',[[4,'2 на 2'],[6,'3 на 3']])+sel('rules','Вид боя',[['armed','Оружие'],['fists','Кулаки']]):'<p>Поединок 1 на 1</p>')+
    '<label>Уровень от<input type="number" required name="low" min="0" max="'+player.level+'" value="'+Math.max(0,player.level-1)+'"></label><label>До<input type="number" required name="high" min="'+player.level+'" max="'+MAX_LEVEL+'" value="'+Math.min(MAX_LEVEL,player.level+1)+'"></label>'+
    sel('seconds','Ход в секундах',[60,30,90,180].map(v=>[v,v]))+sel('wait','Ожидание в минутах',[3,1,5,10].map(v=>[v,v]))+
    (['group','chaos','duel'].includes(selected)?'<label>Разрешить одно зелье<input name="potion" type="checkbox"></label>':'')+
    '<label>Код для закрытой заявки<input name="pass" autocomplete="off" maxlength="12" placeholder="Необязательно"></label><label>Комментарий<input name="note" maxlength="90"></label><small>В тестовом мире закрытую заявку можно заполнить ботами по коду.</small><p><button>Создать</button> <button type="button" id="cancelRoom">Отмена</button></p>';
   $('cancelRoom').onclick=()=>$('roomDialog').close();
+  form.onchange=()=>{const potion=form.elements.potion;if(potion){potion.disabled=form.elements.rules?.value==='fists';if(potion.disabled)potion.checked=false;}};
   form.onsubmit=e=>{
    e.preventDefault();const d=Object.fromEntries(new FormData(form)),r=room(+d.limit||2,+d.seconds,+d.wait*60);
-   Object.assign(r,{low:+d.low,high:+d.high,note:d.note.trim(),pass:d.pass.trim(),potion:!!d.potion});
+   Object.assign(r,{low:+d.low,high:+d.high,note:d.note.trim(),pass:d.pass.trim(),unarmed:d.rules==='fists',potion:!!d.potion&&d.rules!=='fists'});
    $('roomDialog').close();enter(r,0)
   };
   $('roomDialog').showModal()
@@ -121,6 +140,7 @@ const arena13=(()=>{
   const d=e.target.dataset;
   if(d.join!=null)return enter(rooms[d.join],+d.team);
   if(d.filter!=null){filter=+d.filter;draw()}
+  if(d.do==='guide')guide();
   if(d.do==='refresh')refresh();
   if(d.do==='create'&&!pending)create();
   if(d.do==='leave'){clear();renderBattleScreen()}
@@ -163,7 +183,7 @@ const arena13=(()=>{
   active=currentLocation==='arena'?selected:'';
   initialHp=player.hp;
   if(active==='practice')player.hp=player.maxHp;
-  if(active==='fists')recalcMaxHp()
+  if(unarmed())recalcMaxHp()
   if(active==='group' && match){
    const lineup=balancedGroup(player,match.limit/2);
    if(!lineup)return null;
@@ -212,9 +232,9 @@ const arena13=(()=>{
  function advance(){return false}
  function startPairs(){if(squad)exchanges.start(squad)}
  function end(){
-  match=null;clear();
+  const fists=unarmed();match=null;clear();
   if(active==='practice')player.hp=initialHp;
-  const fists=active==='fists';active='';squad=null;
+  active='';squad=null;
   if(fists)recalcMaxHp()
  }
  function training(win){
@@ -231,5 +251,5 @@ const arena13=(()=>{
   const r=rooms.find(q=>q.rows.flat().includes(name));
   return r?{name,level:r.level}:null
  }
- return {participant,clear,gates,drinks,drink,panorama,get waiting(){return !!pending},get seconds(){return match?.seconds},get mode(){return active},label,lobby,prepare,teams,roster,advance,startPairs,end,training,duel(){active='duel'},saved(){return active==='practice'?{...player,hp:initialHp}:player}}
+ return {participant,clear,gates,drinks,drink,panorama,guide,get waiting(){return !!pending},get seconds(){return match?.seconds},get mode(){return active},get unarmed(){return unarmed()},label,lobby,prepare,teams,roster,advance,startPairs,end,training,duel(){active='duel'},saved(){return active==='practice'?{...player,hp:initialHp}:player}}
 })();

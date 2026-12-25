@@ -15,7 +15,7 @@ function rollDuelBand(roll=Math.random()) {
 function matchOpponent(hero, band=rollDuelBand()) {
   const target = battlePower(hero);
   const scope = {level:hero.level,ap:hero.ap??0};
-  const unarmed = arena13.mode==="fists" || !scope.level;
+  const unarmed = isUnarmedBattle() || !scope.level;
   let closest=null, distance=Infinity;
   for(let n=0;n<48;n++){
     const bare = unarmed || n%5===4;
@@ -74,7 +74,7 @@ function balancedGroup(hero, size) {
   }
   // Добавляем только новые сочетания с последним кандидатом.
   for(let i=0;i<14;i++){
-    const bot = generateBot(hero,i===8||i===11 ? {outfit:"bare"} : {});
+    const bot = generateBot(hero,isUnarmedBattle()||i===8||i===11 ? {outfit:"bare"} : {});
     pool.push({bot,score:battlePower(bot)});
     function extend(end,mask,sum,members) {
       if(members.length===size-1){
