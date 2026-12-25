@@ -230,7 +230,10 @@ function closeCreateModalForce() { if (!player) return; document.getElementById(
 
 function switchTab(tab,outside=false) {
   if(!enemy&&currentTab==='fight'&&tab!=='fight')arena13.clear();
-  if(!enemy&&tab==='fight'&&!outside)currentLocation='arena';
+  if(!enemy&&tab==='fight'&&!outside){
+    if(currentTab!=='fight'||currentLocation!=='arena')arena13.clear(true);
+    currentLocation='arena';
+  }
   if(exchanges.active&&tab!=="fight")return;
   if(tab==="equip"||tab==="inv")tab="bag";
   if (!player) return;

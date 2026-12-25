@@ -15,7 +15,7 @@ const arena13=(()=>{
   group:['Групповые','Выбери размер команды. Союзники и противники — боты.','Собрать команду'],
   chaos:['Хаотичные','Шесть бойцов случайно делятся на две команды. Союзники и противники — боты.','Вступить в бой']
  };
- let selected='group',active='',squad=null,initialHp;
+ let selected='practice',active='',squad=null,initialHp;
  let rooms=[],pending=null,match=null,filter=0,mine=true,used=false;
  const label=()=>modes[active]?.[0]||'Поединок';
  const board=$('locationTabs'), modeNav=$('arenaModes');
@@ -131,7 +131,7 @@ const arena13=(()=>{
    fill(pending);pending.next=Date.now()+3000;draw()
   }
  });
- function clear(){pending=null;rooms=[]}
+ function clear(resetMode=false){pending=null;rooms=[];if(resetMode){selected='practice';filter=0}}
  function launch(){
   if(!pending||enemy)return;
   if(!guardGathering()){clear();renderBattleScreen();return}
