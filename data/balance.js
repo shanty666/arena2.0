@@ -89,9 +89,9 @@ var MONSTER_ITEM_DROP = 0.025;   /* 2,5% шанс на экипировку с �
 var ELITE_ITEM_DROP = 0.125;     /* 12,5% шанс на экипировку с элиты */
 var ELITE_T2_CHANCE = 0.50;      /* 50% шанс на T2 (если локация позволяет) */
 var CRAFT_RECIPES = [
-  { lv: 1, t1: 25, t2: 0, t3: 0, cost: 20, mult: 0.10 },
-  { lv: 2, t1: 25, t2: 10, t3: 0, cost: 50, mult: 0.25 },
-  { lv: 3, t1: 0, t2: 25, t3: 5, cost: 150, mult: 0.50 }
+  { lv: 1, t1: 25, t2: 0, t3: 0, cost: 20, mult: 0.10, armorMult: 0.10 },
+  { lv: 2, t1: 25, t2: 10, t3: 0, cost: 50, mult: 0.25, armorMult: 0.20 },
+  { lv: 3, t1: 0, t2: 25, t3: 5, cost: 150, mult: 0.50, armorMult: 0.30 }
 ];
 var WEAPON_WEAR_CHANCE = 0.1;
 var ARMOR_WEAR_CHANCE = 0.15;

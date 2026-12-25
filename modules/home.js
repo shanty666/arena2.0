@@ -144,7 +144,8 @@ function renderForge() {
       var okMoney = player.money >= recipe.cost;
       var canCraft = okT1 && okT2 && okT3 && okMoney;
 
-      html += "<div style='font-size:12px;margin-top:6px;'>Следующий уровень: +" + recipe.lv + " (бонусы ×" + (1 + recipe.mult).toFixed(2) + ")</div>";
+      html += "<div style='font-size:12px;margin-top:6px;'>Следующий уровень: +" + recipe.lv + " (" + (item.ranges ? "броня ×" + (1 + recipe.armorMult).toFixed(2) + ", " : "") + "бонусы ×" + (1 + recipe.mult).toFixed(2) + ")</div>";
+      if(!craftStepChanges(inst,s))html += "<p class='meta'>На этой ступени характеристики пока не изменятся из-за округления.</p>";
       html += "<div style='font-size:12px;'>Нужно: ";
       if (recipe.t1 > 0) html += "🟫 <span style='color:" + (okT1 ? "#16604d" : "#983412") + "'>" + player.materials.t1 + "/" + recipe.t1 + "</span> ";
       if (recipe.t2 > 0) html += "🔷 <span style='color:" + (okT2 ? "#16604d" : "#983412") + "'>" + player.materials.t2 + "/" + recipe.t2 + "</span> ";

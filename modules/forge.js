@@ -96,7 +96,7 @@ function renderBench(slot,bench){
    stock.innerHTML+='<span class="'+(have<next[key]?'loss':'')+'">'+name+' · '+have+' / '+next[key]+'</span>';
   }
   action('Укрепить · '+next.cost+' монет',enough,()=>craftUpgrade(slot));
-  note.textContent='Материалы — в наличии / нужно. Шанс успеха 100%.'+(player.money<next.cost?' Не хватает '+(next.cost-player.money)+' монет.':'');
+  note.textContent='Материалы — в наличии / нужно. Шанс успеха 100%.'+(player.money<next.cost?' Не хватает '+(next.cost-player.money)+' монет.':'')+(craftStepChanges(inst,slot)?'':' На этой ступени характеристики пока не изменятся из-за округления.');
  }
 }
 

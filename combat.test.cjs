@@ -165,3 +165,24 @@ assert.match(game.bonusText({parry:4,armorPierce:15,antiCrit:-15,crit:55}),/\+4%
 assert.match(game.bonusText({parry:4,armorPierce:15,antiCrit:-15,crit:55}),/\+15% пробитие блока/);
 assert.match(game.bonusText({antiCrit:-15,crit:55}),/-1.5% анти-крит/);
 console.log('Weapon progression: pair upgrade, preserved penalties, dagger lines, real modifier labels OK');
+
+// Strengthening changes actual rolls as well as comparison values; no per-piece rounding.
+{
+ const levels=[1,1.1,1.2,1.3], oldRandom=game.Math.random;
+ for(const item of game.SHOP_TABLE.filter(t=>!game.isWeapon(t)&&t.ranges)){
+  for(let craft=0;craft<=3;craft++){
+   const b=game.calcEquipBonusFromMap({[item.slot]:{id:item.id,dur:1,craft}}),m=levels[craft];
+   for(const [zone,[lo,hi]] of Object.entries(item.ranges)){
+    game.Math.random=()=>0;assert.ok(Math.abs(b.rollArmor(zone)-lo*m)<1e-8,item.id+' min '+craft);
+    game.Math.random=()=>.999999;assert.ok(Math.abs(b.rollArmor(zone)-hi*m)<1e-8,item.id+' max '+craft);
+    assert.ok(Math.abs(b.zoneArmor[zone]-(lo+hi)*m/2)<1e-8,item.id+' average '+craft);
+   }
+  }
+ }
+ game.Math.random=oldRandom;
+ assert.deepEqual(Array.from(game.CRAFT_RECIPES,x=>x.armorMult),[.1,.2,.3]);
+ console.log('Armor strengthening: exact rolls and expected armor +10/20/30% across all armor items OK');
+}
+
+assert.equal(game.craftStepChanges({id:'g1_head_3',dur:0,craft:0},'head'),true);
+assert.equal(game.craftStepChanges({id:'p_gl_kozh_strelka',dur:1,craft:0},'wrists'),false);

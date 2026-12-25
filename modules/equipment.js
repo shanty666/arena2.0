@@ -13,10 +13,10 @@ function calcEquipBonusFromMap(equipMap) {
   const half=pair && !(right.type==="knives" && left.type==="knives");
   const ranges=[];
   // Keep the average for item comparisons. Roll each piece independently on hit.
-  Object.defineProperty(b,"rollArmor",{value:zone=>ranges.reduce((sum,r)=>{
-    if(!r[zone])return sum;
-    const [lo,hi]=r[zone];
-    return sum+lo+Math.floor(Math.random()*(hi-lo+1));
+  Object.defineProperty(b,"rollArmor",{value:zone=>ranges.reduce((sum,{armor,mult})=>{
+    if(!armor[zone])return sum;
+    const [lo,hi]=armor[zone];
+    return sum+(lo+Math.floor(Math.random()*(hi-lo+1)))*mult;
   },0)});
   if(pair)b.dmgBonus=(right.pairDamage||0)+(left.pairDamage||0);
   SLOTS.forEach(function(s) {
@@ -30,8 +30,9 @@ function calcEquipBonusFromMap(equipMap) {
     var bon = item.bonus;
     const scale = n => n * (isWeapon(item) && n < 0 ? 1 : mult);
     if(item.ranges){
-      ranges.push(item.ranges);
-      for(const [zone,[lo,hi]] of Object.entries(item.ranges)) b.zoneArmor[zone]+=(lo+hi)/2;
+      const armorMult = 1 + (CRAFT_RECIPES[getInstCraft(inst)-1]?.armorMult || 0);
+      ranges.push({armor:item.ranges,mult:armorMult});
+      for(const [zone,[lo,hi]] of Object.entries(item.ranges)) b.zoneArmor[zone]+=(lo+hi)*armorMult/2;
     }
     if (bon) {
       if (bon.str) b.str += factor * Math.round(scale(bon.str));
@@ -59,6 +60,14 @@ function calcEquipBonusFromMap(equipMap) {
     }
   });
   return b;
+}
+
+// Compare functional bonuses on a usable instance; broken equipment can be repaired later.
+function craftStepChanges(inst, slot) {
+  const item = {...inst, dur: Math.max(1, inst.dur || 0)}, lv = getInstCraft(inst);
+  if (!CRAFT_RECIPES[lv]) return false;
+  return JSON.stringify(calcEquipBonusFromMap({[slot]:item})) !==
+    JSON.stringify(calcEquipBonusFromMap({[slot]:{...item, craft:lv+1}}));
 }
 
 function getEquipBonus() {

@@ -1,8 +1,8 @@
-// node balance/team-sim.cjs [project-directory] [repetitions] [--groups] > results.json
+// node balance/team-sim.cjs [project-directory] [repetitions] [--groups] [--craft] > results.json
 // Exercises actual room creation, odd recruitment, shuffle, bot generation, team timers and XP.
 // Rendering and persistent storage are stubbed; deterministic game clock and random seeds.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const root=path.resolve(process.argv[2]||'.'),count=Number(process.argv[3]||8),modeGroups=process.argv.includes('--groups');assert(Number.isSafeInteger(count)&&count>0);
+const root=path.resolve(process.argv[2]||'.'),count=Number(process.argv[3]||8),modeGroups=process.argv.includes('--groups'),modeCraft=process.argv.includes('--craft');assert(Number.isSafeInteger(count)&&count>0);
 const read=f=>fs.readFileSync(path.join(root,f),'utf8'),noop=()=>{},nodes={};
 const node=id=>nodes[id]??={style:{},dataset:{},classList:{add:noop,remove:noop,toggle:noop,contains:()=>true},addEventListener:noop,removeAttribute:noop,querySelector:()=>node('child'),querySelectorAll:()=>[]};
 const document={getElementById:node,querySelector:node,querySelectorAll:()=>[],addEventListener:noop,documentElement:{style:{}}};
@@ -15,14 +15,14 @@ const game=require(path.join(root,'load-game.cjs')).replace(/^const exchanges=.*
 const arena=read('arena.js').replace('return {participant,clear,gates,drinks,drink,panorama,guide,',`return {testChaos(n,seconds){selected='chaos';clear();const r=room(n,seconds,180);rooms=[r];r.rows[0].push(player.name);while(count(r)<n)fill(r);pending=r;launch();return match;},testGroup(n,seconds,fists){selected='group';clear();const r=room(n,seconds,180);r.unarmed=fists;rooms=[r];r.rows[0].push(player.name);while(count(r)<n)fill(r);pending=r;launch();return match;},participant,clear,gates,drinks,drink,panorama,guide,`);
 assert(arena.includes('testChaos(n,seconds)'));
 vm.compileFunction([read('data/items.js'),read('data/balance.js'),
-'const matchMedia=()=>({matches:false,addEventListener:noop});',game,arena,pairs,'('+run.toString()+')();'].join('\n'),['document','window','localStorage','setTimeout','setInterval','noop','Math','Date','count','assert','emit','node','modeGroups'])
-(document,{}, {getItem:()=>null,setItem:noop},noop,noop,noop,Object.create(Math),{now:()=>0},count,assert,console.log,node,modeGroups);
+'const matchMedia=()=>({matches:false,addEventListener:noop});',game,arena,pairs,'('+run.toString()+')();'].join('\n'),['document','window','localStorage','setTimeout','setInterval','noop','Math','Date','count','assert','emit','node','modeGroups','modeCraft'])
+(document,{}, {getItem:()=>null,setItem:noop},noop,noop,noop,Object.create(Math),{now:()=>0},count,assert,console.log,node,modeGroups,modeCraft);
 
 function run(){
  let seed=1,t=0,outcome,xp,personalDamage,teamActions;
  Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  Date.now=()=>t;const items=new Map(SHOP_TABLE.map(x=>[x.id,x]));getTemplate=id=>items.get(id)||null;
- const actualRecalc=recalcMaxHp;recalcMaxHp=modeGroups?actualRecalc:noop;
+ const actualRecalc=recalcMaxHp;recalcMaxHp=modeGroups||modeCraft?actualRecalc:noop;
  renderHome=wearSlot=save=renderBattleScreen=addLog=chatSave=chatAdd=switchChatTab=pushHistory=resetTurnDeadline=checkProgress=noop;
  chatLoad=()=>[];fighterName=f=>f.name;getFatigueLevel=()=>({dmgMult:1,dodgeMult:1,expMult:1,goldMult:1});guardGathering=()=>true;
  function recordEnd(result){
@@ -43,6 +43,7 @@ function run(){
   const outfit=['bare','partial','full','full'][rep%4],upg=rep%4===3?3:0;
   const hero=generateBot({level,ap},{ap,style:styles[si],outfit,upg});
   player={...hero.baseStats,name:'Игрок',level,ap,equipment:hero.equipMap,moves:hero.moves,hp:hero.hp,maxHp:hero.hp,exp:XP_TABLE[level][ap],money:0,dailyProgress:{},questProgress:{locationKills:{}}};
+  if(modeCraft){for(const inst of Object.values(player.equipment))if(!isWeapon(getTemplate(inst.id)))inst.craft=rep%4;recalcMaxHp();player.hp=player.maxHp;}
   const seconds=[30,60,90,180][rep%4];
   const match=modeGroups?arena13.testGroup(n,seconds,fists):arena13.testChaos(n,seconds);
   assert(match&&exchanges.active&&arena13.mode===(modeGroups?'group':'chaos'));assert.equal(isUnarmedBattle(),fists);

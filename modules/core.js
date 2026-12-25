@@ -229,6 +229,7 @@ function craftUpgrade(slot) {
     alert("Не хватает монет!");
     return;
   }
+  if (!craftStepChanges(inst, slot) && !confirm("Эта ступень пока не изменит характеристики из-за округления. Продолжить ради следующей ступени?")) return;
   player.materials.t1 -= recipe.t1;
   player.materials.t2 -= recipe.t2;
   player.materials.t3 -= recipe.t3;

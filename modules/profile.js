@@ -321,12 +321,13 @@ function showPlayerCard() {
     "<div class='modal-stat'><span class='label'>Побед / Поражений</span><span class='value'>" + player.wins + " / " + player.losses + " (" + wr + "%)</span></div>" +
     "<div class='modal-stat'><span class='label'>Монеты</span><span class='value' style='color:#862d19'>" + player.money + "</span></div>";
   var za = cs.zoneArmor || { head: 0, chest: 0, belly: 0, belt: 0, legs: 0 };
+  const armorLabel=n=>Number(n.toFixed(2)).toLocaleString("ru-RU");
   var zoneHtml = "<div class='modal-section'><div class='modal-section-title'>🛡 Зонная броня</div>" +
-    "<div class='modal-stat'><span class='label'>Голова</span><span class='value'>−" + za.head + "</span></div>" +
-    "<div class='modal-stat'><span class='label'>Грудь</span><span class='value'>−" + za.chest + "</span></div>" +
-    "<div class='modal-stat'><span class='label'>Живот</span><span class='value'>−" + za.belly + "</span></div>" +
-    "<div class='modal-stat'><span class='label'>Пояс</span><span class='value'>−" + za.belt + "</span></div>" +
-    "<div class='modal-stat'><span class='label'>Ноги</span><span class='value'>−" + za.legs + "</span></div>" +
+    "<div class='modal-stat'><span class='label'>Голова</span><span class='value'>−" + armorLabel(za.head) + "</span></div>" +
+    "<div class='modal-stat'><span class='label'>Грудь</span><span class='value'>−" + armorLabel(za.chest) + "</span></div>" +
+    "<div class='modal-stat'><span class='label'>Живот</span><span class='value'>−" + armorLabel(za.belly) + "</span></div>" +
+    "<div class='modal-stat'><span class='label'>Пояс</span><span class='value'>−" + armorLabel(za.belt) + "</span></div>" +
+    "<div class='modal-stat'><span class='label'>Ноги</span><span class='value'>−" + armorLabel(za.legs) + "</span></div>" +
     "</div>";
   document.getElementById("modalEquipSection").innerHTML = "<div class='modal-section'><div class='modal-section-title'>Экипировка (13 слотов)</div>" + equipHtml + "</div>" + zoneHtml;
   document.getElementById("modalOverlay").classList.remove("hidden");
