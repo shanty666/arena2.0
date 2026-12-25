@@ -9,6 +9,10 @@ assert.equal(ctx.startGathering("ore"),false);
 ctx.player.workShift="long";ctx.player.workEndTime=now+1000;assert.equal(ctx.startGathering("pine"),false);
 delete ctx.player.workShift;ctx.enemy={};assert.equal(ctx.startGathering("pine"),false);ctx.enemy=null;
 ctx.arena13.waiting=true;assert.equal(ctx.startGathering("pine"),false);ctx.arena13.waiting=false;
+// The overlay is below startup scripts; a direct location reload must still allow rendering.
+ctx.document.getElementById=id=>id==="pvpSearchOverlay"?null:node;assert.equal(ctx.gatheringBlock(),"");
+ctx.document.getElementById=id=>id==="pvpSearchOverlay"?{classList:{contains:()=>false}}:node;assert.match(ctx.gatheringBlock(),/заявку/);
+ctx.document.getElementById=()=>node;
 assert.equal(ctx.startGathering("pine"),true);assert.equal(ctx.startGathering("birch"),false);assert.equal(ctx.guardGathering(),false);ctx.startWork("long");assert.ok(!ctx.player.workShift);
 now+=299999;assert.equal(ctx.finishGathering(),false);assert.equal(ctx.housingAmount("pine"),0);
 ctx.player=JSON.parse(JSON.stringify(ctx.player));now++;assert.equal(ctx.finishGathering(),true);assert.equal(ctx.housingAmount("pine"),1);assert.equal(ctx.finishGathering(),false);

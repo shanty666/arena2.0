@@ -27,7 +27,7 @@ function gatheringBlock(){
  if(!player)return "Нет героя";
  if(player.level<GATHER_LEVEL)return "С уровня 3";
  if(gatheringActive())return "Идёт сбор ресурсов";
- if(enemy!==null||exchanges.active||arena13.waiting||!document.getElementById("pvpSearchOverlay").classList.contains("hidden"))return "Сначала закончи бой или отмени заявку";
+ if(enemy!==null||exchanges.active||arena13.waiting||document.getElementById("pvpSearchOverlay")?.classList.contains("hidden")===false)return "Сначала закончи бой или отмени заявку";
  if(player.workShift&&player.workEndTime>Date.now())return "Герой на работе";
  const starts=gatherHistory();
  if(starts.length>=GATHER_LIMIT){
