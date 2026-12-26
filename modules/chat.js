@@ -11,6 +11,8 @@ function chatRenderMinibar() {
   } else {
     badge.classList.add("hidden");
   }
+  const collapse=document.getElementById("chatCollapse");
+  if(collapse)collapse.textContent=pinnedChatCollapsed?"Развернуть"+(unread?" · "+(unread>99?"99+":unread):"")+" ▴":"Свернуть ▾";
 }
 
 function chatRenderTabs() {
@@ -110,20 +112,38 @@ function switchChatTab(tab) {
   chatRenderMinibar();
 }
 
+// Desktop exploration has one pinned chat; the arena keeps its existing dedicated layout.
+let pinnedChatCollapsed=false;
+try{pinnedChatCollapsed=localStorage.getItem("classicChatCollapsed")==="1";}catch{}
+function pinnedChat(){return !!player&&currentTab!=="fight"&&window.innerWidth>=1100;}
 function docked() {
-  return (currentTab==="fight" || currentTab==="city" || currentTab==="tavern") && !!player && window.innerWidth>(document.getElementById("fight").matches(".multi,.solo")?1099:800);
+  return pinnedChat()||((currentTab==="fight" || currentTab==="city" || currentTab==="tavern") && !!player && window.innerWidth>(document.getElementById("fight").matches(".multi,.solo")?1099:800));
 }
+function syncPinnedChat(){
+  const box=document.getElementById("chatOverlay"),game=document.getElementById("game"),btn=document.getElementById("chatCollapse"),pinned=pinnedChat();
+  game.classList.toggle("chatPinned",pinned);game.classList.toggle("chatCollapsed",pinned&&pinnedChatCollapsed);
+  box.classList.toggle("pinned",pinned);btn.setAttribute("aria-expanded",String(!pinnedChatCollapsed));
+}
+function setPinnedChatCollapsed(value){
+  if(!pinnedChat())return;
+  pinnedChatCollapsed=!!value;try{localStorage.setItem("classicChatCollapsed",pinnedChatCollapsed?"1":"0");}catch{}
+  syncPinnedChat();CHAT_OPEN=!pinnedChatCollapsed;
+  if(CHAT_OPEN){switchChatTab(CHAT_ACTIVE_TAB);renderChatOnlineList();}else chatRenderMinibar();
+}
+function togglePinnedChat(){setPinnedChatCollapsed(!pinnedChatCollapsed);}
+
 function syncDock(){
   var box=document.getElementById("chatOverlay");
   if(!box)return;
   var on=docked();
+  syncPinnedChat();
   if(on){
-    document.getElementById(currentTab).appendChild(box);
+    const parent=document.getElementById(pinnedChat()&&currentTab!=="city"?"game":currentTab);
+    if(box.parentNode!==parent)parent.appendChild(box);
     box.classList.add("dock");
     box.classList.remove("hidden");
-    CHAT_OPEN=true;
-    switchChatTab(CHAT_ACTIVE_TAB);
-    renderChatOnlineList();
+    CHAT_OPEN=!pinnedChat()||!pinnedChatCollapsed;
+    if(CHAT_OPEN){switchChatTab(CHAT_ACTIVE_TAB);renderChatOnlineList();}else chatRenderMinibar();
   } else if(box.classList.contains("dock")){
     document.body.appendChild(box);
     box.classList.remove("dock");
@@ -132,6 +152,7 @@ function syncDock(){
 }
 function openChat() {
   if(!player)return;
+  if(pinnedChat()&&pinnedChatCollapsed)setPinnedChatCollapsed(false);
   CHAT_OPEN = true;
   document.getElementById("chatOverlay").classList.remove("hidden");
   

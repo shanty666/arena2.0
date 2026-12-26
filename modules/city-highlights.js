@@ -14,15 +14,17 @@ const cityFame=(()=>{
   const s=totals(p,now);s.fights++;if(h.result==='win')s.wins++;s.xp+=count(h.xp);
   h.cityCounted=true;p.cityFame=s;return true;
  }
- let selected='fights';
+ let selected='fights',expanded=false;
  function render(){
   const box=document.getElementById('cityFame');if(!box||!player)return;
   const s=totals(),cat=categories.find(c=>c[0]===selected);
-  const html='<h3>Доска славы · герои недели</h3><div class="fameTabs" aria-label="Номинации">'+categories.map(([id,label])=>'<button type="button" aria-pressed="'+(id===selected)+'" onclick="cityFame.select(\''+id+'\')">'+label+'</button>').join('')+'</div><p class="fameSubtitle">'+cat[2]+'</p><ol class="famePodium">'+['🥇','🥈','🥉'].map((m,i)=>'<li><span aria-hidden="true">'+m+'</span><b>Место '+(i+1)+'</b><small>Нет данных</small></li>').join('')+'</ol><div class="famePersonal"><b>Личный итог: '+s[selected].toLocaleString('ru')+'</b><small>Учёт с обновления</small></div><p class="fameNote">Общий ТОП-3 появится с онлайн-сервером. Сейчас — личный итог без тренировок; неделя начинается в понедельник (UTC).</p><button onclick="switchTab(\'leaderboard\')">Рейтинг арены (тестовый)</button>';
-  if(box.dataset.markup!==html){box.dataset.markup=html;box.innerHTML=html;}
+  const details='<h3>Герои недели · номинации</h3><div class="fameTabs" aria-label="Номинации">'+categories.map(([id,label])=>'<button type="button" aria-pressed="'+(id===selected)+'" onclick="cityFame.select(\''+id+'\')">'+label+'</button>').join('')+'</div><p class="fameSubtitle">'+cat[2]+'</p><ol class="famePodium">'+['🥇','🥈','🥉'].map((m,i)=>'<li><span aria-hidden="true">'+m+'</span><b>Место '+(i+1)+'</b><small>Нет данных</small></li>').join('')+'</ol><div class="famePersonal"><b>Личный итог: '+s[selected].toLocaleString('ru')+'</b><small>Учёт с обновления</small></div><p class="fameNote">Общий ТОП-3 появится с онлайн-сервером. Сейчас — личный итог без тренировок; неделя начинается в понедельник (UTC).</p><button onclick="switchTab(\'leaderboard\')">Рейтинг арены (тестовый)</button>';
+  const compact='<div class="compactFameRow"><div class="compactFameTitle"><span aria-hidden="true">🏆</span><div><h3>Доска славы</h3><small>Герои недели · личные итоги</small></div></div>'+categories.map(([id,label])=>'<div class="compactFameMetric"><small>'+label+'</small><b>'+s[id].toLocaleString('ru')+'</b></div>').join('')+'<button type="button" id="fameExpand" aria-expanded="'+expanded+'" aria-controls="fameDetails" onclick="cityFame.toggle()">'+(expanded?'Свернуть рейтинг ▴':'Открыть рейтинг ›')+'</button></div><p class="compactFameNote">Общий ТОП-3 появится с онлайн-сервером.</p>';
+  stableActionHTML(box,compact+'<section id="fameDetails"'+(expanded?'':' hidden')+'>'+details+'</section>');
  }
+ function toggle(){expanded=!expanded;render();const btn=document.getElementById('fameExpand');btn?.focus({preventScroll:true});if(expanded)document.getElementById('fameDetails')?.scrollIntoView({block:'nearest'});else{const map=document.getElementById('districtMap');if(map)map.scrollTop=0;}}
  function select(id){if(!categories.some(c=>c[0]===id))return;selected=id;render();document.querySelector('#cityFame [aria-pressed=true]')?.focus({preventScroll:true});}
- return {weekStart,totals,record,render,select};
+ return {weekStart,totals,record,render,select,toggle};
 })();
 function cityOpenWork(){switchTab('home');if(currentTab==='home')document.getElementById('workSection')?.scrollIntoView({block:'start'});}
 function cityOpenMine(){if(player?.level<3)return;arena13.gates();expedition.open();}

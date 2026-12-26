@@ -3,7 +3,7 @@ const id=x=>document.getElementById(x), root=document.documentElement;
 function art(n){return '<i aria-hidden="true" class="pen" style="background-position:'+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%"></i>'}
 const select=id('scaleUI'),bar=id('grip');
 select.value=localStorage.getItem('classicScale')||'100%';
-let ratio=Number(localStorage.getItem('classicSplit'))||.265;
+let ratio=Number(localStorage.getItem('classicSplit'))||.205;
 window.fitTown=adjust;function adjust(){
  const z=parseInt(select.value)/100||1;
  root.style.setProperty('--mag',z);
@@ -11,15 +11,15 @@ window.fitTown=adjust;function adjust(){
  const max=Math.min(.55,Math.max(.22,1-(["city","tavern"].includes(currentTab)?370:540)*z/innerHeight));
  const r=Math.min(max,Math.max(.16,ratio));
  root.style.setProperty('--dockH',Math.max(145,innerHeight*r/z)+'px');
- bar.setAttribute('aria-valuenow',Math.round(r*100));
+ bar.setAttribute('aria-valuenow',Math.round(r*100));bar.setAttribute('aria-valuemax',Math.round(max*100));
 }
 select.onchange=()=>{localStorage.setItem('classicScale',select.value);adjust()};
 addEventListener('resize',adjust);adjust();
 function change(v){ratio=Math.min(.55,Math.max(.16,v));adjust();localStorage.setItem('classicSplit',ratio)}
-bar.onpointerdown=e=>{bar.setPointerCapture(e.pointerId);e.preventDefault()};
+bar.onpointerdown=e=>{if(typeof pinnedChat!=="undefined"&&pinnedChat()&&pinnedChatCollapsed)setPinnedChatCollapsed(false);bar.setPointerCapture(e.pointerId);e.preventDefault()};
 bar.onpointermove=e=>{if(bar.hasPointerCapture(e.pointerId))change(1-e.clientY/innerHeight)};
-bar.ondblclick=()=>change(.265);
-bar.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();change(e.key==='Home'?.265:ratio+(e.key==='ArrowUp'?.03:-.03))}};
+bar.ondblclick=()=>change(.205);
+bar.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();change(e.key==='Home'?.205:ratio+(e.key==='ArrowUp'?.03:-.03))}};
 const light=id('light');
 light.value=localStorage.getItem('classicGlow')??55;
 function glow(){

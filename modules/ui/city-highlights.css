@@ -13,3 +13,18 @@
 .famePersonal{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;color:var(--ui-green)}
 @media(max-width:800px){.todayActions button{font-size:13px;padding:6px!important}.fameTabs button{flex:1 1 auto}.famePodium li small{line-height:1.15}.famePersonal{flex-direction:column;gap:2px}}
 #game #cityFame .fameTabs button[aria-pressed=true]{background:var(--ui-red)!important;color:var(--ui-card)!important}
+/* Compact weekly board; the original nomination podium remains available on demand. */
+#game #cityFame{padding:10px 12px;text-align:left;background:linear-gradient(180deg,#fff8df,#f2e3bf)}
+#fameDetails[hidden]{display:none!important}
+#fameDetails{margin-top:8px;padding-top:8px;border-top:1px solid var(--ui-line);text-align:center}
+.compactFameRow{display:grid;grid-template-columns:minmax(160px,1.55fr) repeat(3,minmax(70px,.85fr)) auto;gap:9px;align-items:center}
+.compactFameTitle{display:flex;align-items:center;gap:10px;min-width:0}
+.compactFameTitle>span{display:grid;place-items:center;min-width:44px;width:44px;height:44px;background:linear-gradient(#f8e9be,#e6c68b);border:1px solid #b8883f;border-radius:6px;color:#7a2c15;font:30px var(--heading)}
+#cityFame .compactFameTitle h3{margin:0 0 3px;text-align:left;font-size:18px}
+.compactFameTitle small{color:#785636;font-size:12px;line-height:1.15;display:block}
+.compactFameMetric{border-left:1px solid #c9ab7f;padding:3px 8px;line-height:1.15;text-align:center;min-width:0}
+.compactFameMetric small{font:bold 13px var(--heading);color:#6b4930;display:block}
+.compactFameMetric b{font:700 23px/1.1 var(--heading);color:var(--ui-green);display:block;margin-top:3px;overflow-wrap:anywhere}
+#game #cityFame #fameExpand{background:var(--ui-green)!important;color:var(--ui-card)!important;padding:9px 13px;font-size:14px;min-height:38px;white-space:nowrap;}
+.compactFameNote{color:#725333;font-size:12px;margin:5px 0 0;text-align:left}
+@media(max-width:1350px){.compactFameRow{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.compactFameTitle{grid-column:1/-1}#game #cityFame #fameExpand{grid-column:1/-1}.compactFameMetric:nth-child(2){border-left:0}}
