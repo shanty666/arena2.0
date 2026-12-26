@@ -1,14 +1,14 @@
 "use strict";
 const FISH_DURATION=180000,FISH_WINDOW=3600000,FISH_LIMIT=5,MEAL_LIMIT=3;
 const FISH_GOODS=[
- {id:"rod",name:"Простая удочка",price:50,minLvl:1,desc:"Покупается один раз. Для каждого заброса нужна наживка.",icon:"🎣"},
+ {id:"rod",name:"Улучшенная удочка",price:50,minLvl:1,desc:"Шанс улова 80% вместо 70% с простой удочкой. Покупается один раз.",icon:"🎣"},
  {id:"bait",name:"Наживка",price:3,minLvl:1,desc:"Одна наживка на каждый заброс, даже если рыба сорвётся.",icon:"🪱"}
 ];
 const FISH_RECIPES=[
- {id:"carp",name:"Карась",dish:"Жареный карась",chance:400,heal:15,cost:2},
- {id:"perch",name:"Окунь",dish:"Уха из окуня",chance:240,heal:25,cost:3},
- {id:"pike",name:"Щука",dish:"Запечённая щука",chance:136,heal:35,cost:4},
- {id:"salmon",name:"Лосось",dish:"Лосось с травами",chance:24,heal:45,cost:5}
+ {id:"carp",name:"Карась",dish:"Жареный карась",share:500,heal:15,cost:2},
+ {id:"perch",name:"Окунь",dish:"Уха из окуня",share:300,heal:25,cost:3},
+ {id:"pike",name:"Щука",dish:"Запечённая щука",share:170,heal:35,cost:4},
+ {id:"salmon",name:"Лосось",dish:"Лосось с травами",share:30,heal:45,cost:5}
 ];
 function fishState(p=player){
  return p.fishing??={rod:0,bait:0,fish:{},food:{},catches:[],meals:[],cast:null,last:""};
@@ -22,17 +22,52 @@ function fishBusy(){
   (typeof expedition!=="undefined"&&expedition.active());
 }
 function fishAllowed(){return !!player&&player.level>=1&&saveSessionActive()&&!fishBusy()}
-function fishRoll(random=Math.random()){
- let n=Math.floor(random*1000);
- for(const r of FISH_RECIPES){if(n<r.chance)return r.id;n-=r.chance;}
+// Удочка из первой preview (rod:1) уже оплачена: сохраняем улучшенный вариант.
+function fishRodBonus(p=player){const rod=p?.fishing?.rod;return rod===15||rod===1?15:rod===5?5:0}
+function fishChance(p=player){return 65+fishRodBonus(p)}
+function fishRodName(p=player){return fishRodBonus(p)===15?"Улучшенная":fishRodBonus(p)===5?"Простая":"Нет"}
+function fishRoll(random=Math.random(),chance=fishChance()){
+ let n=Math.floor(random*10000);
+ for(const r of FISH_RECIPES){const weight=r.share*chance/10;if(n<weight)return r.id;n-=weight;}
  return null;
 }
-function fishStock(id,p=player){return Number(p?.fishing?.[id])||0}
+function fishStock(id,p=player){return id==="rod"?Number(fishRodBonus(p)===15):Number(p?.fishing?.[id])||0}
+function fishQuestStage(p=player){return p?.fishing?.intro===2?2:p?.fishing?.intro===1?1:0}
+function fishQuestBegin(){
+ if(!["quests","fishing"].includes(currentTab)||!fishAllowed()||fishQuestStage()!==0)return false;
+ fishState().intro=1;
+ if(!save())return false;
+ if(currentTab==="quests")switchTab("fishing");else renderFishing();
+ return true;
+}
+function fishQuestReward(){
+ if(currentTab!=="fishing"||!fishAllowed()||fishQuestStage()!==1)return false;
+ const s=fishState();s.intro=2;
+ if(!fishRodBonus())s.rod=5;
+ if(!save())return false;
+ renderFishing();return true;
+}
+function fishQuestHTML(atRiver=false){
+ if(!player)return "";
+ const step=fishQuestStage();
+ if(step===2)return "";
+ const locked=player.level<1;
+ return '<div class="quest fishIntro"><div class="quest-title">🎣 Первый заброс</div>'+
+ '<p>'+(locked?"Откроется с 1-го уровня.":step===0?"На набережной рыбак хочет познакомить тебя с новым занятием.":"Рыбак: «На один заброс нужна наживка. Подожди три минуты, и если повезёт, рыбу можно приготовить в таверне»." )+'</p>'+
+ '<small>Награда: простая удочка · шанс улова 70%</small><p>'+ (step===0?fishButton(atRiver?"Познакомиться с рыбаком":"Перейти к рыбаку","fishQuestBegin()",locked):
+ atRiver?fishButton("Получить простую удочку","fishQuestReward()",locked):fishButton("На набережную","switchTab(\'fishing\')",locked))+'</p></div>';
+}
+function renderFishQuest(){
+ const box=document.getElementById("fishIntroQuest"),done=document.getElementById("fishIntroDone");
+ if(!box||!player)return;
+ box.innerHTML=fishQuestHTML();box.hidden=!box.innerHTML;
+ if(done){done.hidden=fishQuestStage()!==2;done.innerHTML=done.hidden?"":'<div class="quest claimed"><div class="quest-title">✔ Первый заброс</div><div>Первая удочка · рыбалка открыта</div></div>';}
+}
 function buyFishSupply(id){
  const g=FISH_GOODS.find(x=>x.id===id);
  if(!g||currentTab!=="shop"||!fishAllowed()||player.money<g.price||(id==="rod"&&fishStock(id)))return false;
  if(!confirm("Купить «"+g.name+"» за "+g.price+" серебра?"))return false;
- const s=fishState();player.money-=g.price;s[id]=(s[id]||0)+1;
+ const s=fishState();player.money-=g.price;if(id==="rod")s.rod=15;else s.bait=(s.bait||0)+1;
  player.dailyProgress.purchases=(player.dailyProgress.purchases||0)+1;
  save();renderShop();return true;
 }
@@ -43,7 +78,7 @@ function fishBlock(now=Date.now()){
  if(gatheringActive())return "Сначала закончи добычу ресурсов.";
  if(player.workShift&&player.workEndTime>now)return "Герой на работе.";
  const s=fishState();
- if(!s.rod)return "Нужна удочка из магазина.";
+ if(!fishRodBonus())return "Познакомься с рыбаком и получи удочку или купи улучшенную в магазине.";
  if(!s.bait)return "Нужна наживка.";
  const catches=fishRecent(s.catches,now);
  if(catches.length>=FISH_LIMIT)return "Следующий улов доступен через "+fishTime(Math.min(...catches)+FISH_WINDOW-now)+".";
@@ -100,9 +135,9 @@ function renderFishing(){
  const s=fishState(),used=fishRecent(s.catches).length,active=fishingActive(),blocked=fishBlock();
  const season=document.getElementById("square")?.dataset.season;
  document.getElementById("fishArt").dataset.season=season||"summer";
- box.innerHTML='<h3>На берегу реки</h3><p>Рыбалка с 1-го уровня. Один заброс — 3 минуты.</p>'+
- '<div class="fishStock"><span>Удочка <b>'+(s.rod?'Есть':'Нет')+'</b></span><span>Наживка <b>'+s.bait+'</b></span><span>Улов за час <b>'+used+' / 5</b></span></div>'+
- '<progress max="5" value="'+used+'"></progress><p id="fishTimer" role="status">'+(active?'До поклёвки: '+fishTime(s.cast.end-Date.now()):blocked||"Вода спокойна. Можно закинуть удочку.")+'</p>'+
+ box.innerHTML='<h3>На берегу реки</h3><p>Рыбалка с 1-го уровня. Один заброс — 3 минуты.</p>'+fishQuestHTML(true)+
+ '<div class="fishStock"><span>Удочка <b>'+fishRodName()+'</b></span><span>Наживка <b>'+s.bait+'</b></span><span>Улов за час <b>'+used+' / 5</b></span></div>'+
+ '<p>Шанс улова: <b>'+(fishRodBonus()?fishChance()+'%':'нужна удочка')+'</b></p><progress max="5" value="'+used+'"></progress><p id="fishTimer" role="status">'+(active?'До поклёвки: '+fishTime(s.cast.end-Date.now()):blocked||"Вода спокойна. Можно закинуть удочку.")+'</p>'+
  '<p class="fishResult" aria-live="polite">'+esc(s.last||"")+'</p>'+
  fishButton("Закинуть удочку","startFishing()",!!blocked)+
  fishButton("В магазин за снастями","fishShopLink()")+
@@ -125,7 +160,7 @@ function renderFishKitchen(){
 function renderFishBag(){
  const box=document.getElementById("fishBag");if(!box||!player)return;
  const s=fishState();
- box.innerHTML='<p>Удочка: '+(s.rod?'есть':'нет')+' · наживка: '+s.bait+'</p>'+
+ box.innerHTML='<p>Удочка: '+fishRodName()+' · наживка: '+s.bait+'</p>'+
  '<div class="fishStock">'+FISH_RECIPES.map(r=>'<span>'+r.name+' <b>'+(s.fish[r.id]||0)+'</b></span>').join("")+'</div>'+fishMealsHTML()+fishButton("Готовить в таверне","switchTab(\'tavern\')");
 }
 function renderFishUI(tab){

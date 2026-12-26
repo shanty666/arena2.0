@@ -134,7 +134,7 @@ const livingCity=(()=>{
   $("districtContext").innerHTML=district==="plaza"?"":
    district==="craft"?card("У ремесленников","<p>Вещей на герое: "+worn.length+" · изношено: "+damaged+"</p>"+button("Кузница","switchTab('forge')")+" "+button("Магазин","switchTab('shop')")+" "+button("Плотник","switchTab('carpenter')")):
     district==="residential"?card("Уютный квартал","<p>"+(ownsHouse()?"Твой личный дом. Обустрой его по своему вкусу.":"Свободный дом · с уровня 3 · 250 серебра")+"</p>"+button(ownsHouse()?"В мой дом":"Осмотреть дом","switchTab('residence')")):
-    card("У доброго очага","<p>Отдохните, сыграйте партию или порыбачьте на набережной.</p>"+button("В таверну","switchTab('tavern')")+" "+button("Рыбалка","switchTab('fishing')"));
+    card("У доброго очага","<p>Отдохните, сыграйте партию или порыбачьте на набережной. Рыбалка с 1-го уровня. Простую удочку выдаст рыбак за поручение «Первый заброс».</p>"+button("В таверну","switchTab('tavern')")+" "+button("Рыбалка","switchTab('fishing')"));
   $("districtStory").innerHTML=storyHTML();
   renderMysteryBox("city",true);
   if(typeof cityStories2!=="undefined")cityStories2.render("city");

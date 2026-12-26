@@ -40,8 +40,8 @@ function effIntuition(f, bonus, type) {
   return (f.intu + (f === player ? bonus.intu : 0)) * 0.4 + (type === "swords" ? 4 : 0) + bonus.crit / 10;
 }
 function weaponNote(t) {
-  return ({knives:"Ловкость усиливает удар, +5 п.п. к контратаке после уворота",
-    axes:"Игнорирует 20% брони", swords:"+4 п.п. к криту, +4 п.п. к парированию",
+  return ({knives:"Ловкость усиливает удар, Шанс контратаки после уворота +5%",
+    axes:"Игнорирует 20% брони", swords:"Шанс крита +4%, шанс парирования +4%",
     clubs:t.twoHand?"Игнорирует 15% брони":"Игнорирует 30% брони"})[t.type] || "";
 }
 function getWeaponRange(att, slot) {

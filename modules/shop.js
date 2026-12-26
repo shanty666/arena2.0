@@ -23,7 +23,7 @@ for(const control of ['goodsSearch','goodsFit','goodsBudget'])shopNode(control).
 narrowShop.addEventListener('change',()=>{if(player&&currentTab==='shop')renderShop()});
 function shopReason(d,cat){
  if(!cat.isScrolls&&!checkMinLevel(d))return 'Нужен уровень '+d.minLvl;
- if(cat.isFishing)return d.id==='rod'&&fishStock('rod')?'Удочка уже куплена':'';
+ if(cat.isFishing)return d.id==='rod'&&fishStock('rod')?'Улучшенная удочка уже куплена':'';
  if(!cat.filter)return '';
  const req=checkRequirements(d);
  if(!req.ok)return 'Нужно: '+req.missing.join(', ');

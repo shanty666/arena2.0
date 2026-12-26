@@ -224,6 +224,7 @@ function goQuest(id) {
 
 function renderQuests() {
   ensureFields();
+  if(typeof renderFishQuest==="function")renderFishQuest();
   checkDailyReset();
   renderCityIntro();
 
@@ -326,7 +327,7 @@ function renderQuests() {
   cList.innerHTML = "";
 
   if (completed.length === 0) {
-    cList.innerHTML = "<p style='color:#725333;font-size:13px;'>Пока нет выполненных основных квестов.</p>";
+    if(typeof fishQuestStage!=="function"||fishQuestStage()!==2)cList.innerHTML = "<p style='color:#725333;font-size:13px;'>Пока нет выполненных основных квестов.</p>";
   } else {
     completed.forEach(function(q) {
       var div = document.createElement("div");
