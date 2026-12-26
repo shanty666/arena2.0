@@ -2,7 +2,7 @@
 // 6 established one-handed profile paths, 5 tiers; no changes to the store or random drop pool.
 const dungeonProfiles=[
  ["Танк","Булава глубин",["w_bulava_zlodeya","w_bulava_zlodeya2","w_dubina_gladiatora","w_dubina_golema","bb_5_0_m"]],
- ["Берсерк","Секира обвала",["w_sekira_bezumca","w_sekira_voitelya","w_sekira_aristokrata","w_sekira_monstra","w_sekira_voenachalnika"]],
+ ["Берсерк","Секира обвала",["w_sekira_bezumca","bb_2_5_s","w_sekira_aristokrata","w_sekira_monstra","w_sekira_voenachalnika"]],
  ["Уворотчик","Кинжал эха",["w_kinjal_demona","w_kinjal_geroya","w_zhalo_puteshestvennika","w_kinjal_varvara","w_zhalo_strannika"]],
  ["Критовик","Меч чёрного камня",["w_mech_prohodimca","w_klinok_zlodeya","w_mech_voitelya","w_klinok_ubiicy","pilot_swords_2"]],
  ["Ловкач","Нож сумрака",["w_nozh_starca","w_ostrie_predka","w_nozh_podzemelya","w_kinjal_lazutchika","w_ostrie_starca"]],
@@ -13,7 +13,7 @@ const dungeonWeaponRecipes=dungeonProfiles.flatMap(([profile,name,ids],i)=>ids.m
  // Combat rolls use integer limits. Round the sum first, distributing error between bounds.
  const dmgMin=Math.round(base.dmgMin*1.15),dmgMax=Math.round((base.dmgMin+base.dmgMax)*1.15)-dmgMin;
  const id="mine_weapon_"+i+"_"+level,fee=Math.ceil(base.price*.25);
- return {...base,id,name:name+" "+["I","II","III","IV","V"][j],sourceId,level,profile,dungeonRecipe:true,
+ return {...base,id,name:(sourceId==="bb_2_5_s"?"Клинок обвала":name)+" "+["I","II","III","IV","V"][j],sourceId,level,profile,dungeonRecipe:true,
   group:"Подземелье",dmgMin,dmgMax,price:Math.ceil(base.price*1.15),fee,ore:level+1,material:level};
 }));
 function dungeonWeapon(id){return dungeonWeaponRecipes.find(r=>r.id===id)||null}

@@ -12,6 +12,11 @@ vm.runInContext(fs.readFileSync('data/items.js','utf8')+fs.readFileSync('modules
 const e=c.e, r=()=>c.player.mineExpedition, snapshot=()=>JSON.parse(JSON.stringify(c.player));
 assert.equal(c.recipes.length,30);
 assert.equal(new Set(c.recipes.map(r=>r.id)).size,30);
+const swordII=c.recipes.find(w=>w.id==="mine_weapon_1_2");
+assert.equal(swordII.sourceId,"bb_2_5_s");assert.equal(swordII.type,"swords");
+assert.equal(swordII.name,"Клинок обвала II");
+assert.deepEqual([swordII.dmgMin,swordII.dmgMax],[6,10]);
+assert.equal(c.recipes.filter(r=>r.profile==="Берсерк"&&r.type==="axes").length,4);
 let ratios=[];
 for(const w of c.recipes){
  const b=c.getTemplate(w.sourceId);
