@@ -64,11 +64,14 @@ const heroJournal=(()=>{
   // Called within the real catch/craft/reward transaction, before its save.
   ensure(p);return add(k,id,p);
  }
+ // An actual save failure blocks the session; the common Retry button writes current RAM.
+ // Keep pending changes in that case, just as catch and combat rewards do.
+ const pendingSave=()=> (typeof saveBlocked!=="undefined"&&saveBlocked)||(typeof saveLoading!=="undefined"&&saveLoading);
  function visit(id){
   if(!player||!saveSessionActive()||!Object.hasOwn(places,id)||player.level<places[id][1])return false;
   ensure();
   if(!add("places",id))return false;
-  if(!save()&&!(typeof saveLoading!=="undefined"&&saveLoading)){
+  if(!save()&&!pendingSave()){
    player.heroJournal.places=player.heroJournal.places.filter(key=>key!==id);return false;
   }
   return true;
@@ -100,8 +103,9 @@ const heroJournal=(()=>{
   if(!player||currentTab!=="residence"||!ownsHouse()||!saveSessionActive()||enemy||exchanges.active||
     (typeof expedition!=="undefined"&&expedition.active())||(!id&&!plaque())||(id&&!plaques().some(a=>a.id===id)))return false;
   const j=ensure(),previous=j.plaque;j.plaque=id;
-  if(!save()){if(previous===undefined)delete j.plaque;else j.plaque=previous;return false;}
-  renderResidence();return true;
+  const written=save();
+  if(!written&&!pendingSave()){if(previous===undefined)delete j.plaque;else j.plaque=previous;return false;}
+  renderResidence();return !!written;
  }
  function plaqueHTML(){const a=plaque();return a?'<div class="collectionPlaque" role="img" aria-label="'+a.name+'"><span aria-hidden="true">'+a.glyph+'</span><small>'+a.name+'</small></div>':"";}
  function plaqueControls(){const eligible=plaques(),active=plaque();return '<h3>Памятные знаки</h3>'+(eligible.length?'<p>Украшения за коллекции, без бонусов.</p>'+eligible.map(a=>'<div class="homeSlot"><b>'+a.name+'</b><small>'+(active?.id===a.id?'Установлено':'На хранении')+'</small>'+button(active?.id===a.id?'Убрать':'Установить',"heroJournal.placePlaque(\'"+(active?.id===a.id?'':a.id)+"\')")+'</div>').join(""):'<p>Заверши коллекции дневника, чтобы украсить дом памятным знаком.</p>')+button("Дневник героя","switchTab(\'journal\')");}
@@ -118,11 +122,13 @@ const heroJournal=(()=>{
   if(next==="active"&&previous==="offer")j.orders[id]="active";
   else if(next==="done"&&previous==="active"&&progress(o)===o.target)j.orders[id]="done";
   else return false;
-  if(!save()){
+  const written=save();
+  if(!written&&!pendingSave()){
    if(previous==="offer")delete j.orders[id];else j.orders[id]=previous;
    return false;
   }
   renderOrders();
+  if(!written)return false;
   if(next==="done")window.questNotice?.("Городской заказ выполнен · печать доброго дела");
   return true;
  }
@@ -153,11 +159,11 @@ const heroJournal=(()=>{
  function renderJournal(){
   const box=document.getElementById("journalContent");if(!box||!player)return;
   ensure();
-  box.innerHTML='<div class="journalSummary"><b>Записи героя</b><span>Печати за городские заказы: '+completed()+' / '+orders.length+'</span></div><div class="journalGrid">'+
+  stableActionHTML(box,'<div class="journalSummary"><b>Записи героя</b><span>Печати за городские заказы: '+completed()+' / '+orders.length+'</span></div><div class="journalGrid">'+
    collection("Рыбы","fish","Виды уже пойманной рыбы. Приготовление и еда не стирают запись.","Титул «Знаток реки» "+(count(player,"fish")===4?"открыт.":"за все четыре вида."))+
    collection("Лесные звери","beasts","Виды зверей, с которых ты уже получил трофей.","Титул «Лесной следопыт» "+(count(player,"beasts")===5?"открыт.":"за все пять видов."))+
    collection("Книга рецептов кухни","dishes","Блюда, которые ты готовил. Запись останется после еды.",(count(player,"dishes")===4?"Памятная отметка «Полная книга рецептов» открыта.":"Памятная отметка за все четыре блюда."))+
-   storyCollection()+collection("Карта открытий","places","Районы и места, которые ты посещал. Лес, пещеры, кладбище и особые противники открываются победой.","Титул «Неутомимый путник» "+(count(player,"places")>=18?"открыт.":"за 18 разных мест."))+'</div>';
+   storyCollection()+collection("Карта открытий","places","Районы и места, которые ты посещал. Лес, пещеры, кладбище и особые противники открываются победой.","Титул «Неутомимый путник» "+(count(player,"places")>=18?"открыт.":"за 18 разных мест."))+'</div>');
  }
  function orderCard(o){
   const locked=player.level<o.level,s=status(o),n=progress(o);
@@ -168,7 +174,7 @@ const heroJournal=(()=>{
  function renderOrders(){
   const box=document.getElementById("cityOrdersContent");if(!box||!player)return;
   ensure();
-  box.innerHTML='<div class="journalSummary"><b>Печати добрых дел</b><span>'+completed()+' / '+orders.length+'</span></div><div class="journalGrid">'+orders.map(orderCard).join("")+'</div>';
+  stableActionHTML(box,'<div class="journalSummary"><b>Печати добрых дел</b><span>'+completed()+' / '+orders.length+'</span></div><div class="journalGrid">'+orders.map(orderCard).join("")+'</div>');
  }
  function render(tab){if(tab==="journal")renderJournal();else if(tab==="orders")renderOrders()}
  return {ensure,find,visitTab,visitDistrict,win,titles,render,action,go,completed,orderSummary,plaques,plaque,placePlaque,plaqueHTML,plaqueControls};

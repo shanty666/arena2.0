@@ -409,7 +409,7 @@
 <dialog id="saveAccess" class="ui-dialog" aria-labelledby="saveAccessHeading" style="max-width:min(420px,90vw);padding:20px"><h3 id="saveAccessHeading">Сохранение героя</h3><p id="saveAccessText"></p><button id="saveAccessAction">Обновить вкладку</button></dialog>
 <script src="modules/save-session.js?v=saveguard2"></script>
 <script src="modules/dungeon-weapons.js?v=mine-berserk2"></script>
-<script src="modules/core.js?v=citylife1"></script>
+<script src="modules/core.js?v=cityretry1"></script>
 <script src="arena.js?v=mine-audit1"></script><script src="modules/ui/components.js?v=avatars2"></script><script src="modules/combat/exchanges.js?v=saveguard1"></script>
 <script src="modules/combat/skills.js?v=percentlabels1"></script>
 <script src="modules/bots/personality.js?v=telegram1"></script>
@@ -419,7 +419,7 @@
 <script src="modules/combat/abilities.js?v=groupfists1"></script>
 <script src="modules/progress.js?v=journal1"></script>
 <script src="modules/combat/clock.js?v=cityui1"></script>
-<script src="modules/housing.js?v=citylife1"></script><script src="modules/fishing.js?v=citylife1"></script><script src="modules/carpenter.js?v=telegram1"></script>
+<script src="modules/housing.js?v=citylife1"></script><script src="modules/fishing.js?v=cityretry1"></script><script src="modules/carpenter.js?v=telegram1"></script>
 <script src="modules/profile.js?v=citylife1"></script>
 <script src="modules/equipment.js?v=armorcraft1"></script>
 <script src="modules/bots/power.js?v=groupfists1"></script>
@@ -427,11 +427,11 @@
 <script src="modules/bots/matchmaking.js?v=extreme-match2"></script>
 <script src="modules/expedition.js?v=journal1"></script>
 <script src="modules/combat/view.js?v=mine2"></script>
-<script src="modules/home.js?v=fish1"></script>
+<script src="modules/home.js?v=cityretry1"></script>
 <script src="modules/forge.js?v=mine2"></script>
 <script src="modules/quests.js?v=fishquest1"></script>
 <script src="modules/shop.js?v=cityui1"></script>
-<script src="modules/inventory.js?v=cityui1"></script>
+<script src="modules/inventory.js?v=cityretry1"></script>
 <script src="modules/combat/opponents.js?v=mine2"></script>
 <script src="modules/combat/match.js?v=mine-audit1"></script>
 <script src="modules/combat/damage.js?v=groupfists1"></script>
@@ -439,7 +439,7 @@
 <script src="modules/ranking.js?v=telegram1"></script>
 <script src="modules/community.js?v=telegram1"></script>
 <script src="modules/combat/persistence.js?v=saveguard2"></script>
-<script src="modules/hero-journal.js?v=citylife1"></script><script src="modules/chat.js?v=saveguard2"></script>
+<script src="modules/hero-journal.js?v=cityretry1"></script><script src="modules/chat.js?v=saveguard2"></script>
 <!-- Плавающая кнопка чата -->
 <div id="chatFloatingBtn" class="chat-floating-btn" role="button" aria-label="Чат" onclick="toggleChatWindow()">
   <span class="chat-float-icon">💬</span>
@@ -467,7 +467,7 @@
       <span class="online-title-small">🟢 Онлайн</span>
       <span class="online-count-badge" id="chatOnlineCount">0</span>
     </div>
-    <div class="online-list-scrollable" id="chatOnlineList">
+    <div class="online-list-scrollable" id="chatOnlineList" tabindex="0" role="region" aria-label="Список жителей">
       <div class="online-player-row"><span class="online-player-icon">⚔</span><span class="online-player-name">Тестовый_Бот</span></div>
       <div class="online-player-row me"><span class="online-player-icon">🛡</span><span class="online-player-name">Мой_Ник</span></div>
     </div><button id="allPlayers" onclick="closeChatForce();switchTab('online')">Все игроки »</button>

@@ -40,7 +40,7 @@ function renderBagSupplies(){
   const potions=document.getElementById("bagPotions"),scrolls=document.getElementById("bagScrolls"),materials=document.getElementById("bagMaterials");
   if(!potions||!scrolls||!materials||!player)return;
   const ownedPotions=POTIONS.filter(p=>player.potions?.[p.id]>0);
-  potions.innerHTML=ownedPotions.length?'<p>Только вне боя.</p>'+ownedPotions.map(p=>'<div class="fishRow"><div><b>'+esc(p.name)+' ×'+player.potions[p.id]+'</b><br><small>'+esc(p.desc)+'</small></div><button onclick="usePotion(\''+p.id+'\')">Выпить</button></div>').join(""):'<p>Зелий пока нет.</p>';
+  potions.innerHTML=ownedPotions.length?'<p>Только вне боя.</p>'+ownedPotions.map(p=>'<div class="fishRow"><div><b>'+esc(p.name)+' ×'+player.potions[p.id]+'</b><br><small>'+esc(p.desc)+'</small></div><button onclick="usePotion(\''+p.id+'\')"'+(player.hp>=player.maxHp?' disabled':'')+'>Выпить</button></div>').join(""):'<p>Зелий пока нет.</p>';
   const ownedScrolls=SCROLLS.filter(p=>player.scrolls?.[p.id]>0);
   scrolls.innerHTML=ownedScrolls.length?ownedScrolls.map(p=>'<div class="fishRow"><div><b>'+esc(p.name)+' ×'+player.scrolls[p.id]+'</b><br><small>'+esc(p.desc)+'</small></div></div>').join(""):'<p>Свитков пока нет.</p>';
   materials.innerHTML=[["t1","Грубый материал"],["t2","Редкий материал"],["t3","Легендарный остаток"]].map(([id,name])=>'<span>'+name+' <b>'+(player.materials?.[id]||0)+'</b></span>').join("");
@@ -193,6 +193,7 @@ function usePotion(id,approved=false) {
   if (enemy !== null&&!approved) { alert("Зелья нельзя использовать в бою!"); return; }
   var p = POTIONS.find(function(x) { return x.id === id; });
   if (!p || !player.potions || !player.potions[id] || player.potions[id] <= 0) return;
+  if(player.hp>=player.maxHp){alert("Здоровье уже полное.");return;}
   player.potions[id]--;
   var healed = Math.min(p.heal, player.maxHp - player.hp);
   var beforeHeal = player.hp;

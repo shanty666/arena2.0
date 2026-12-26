@@ -31,6 +31,14 @@ function getInstCraftMult(inst) {
 }
 
 var skillState = null;
+// Не сбрасывать DOM-фокус и не прерывать нажатия при периодическом обновлении.
+const actionMarkupCache=new WeakMap();
+function stableActionHTML(box,html){
+ if(actionMarkupCache.get(box)===html)return;
+ const focused=document.activeElement,action=box.contains(focused)?focused.getAttribute("onclick"):null;
+ actionMarkupCache.set(box,html);box.innerHTML=html;
+ if(action)[...box.querySelectorAll("button:not(:disabled)")].find(b=>b.getAttribute("onclick")===action)?.focus({preventScroll:true});
+}
 var player = null, enemy = null;
 var attackZones = [], blockZones = [];
 var newStats = { str: 1, agi: 1, intu: 1, end: 1 };

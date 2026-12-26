@@ -53,3 +53,11 @@ assert.equal(j.plaques().length,1);failWrite=true;assert.equal(j.placePlaque('ri
 assert.equal(j.placePlaque('river'),true);assert.equal(j.plaque().id,'river');assert.match(j.plaqueHTML(),/Знаток реки/);
 g.player=JSON.parse(JSON.stringify(g.player));assert.equal(j.plaque().id,'river');assert.equal(j.placePlaque(''),true);assert.equal(j.plaque(),undefined);assert.equal(g.player.money,50);assert.equal(g.player.exp,20);assert.equal(g.player.hp,10);
 g.ownsHouse=()=>false;assert.equal(j.placePlaque('river'),false);console.log('Памятный знак: доступ, сохранение, отмена, отказ записи, без бонусов OK');
+// Real writer errors block the session and Retry serializes the current RAM.
+// A pending action must not silently disappear before the successful second write.
+g.currentTab='orders';g.player={level:3,points:1};g.saveBlocked=false;g.save=()=>{g.saveBlocked=true;return false};
+assert.equal(j.action('neighbors','active'),false);assert.equal(g.player.heroJournal.orders.neighbors,'active');
+g.saveBlocked=false;assert.equal(j.action('neighbors','done'),false);assert.equal(g.player.heroJournal.orders.neighbors,'done');
+g.currentTab='city';g.saveBlocked=false;assert.equal(j.visitDistrict('plaza'),true);assert.ok(g.player.heroJournal.places.includes('plaza'));
+g.currentTab='residence';g.ownsHouse=()=>true;for(const id of ['carp','perch','pike','salmon'])j.find('fish',id);g.saveBlocked=false;
+assert.equal(j.placePlaque('river'),false);assert.equal(j.plaque().id,'river');console.log('Pending writer retry retains action, place and plaque until retry/reload');

@@ -107,7 +107,7 @@ function renderPotionSection() {
   if (owned.length === 0) { section.innerHTML = ""; return; }
   var html = "<div class='potion-panel'><h3>🧪 Зелья (только вне боя)</h3>";
   owned.forEach(function(p) {
-    html += "<div class='stat-row'><span>" + p.icon + " " + p.name + " ×" + player.potions[p.id] + " <span style='color:#725333;font-size:12px'>(" + p.desc + ")</span></span><button onclick='usePotion(\"" + p.id + "\")'>Выпить</button></div>";
+    html += "<div class='stat-row'><span>" + p.icon + " " + p.name + " ×" + player.potions[p.id] + " <span style='color:#725333;font-size:12px'>(" + p.desc + ")</span></span><button onclick='usePotion(\"" + p.id + "\")'"+(player.hp>=player.maxHp?" disabled":"")+">Выпить</button></div>";
   });
   html += "</div>";
   section.innerHTML = html;
