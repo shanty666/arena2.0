@@ -37,7 +37,7 @@ function refreshBag(){
   el.hidden=!!((filterSlot&&slot!==filterSlot)||(kind&&el.dataset.kind!==kind)||!el.dataset.name.toLowerCase().includes(q)||(id('wearable').checked&&reason));
   el.style.order=order;
   if(!el.hidden) count++;
-  el.classList.remove('chosen');el.tabIndex=0;
+  el.classList.remove('chosen');
   el.querySelector('.reason').textContent=reason;
 
   const quick=el.querySelector('.quick');
@@ -45,7 +45,8 @@ function refreshBag(){
   quick.textContent=reason?'Недоступно':isWeapon(d)?(slot==='shield'?'В левую':'В правую'):'Надеть';
   quick.onclick=()=>equipItem(+el.dataset.index,slot==='shield'&&isWeapon(d),slot);
   const open=expanded===inst&&!el.hidden;
-  el.setAttribute('aria-expanded',open);
+  el.dataset.expanded=String(open);
+  el.querySelector('.arrow').setAttribute('aria-expanded',String(open));
   el.querySelector('.unfold').hidden=!open;
   if(open)unfold(el,inst,d,slot,reason);
  }
@@ -174,7 +175,9 @@ detail.addEventListener('click',jump);
 detail.addEventListener('keydown',e=>{if(e.key==='Enter')jump(e)});
 function render(){
  if(!player)return;
- const t=currentTab==='bag'?refreshBag():currentTab;
+ const supplyTab=currentTab==='bag'&&id('bag').querySelector('[data-bag-panel=equipment]').hidden;
+ const t=currentTab==='bag'?(supplyTab?'supplies':refreshBag()):currentTab;
+ if(supplyTab){detail.innerHTML=title('Рюкзак')+'<p>Выбери нужный раздел.</p>';return;}
  if(t==='fight'||t==='shop')return;
  if(!labels[t]){detail.replaceChildren();return;}
  if(t==='online'&&detail.querySelector('input'))return;
@@ -227,7 +230,7 @@ window.placeRail=function(){
  queueMicrotask(render)
 };
 function choose(e){
- if((!listNames[currentTab]&&currentTab!=='bag')||e.target.closest('button'))return;
+ if((!listNames[currentTab]&&currentTab!=='bag')||e.target.closest('button:not(.arrow)'))return;
  const el=e.target.closest('.item');
  if(!el)return;
  if(currentTab==='bag'){
@@ -252,7 +255,7 @@ function choose(e){
 }
 game.addEventListener('click',choose);
 game.addEventListener('click',e=>{if(currentTab==='online'){const row=e.target.closest('.online-row[data-nick]');if(row)renderOnlinePreview(row.dataset.nick)}});
-game.addEventListener('keydown',e=>{if(e.key==='Enter')choose(e);if(e.key==='Escape')rail.classList.remove('opened')});
+game.addEventListener('keydown',e=>{if((e.key==='Enter'&&!e.target.closest('button'))||(e.key===' '&&e.target.matches('#equipList .item'))){e.preventDefault();choose(e)}if(e.key==='Escape')rail.classList.remove('opened')});
 id('railOpen').onclick=()=>rail.classList.toggle('opened');
 id('railClose').onclick=()=>rail.classList.remove('opened');
 for(const [tab,node] of Object.entries({...listNames,quests:'quests',city:'folio',home:'homeInfo',online:'onlineList'})){

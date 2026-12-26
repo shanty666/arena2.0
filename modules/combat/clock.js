@@ -33,6 +33,7 @@ setInterval(function() {
   tickHpRegen();
   tickFatigue();
   if (currentTab === "home") renderHome();
+  if (currentTab === "city" && typeof cityHighlights==="function")cityHighlights();
 }, 5000);
 
 setInterval(function() {

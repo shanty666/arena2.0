@@ -1,0 +1,15 @@
+#cityToday[hidden],#cityFame[hidden]{display:none!important}
+#cityToday summary{font:700 19px/1.3 var(--heading);color:var(--ui-red);cursor:pointer;padding:3px 0}
+.todayRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--ui-line)}
+.todayRow>div:first-child{min-width:0;flex:1}.todayRow b,.todayRow small{display:block;line-height:1.3}.todayRow small{margin-top:3px}
+.todayActions,.todayLinks,.fameTabs{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.todayActions{flex-shrink:0;max-width:48%}.todayLinks{margin-top:8px}.todayLinks button{flex:1 1 43%}
+#game #cityFame{width:100%;margin-top:9px;padding:10px;border:1px solid var(--ui-edge);border-radius:4px;background:var(--ui-card);text-align:center;box-sizing:border-box}
+#cityFame h3{margin:0 0 7px;font:700 19px/1.2 var(--heading);color:var(--ui-red)}
+#game #cityFame button{font:700 14px/1.2 var(--heading);min-height:34px;padding:7px 10px;margin:0;border:1px solid var(--ui-edge);border-radius:4px;box-shadow:none;background:var(--ui-card);color:var(--ui-red)}
+#game #cityFame button[aria-pressed=true]{background:var(--ui-red);color:var(--ui-card)}
+.fameSubtitle,.fameNote{color:var(--ui-muted);font-size:13px;margin:6px 0}.famePodium{padding:0;list-style:none;margin:8px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.famePodium li{min-width:0;padding:7px 3px;border:1px solid var(--ui-edge);border-radius:4px;background:linear-gradient(180deg,#f3e5c4,var(--ui-card));display:grid;gap:3px;place-items:center}
+.famePodium li span{font-size:24px}.famePodium li b{font-size:14px}.famePodium li small,.famePersonal small{font-size:12px;color:var(--ui-muted)}
+.famePersonal{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;color:var(--ui-green)}
+@media(max-width:800px){.todayActions button{font-size:13px;padding:6px!important}.fameTabs button{flex:1 1 auto}.famePodium li small{line-height:1.15}.famePersonal{flex-direction:column;gap:2px}}
+#game #cityFame .fameTabs button[aria-pressed=true]{background:var(--ui-red)!important;color:var(--ui-card)!important}

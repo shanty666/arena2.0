@@ -1,0 +1,35 @@
+/* The journal is a book of the hero's own achievements, not another inventory. */
+#journal,#orders{max-width:1180px;margin-inline:auto}
+.journalHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.journalHeading h2{margin:0}
+.journalLinks{display:flex;gap:6px;flex-wrap:wrap}
+.journalIntro{color:#634a35;margin:0 0 12px;line-height:1.45}
+.journalSummary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#eed7a9;border:1px solid #b59865;border-radius:4px;padding:12px;margin-bottom:12px}
+.journalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.journalGrid h3{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:0}
+.journalGrid h3 small{white-space:nowrap;color:#664b34}
+.journalCollection ul{padding:0;margin:10px 0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.journalMark{display:flex;gap:7px;align-items:center;border:1px solid #c8b38b;border-radius:3px;padding:6px 8px;min-width:0;background:#f3e7cb;color:#604c39}
+.journalMark.collected{background:#e8e8d1;border-color:#a1a677;color:#354b30}
+.journalMark>span{font-size:20px;flex:none}
+.journalMark small{display:block;font-size:12px}
+.journalMark b{overflow-wrap:anywhere}
+.journalReward{font-size:14px;color:#68441f;border-top:1px solid #c9b58e;padding-top:8px;margin-bottom:8px}
+.journalGrid progress{display:block;width:100%;height:10px;accent-color:#44704a}
+.cityOrder button{margin-right:5px;margin-bottom:5px}
+.cityOrder small{color:#634a35}
+@media(max-width:750px){
+ .journalGrid{grid-template-columns:minmax(0,1fr)}
+ .journalCollection ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .journalLinks{width:100%}.journalLinks button{flex:1}
+}
+@media(min-width:1100px){
+ body #game:is([data-view=journal],[data-view=orders]){display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
+ body #game:is([data-view=journal],[data-view=orders]) #rail{display:none!important}
+ body #game:is([data-view=journal],[data-view=orders]) :is(#journal,#orders):not(.hidden){grid-column:1;grid-row:3;width:min(100%,1380px);max-width:1380px}
+}
+
+.collectionPlaque{position:absolute;left:85%;top:35%;width:10%;height:11%;border:2px solid #d5ab62;border-radius:20% 20% 12% 12%;background:radial-gradient(ellipse,#603920,#321c0f);color:#f7d27b;box-shadow:0 2px 3px #20120a99;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;font-family:var(--heading);box-sizing:border-box}
+.collectionPlaque span{font-size:clamp(8px,2vw,28px);line-height:1}.collectionPlaque small{font-size:clamp(4px,.6vw,11px);line-height:1.04;font-weight:bold}
+
+@media(max-width:800px){.collectionPlaque small{display:none}}

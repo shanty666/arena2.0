@@ -117,7 +117,7 @@
 .insignia{width:46px;height:56px;background-size:624% 780%;background-position:calc(.35% + var(--ix)*19.87%) calc(73.5% + var(--iy)*21.6%);mix-blend-mode:multiply}
 .decorations{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
 .decoration{display:grid;justify-items:center;min-width:84px;font:bold 12px var(--heading);color:#762919}
-.decoration.dim{filter:sepia(1);opacity:.48}
+.decoration.dim{color:#765e48}.decoration.dim .insignia{filter:sepia(1);opacity:.48}
 .decoration:last-child .insignia{filter:contrast(1.2) saturate(1.5)}
 #popup:has(.visitor){width:min(850px,95vw);max-width:95vw}
 #popup .visitor{display:grid;grid-template-columns:55% 1fr;gap:10px;align-items:center}

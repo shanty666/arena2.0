@@ -92,9 +92,19 @@ const cityStories2=(()=>{
  function render(tab){
   if(!player)return;syncOwner();const box=document.getElementById(tab+"Stories2");if(!box)return;
   // The city and quest book have compact lists, individual dialogue lives at its location.
-  const summary=tab==="city"||tab==="quests";
   const list=tab==="city"?stories.filter(s=>step(s)):stories;
-  let html=summary?'<h3>Городские приключения</h3><p><small>Самостоятельные истории · выбирай в своём темпе.</small></p>'+list.map(summaryCard).join(""):venueHTML(tab);
+  let html=venueHTML(tab);
+  if(tab==="quests"){
+   const ongoing=stories.filter(s=>step(s)&&stage(s)!=="offer");
+   const available=stories.filter(s=>stage(s)==="offer");
+   const locked=stories.filter(s=>stage(s)===null);
+   const group=(title,items)=>items.length?'<h4>'+title+' · '+items.length+'</h4>'+items.map(summaryCard).join(""):"";
+   const opened=box.querySelector("details")?.open;
+   html='<h3>Городские приключения</h3>'+group("В пути",ongoing)+group("Доступны",available)+
+    (!ongoing.length&&!available.length?'<p>Сейчас нет новых приключений.</p>':"")+
+    (locked.length?'<details '+(opened?"open":"")+'><summary>Откроются позже · '+locked.length+'</summary>'+locked.map(summaryCard).join("")+'</details>':"")+
+    (completed().length?'<p><button onclick="switchQuestTab(\'done\')">Завершённые истории · '+completed().length+'</button></p>':"");
+  }
   if(tab==="city"){
    const ongoing=list.filter(s=>stage(s)!=="offer").length;
    const opened=box.querySelector("details")?.open??(ongoing>0);

@@ -43,6 +43,7 @@ function finishGathering(){
  player.gathering=null;
  if(Object.values(gatherZones).some(z=>z.resources.includes(task.resource)))addHousingResource(task.resource);
  save();
+ if(typeof heroJournal!=="undefined")heroJournal.render(currentTab);
  window.questNotice?.("Сбор завершён: "+(housingResources[task.resource]||"ресурсы")+" ×1");
  return true;
 }
@@ -119,6 +120,7 @@ function awardHousingLoot(e,duel){
  if(!species)return;
  addHousingResource("hide");
  addHousingResource("fang_"+species);
+ if(typeof heroJournal!=="undefined")heroJournal.find("beasts",species);
  addLog("<span class='heal'>Трофеи: шкура ×1, клык "+trophySpecies[species]+" ×1.</span>","heal");
 }
 function ownsHouse(p=player){return p?.ownsHouse===true;}
@@ -170,9 +172,9 @@ function renderResidence(){
  document.getElementById("roomFurniture").innerHTML=furnished.map(s=>{
   const r=placedFurniture(s);
   return '<div class="roomItem room-'+s+'" title="'+r.name+'" aria-label="'+r.name+'"><img src="assets/housing/'+furnitureArt(s)+'.webp" alt="'+r.name+'"></div>';
- }).join("");
+ }).join("")+(typeof heroJournal!=="undefined"?heroJournal.plaqueHTML():"");
  const bonus=homeRegenBonus();
  info.innerHTML='<h3>Обстановка дома</h3><p>Установлено '+furnished.length+' предметов. Восстановление HP: <b>−'+bonus+'% времени</b> вне боя (макс. 20%).</p>'+
   slots.map(s=>{const r=currentFurniture(s);return '<div class="homeSlot"><b>'+(r?r.name:slotNames[s]||"Трофей "+trophySpecies[s.slice(7)])+'</b><small>'+(r?(placedFurniture(s)?"Установлено":"На хранении"):"Нет предмета")+'</small>'+(r?'<button data-slot="'+s+'" onclick="placeFurniture(\''+s+'\','+(!placedFurniture(s))+')">'+(placedFurniture(s)?"Убрать":"Установить")+'</button>':"")+'</div>';}).join("")+
-  '<button onclick="switchTab(\'carpenter\')">К плотнику</button> <button onclick="enterDistrict(\'residential\')">На улицу</button> <button onclick="openChat()">Чат</button>';
+  (typeof heroJournal!=="undefined"?heroJournal.plaqueControls():"")+'<button onclick="switchTab(\'carpenter\')">К плотнику</button> <button onclick="enterDistrict(\'residential\')">На улицу</button> <button onclick="openChat()">Чат</button>';
 }

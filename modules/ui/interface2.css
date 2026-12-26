@@ -117,9 +117,9 @@ body #chatOverlay .mobile-send-btn{background:var(--ui-green)!important;color:va
 #home #homeButtons{display:flex;flex-wrap:wrap;gap:5px}
 #bag .pack{gap:9px}
 #game #bag #invList .item{border:1px solid var(--ui-line)!important;box-shadow:none!important;padding:8px}
-#bag .bagDur{display:flex;align-items:center;gap:5px;color:var(--ui-muted);font:12px/1.3 var(--heading);margin-top:3px}
+#bag .bagDur{display:flex;align-items:center;gap:5px;color:#705537;font:12px/1.3 var(--heading);margin-top:3px}
 #bag .bagDur meter{width:72px;height:10px;accent-color:var(--ui-green)}
-#game #bag #invList .item[aria-expanded=true]{background:#f1deb2!important;border:1px solid var(--ui-edge)!important}
+#game #bag #invList .item[data-expanded=true]{background:#f1deb2!important;border:1px solid var(--ui-edge)!important}
 @media(min-width:1100px){
  #bag .pack{grid-template-columns:minmax(210px,35fr) minmax(0,65fr)}
  #game #bag #equipList{display:grid;grid-template-areas:none;grid-template-columns:minmax(0,1fr);max-height:48vh;overflow:auto;align-items:start;gap:5px}
@@ -389,7 +389,11 @@ body .modal-card #historyFilters button[aria-pressed=true]{background:var(--ui-r
  #game #cityJourney #cityJourneyGo{font-size:12px;min-height:36px;padding:5px}
  #game #home:not(.hidden){display:flex!important;flex-direction:column;gap:8px}
  #game #home>.passportColumn{width:100%;margin:0;padding:10px;display:grid;gap:7px}
- #homeStatsColumn{order:-1}
+ #game #home>#homePortraitColumn{display:contents}
+ #game #home #portrait{order:-1!important}
+ #game #home #aboutMe,#game #home #honours{order:1!important}
+ #homeTasksColumn{order:2}
+ #game #home :is(#portrait,#aboutMe,#honours){box-sizing:border-box;padding:10px;border:1px solid var(--ui-edge)!important;border-radius:4px}
  #game #home>h2{order:-2}
  #game #home #dossier{display:block}
  #game #home #portrait .fitting{height:280px}
@@ -488,3 +492,19 @@ body #createOverlay .brand{font-family:var(--game-title);font-weight:400}
 /* Avoid inheriting the forge's full-width blueprint size on recipe thumbnails. */
 #game #forge .dungeonRecipeGrid .gear{display:inline-block!important;width:64px!important;height:64px!important;max-width:64px!important;min-width:0!important;vertical-align:middle;margin:0 6px 6px 0}
 #game #fight:has(.mineAdventure):not(.in-round) .center-col,#game #fight:has(.mineAdventure):not(.in-round)>h2{display:none!important}
+
+/* Модель разделов: простые кнопки, без скрытых элементов фокуса. */
+#game .sectionTabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}
+body #game[data-view] :is(#bag,#quests,#tavern) .sectionTabs button{flex:1 1 auto;min-height:38px;margin:0!important;background:var(--ui-card)!important;color:var(--ui-red)!important;border:1px solid var(--ui-edge)!important;border-radius:4px!important;box-shadow:none!important;text-shadow:none!important;font:700 15px/1.25 var(--heading)!important;padding:6px 8px!important}
+body #game[data-view] :is(#bag,#quests,#tavern) .sectionTabs button[aria-pressed=true]{background:var(--ui-red)!important;color:var(--ui-card)!important}
+#game [data-bag-panel][hidden],#game [data-tavern-panel][hidden]{display:none!important}
+#game #bag [data-bag-panel]:not([data-bag-panel=equipment]){min-width:0}
+#game #bag [data-bag-panel] h3:not(:first-child){margin-top:16px}
+#game #questsStories2 h4{margin:8px 0 4px;color:var(--ui-red)}
+#game #questsStories2 summary{cursor:pointer}
+@media(max-width:750px){
+ body #game[data-view] :is(#bag,#quests,#tavern) .sectionTabs button{font-size:13px!important;flex:1 1 auto}
+ #game #bag>.sectionTabs{position:sticky;top:39px;background:var(--ui-paper);padding:3px;z-index:201}
+ #game #bag .packJump{position:static}
+}
+#game #tavern .tavernArt p{color:#705537}

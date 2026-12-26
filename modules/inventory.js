@@ -17,6 +17,7 @@ function bagBlock(d,slot){
 }
 function renderInv(){
   renderHousingResources();
+  renderBagSupplies();
   const list=document.getElementById('invList');
   list.replaceChildren();
   if(!player.inventory?.length){list.textContent='Пусто.';return}
@@ -31,9 +32,18 @@ function renderInv(){
     const power=inst.upg||inst.craft;
     div.innerHTML=gearImage(d)+'<div class="summary"><b>'+esc(d.name)+(power?' +'+power:'')+'</b>'+
       '<div class="meta">Ур. '+(d.minLvl||1)+' · '+esc(extra)+'</div><span class="bagDur">Прочность '+(inst.dur??getMaxDurability(d))+'/'+getMaxDurability(d)+' <meter min="0" max="'+getMaxDurability(d)+'" value="'+(inst.dur??getMaxDurability(d))+'"></meter></span><small class="reason"></small></div>'+
-      '<button class="quick">Надеть</button><span class="arrow" aria-hidden="true">⌄</span><div class="unfold" hidden></div>';
+      '<button class="quick">Надеть</button><button type="button" class="arrow" aria-expanded="false" aria-label="Подробнее: '+esc(d.name)+'">⌄</button><div class="unfold" hidden></div>';
     list.appendChild(div);
   });
+}
+function renderBagSupplies(){
+  const potions=document.getElementById("bagPotions"),scrolls=document.getElementById("bagScrolls"),materials=document.getElementById("bagMaterials");
+  if(!potions||!scrolls||!materials||!player)return;
+  const ownedPotions=POTIONS.filter(p=>player.potions?.[p.id]>0);
+  potions.innerHTML=ownedPotions.length?'<p>Только вне боя.</p>'+ownedPotions.map(p=>'<div class="fishRow"><div><b>'+esc(p.name)+' ×'+player.potions[p.id]+'</b><br><small>'+esc(p.desc)+'</small></div><button onclick="usePotion(\''+p.id+'\')">Выпить</button></div>').join(""):'<p>Зелий пока нет.</p>';
+  const ownedScrolls=SCROLLS.filter(p=>player.scrolls?.[p.id]>0);
+  scrolls.innerHTML=ownedScrolls.length?ownedScrolls.map(p=>'<div class="fishRow"><div><b>'+esc(p.name)+' ×'+player.scrolls[p.id]+'</b><br><small>'+esc(p.desc)+'</small></div></div>').join(""):'<p>Свитков пока нет.</p>';
+  materials.innerHTML=[["t1","Грубый материал"],["t2","Редкий материал"],["t3","Легендарный остаток"]].map(([id,name])=>'<span>'+name+' <b>'+(player.materials?.[id]||0)+'</b></span>').join("");
 }
 function stripGear(){
   if(!guardCombatChange())return;
@@ -109,7 +119,7 @@ function renderEquip() {
     div.insertAdjacentHTML("afterbegin",gearImage(d || {slot:s}));
     div.classList.toggle("vacant",!inst);
     div.setAttribute("role","button");
-    div.setAttribute("aria-label",div.innerText || div.textContent);
+    div.setAttribute("aria-label",handLabel(s,d)+(d?" · "+d.name:" · пусто"));
     list.appendChild(div);
   });
 }
@@ -191,5 +201,6 @@ function usePotion(id,approved=false) {
   addLog("<span class='heal'>🧪 «" + p.name + "»: +" + healed + " HP.</span>", "heal");
   player.dailyProgress.heals = (player.dailyProgress.heals || 0) + 1;
   save(); renderHome(); renderBattleScreen();
+  if(currentTab==="bag")renderBagSupplies();
 }
 

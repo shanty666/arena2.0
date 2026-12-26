@@ -44,10 +44,10 @@ function crest(name){
 }
 function requestedTab(){
   var key=location.hash.slice(1);
-  return ["city","fight","shop","forge","leaderboard","quests","online","home","bag","hall","tavern","fishing","carpenter","lumber","mine","residence","equip","inv"].includes(key)?key:"city";
+  return ["city","fight","shop","forge","leaderboard","quests","online","home","bag","hall","tavern","fishing","carpenter","lumber","mine","residence","journal","orders","equip","inv"].includes(key)?key:"city";
 }
 window.onhashchange=function(){if(player)switchTab(requestedTab());};
-var currentQuestTab = "daily";
+var currentQuestTab = "story";
 var resetStats = { str: 1, agi: 1, intu: 1, end: 1 };
 var resetLeft = 0;
 var combatState = { dodgeBoost: 0 };

@@ -113,7 +113,7 @@ const expedition=(()=>{
   if(!target.length&&id)return false;
   const r={version:2,startedAt:Date.now(),status:"active",level:player.level,target:id,mirrors:floors.map(()=>Math.random()<.5),loot:{},attempt:0,recipe:null,bossWon:false};
   r.layout=dungeonLayout(floors.map(f=>f.map),r.mirrors);
-  player.mineExpedition=r;enterFloor(r,0);player.lastHpRegen=Date.now();player.hpRegenRemainder=0;
+  player.mineExpedition=r;if(typeof heroJournal!=="undefined")heroJournal.find("places","dungeon");enterFloor(r,0);player.lastHpRegen=Date.now();player.hpRegenRemainder=0;
   save();renderBattleScreen();return true;
  }
  function loot(r,id){r.loot[id]=(r.loot[id]||0)+1}

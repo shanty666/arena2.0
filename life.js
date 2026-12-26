@@ -177,7 +177,7 @@ const titles=[
 ];
 function currentTitle(p){
  const earned=titles.filter(([h])=>h*hour<=(p.activeMs||0));
- return earned.some(([,name])=>name===p.heroTitle)||p.oldTitles?.includes(p.heroTitle)||(typeof livingCity!=="undefined"&&livingCity.titles(p).includes(p.heroTitle))
+ return earned.some(([,name])=>name===p.heroTitle)||p.oldTitles?.includes(p.heroTitle)||(typeof livingCity!=="undefined"&&livingCity.titles(p).includes(p.heroTitle))||(typeof heroJournal!=="undefined"&&heroJournal.titles(p).includes(p.heroTitle))
   ?p.heroTitle:earned.at(-1)[1];
 }
 function identity(p,own=false){
@@ -237,7 +237,7 @@ function refreshTitles(){
  $('titleTime').textContent=Math.floor(ms/hour)+' ч '+Math.floor(ms/60000)%60+' мин';
  $('titleGoal').textContent=next?'Далее — '+next[1]+' · '+next[0]+' ч':'Все титулы за время открыты';
  $('titleProgress').value=next?ms/(next[0]*hour):1;
- const names=titles.filter(([h])=>h*hour<=ms).map(t=>t[1]).concat(player.oldTitles||[],typeof livingCity!=="undefined"?livingCity.titles(player):[]);
+ const names=titles.filter(([h])=>h*hour<=ms).map(t=>t[1]).concat(player.oldTitles||[],typeof livingCity!=="undefined"?livingCity.titles(player):[],typeof heroJournal!=="undefined"?heroJournal.titles(player):[]);
  if(choice.length!==names.length+1){
   const selected=choice.length?choice.value:player.heroTitle;
   choice.replaceChildren(new Option('Автоматически',''),...names.map(n=>new Option(n,n)));

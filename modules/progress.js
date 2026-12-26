@@ -12,6 +12,7 @@ function buyScroll(id) {
 }
 
 function ensureFields() {
+  if(typeof heroJournal!=="undefined")heroJournal.ensure(player);
   player.inventory ??= []; player.equipment ??= {};
   if (!player.questProgress) player.questProgress = { kills: 0, buys: 0 };
   if (player.questProgress.kills === undefined) player.questProgress.kills = 0;

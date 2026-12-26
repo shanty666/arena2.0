@@ -57,6 +57,7 @@ function awardBattleXp(result) {
 function showTotals(xp){
  var h=player.battleHistory[0];
  h.xp=xp||0;h.gold=player.money-(combatState.firstCoins??player.money);
+ if(typeof cityFame!=="undefined")cityFame.record(h);
  if(window.results)window.results(h)
 }
 function victory() {
@@ -166,6 +167,7 @@ function victory() {
     }
   }
   if(!inExpedition)awardHousingLoot(enemy,isDuel);
+  if(typeof heroJournal!=="undefined")heroJournal.win(enemy,isDuel);
   if(!inExpedition&&typeof livingCity!=="undefined")livingCity.mysteryVictory(enemy,isDuel);
   if(typeof cityStories2!=="undefined"&&!enemy.expeditionEncounter)cityStories2.victory(enemy,isDuel);
   finishDailyBattle("win",player.materials.t1+player.materials.t2+player.materials.t3-materialBefore);

@@ -8,10 +8,10 @@ const departments=[
 ];
 const narrowShop=matchMedia('(max-width: 899px)');
 let pickedGoods=null;
-currentShopLevel=0;
+currentShopLevel=null;
 function switchShopTab(tab){
+ if(!!SHOP_CATEGORIES[currentShopTab]?.filter!==!!SHOP_CATEGORIES[tab]?.filter)currentShopLevel=null;
  currentShopTab=tab;
- currentShopLevel=0;
  pickedGoods=null;
  shopNode('goodsSearch').value='';
  renderShop();
@@ -53,11 +53,12 @@ function renderShop(){
  shopOptions('goodsType',group.slice(2).map(key=>[key,key==='weapons'?'Всё оружие':SHOP_CATEGORIES[key].title.replace(/^[^А-Я]+/u,'')]),currentShopTab);
  const pool=gear?SHOP_TABLE.filter(cat.filter):cat.isPotions?POTIONS:cat.isFishing?FISH_GOODS:SCROLLS;
  const levels=[...new Set(pool.map(d=>d.minLvl).filter(Boolean))].sort((a,b)=>a-b);
- if(!levels.includes(currentShopLevel))currentShopLevel=0;
- shopOptions('shopLevelTabs',[[0,'Все уровни'],...levels.map(l=>[l,l+' ур.'])],currentShopLevel);
+ const nearest=levels.reduce((best,l)=>Math.abs(l-player.level)<Math.abs(best-player.level)?l:best,levels[0]);
+ const level=currentShopLevel===null?(gear?nearest||0:0):levels.includes(currentShopLevel)?currentShopLevel:0;
+ shopOptions('shopLevelTabs',[[0,'Все уровни'],...levels.map(l=>[l,l+' ур.'])],level);
  shopNode('goodsFit').parentElement.hidden=!gear;
  const q=shopNode('goodsSearch').value.trim().toLowerCase();
- const goods=pool.filter(d=>(!currentShopLevel||d.minLvl===currentShopLevel)&&d.name.toLowerCase().includes(q)
+ const goods=pool.filter(d=>(!level||d.minLvl===level)&&d.name.toLowerCase().includes(q)
   &&(!shopNode('goodsBudget').checked||player.money>=d.price)
   &&(!gear||!shopNode('goodsFit').checked||!shopReason(d,cat)));
  const list=shopNode('shopContent');

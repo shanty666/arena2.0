@@ -140,6 +140,8 @@ const livingCity=(()=>{
   if(typeof cityStories2!=="undefined")cityStories2.render("city");
   $("cityReputation").innerHTML=reputation();
   chronicle();
+  if(typeof heroJournal!=="undefined")heroJournal.visitDistrict(district);
+  if(typeof cityHighlights==="function")cityHighlights(district);
  }
  function renderAt(tab){
   if(!player)return;track();

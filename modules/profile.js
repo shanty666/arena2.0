@@ -249,6 +249,9 @@ function switchTab(tab,outside=false) {
   if (!player) return;
   document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === (["home","bag"].includes(tab)?tab:"city")); });
   if (tab !== currentTab && matchMedia('(max-width: 750px)').matches) window.scrollTo(0,0);
+  if(tab==="tavern"&&currentTab!==tab)switchTavernTab("talk");
+  if(tab==="quests"&&currentTab!==tab)switchQuestTab("story");
+  if(tab==="bag"&&currentTab!==tab)switchBagTab("equipment");
   currentTab = tab;
   if(window.placeRail)window.placeRail();
   if(window.fitTown)window.fitTown();
@@ -257,6 +260,7 @@ function switchTab(tab,outside=false) {
   updateFolio();
   document.querySelectorAll("#game > .panel").forEach(function(p) { p.classList.add("hidden"); });
   document.getElementById(tab).classList.remove("hidden");
+  if(typeof heroJournal!=="undefined")heroJournal.visitTab(tab);
   renderTab();
   if(typeof livingCity!=="undefined")livingCity.renderAt(tab);
   if(tab==="city")renderCityIntroHint();
@@ -273,11 +277,29 @@ function switchQuestTab(tab) {
   currentQuestTab = tab;
   document.querySelectorAll(".quest-tab").forEach(function(t) {
     t.classList.toggle("active", t.dataset.questTab === tab);
+    t.setAttribute("aria-pressed", String(t.dataset.questTab === tab));
   });
-  ["daily", "main", "location", "done"].forEach(function(k) {
+  ["story", "daily", "main", "location", "done"].forEach(function(k) {
     var p = document.getElementById("questTab_" + k);
     if (p) p.classList.toggle("hidden", k !== tab);
   });
+}
+function switchTavernTab(tab) {
+  document.querySelectorAll("[data-tavern-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tavernTab===tab)));
+  document.querySelectorAll("[data-tavern-panel]").forEach(p=>p.hidden=p.dataset.tavernPanel!==tab);
+}
+function openTavernKitchen(){
+  switchTab("tavern");
+  if(currentTab==="tavern")switchTavernTab("kitchen");
+}
+function switchBagTab(tab) {
+  document.querySelectorAll("[data-bag-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.bagTab===tab)));
+  document.querySelectorAll("[data-bag-panel]").forEach(p=>p.hidden=p.dataset.bagPanel!==tab);
+  if(currentTab==="bag"){
+    renderBagSupplies();
+    if(typeof renderFishBag==="function")renderFishBag();
+    window.placeRail?.();
+  }
 }
 
 function showPlayerCard() {
@@ -466,5 +488,6 @@ function renderTab() {
   if (currentTab === "online") renderOnline();
   if (currentTab === "leaderboard") renderLeaderboard();
   if(typeof renderFishUI==="function")renderFishUI(currentTab);
+  if(typeof heroJournal!=="undefined")heroJournal.render(currentTab);
 }
 
