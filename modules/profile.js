@@ -234,6 +234,7 @@ function closeCreateModalForce() { if (!player) return; document.getElementById(
 
 function switchTab(tab,outside=false) {
   if(!saveSessionActive())return;
+  if(typeof expedition!=="undefined"&&expedition.active()&&!enemy){tab="fight";outside=true;currentLocation="caves";}
   if(!enemy&&currentTab==='fight'&&tab!=='fight')arena13.clear();
   if(!enemy&&tab==='fight'&&!outside){
     if(currentTab!=='fight'||currentLocation!=='arena')arena13.clear(true);

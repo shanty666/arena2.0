@@ -162,7 +162,7 @@ function timeTillMidnight() {
   return Math.floor(diff / 3600000) + "ч " + Math.floor((diff % 3600000) / 60000) + "м";
 }
 function tickHpRegen() {
-  if (!player || enemy !== null) return;
+  if (!player || enemy !== null || (typeof expedition!=="undefined"&&expedition.active())) return;
   const now = Date.now();
   if (player.hp >= player.maxHp) {
     player.hpRegenRemainder = 0;

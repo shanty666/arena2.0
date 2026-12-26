@@ -15,6 +15,7 @@ function noOpponentFound() {
 }
 function startLocationBattle(storyTarget=null,expeditionToken=null) {
   if(!saveSessionActive())return false;
+  if(expeditionToken===null&&typeof expedition!=="undefined"&&expedition.active())return false;
   if(expeditionToken!==null){
     if(typeof expedition==="undefined"||!expedition.canFight(expeditionToken,storyTarget))return false;
   }else if(storyTarget&&(typeof cityStories2==="undefined"||!cityStories2.canHunt(storyTarget,currentLocation)))return false;

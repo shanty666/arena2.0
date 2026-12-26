@@ -45,6 +45,7 @@ function renderLocationTabs() {
   if (!box) return;
   var html = "";
   box.classList.toggle('outside',currentLocation!=='arena');
+  if(typeof expedition!=="undefined"&&expedition.active()&&!enemy){box.innerHTML=expedition.html();return;}
   if(currentLocation==='arena'){if(enemy)box.innerHTML='';return}
   const locations=LOCATIONS.filter(l=>l.id!=='arena');
   function card(loc){
@@ -57,6 +58,7 @@ function renderLocationTabs() {
    (typeof livingCity!=="undefined"?livingCity.mysteryGate():"")+(typeof cityStories2!=="undefined"?cityStories2.gates():"")+(typeof expedition!=="undefined"?expedition.html():"")+'<div class="locationGuideHeading"><b>Локации и доступ</b><span>Путевые заметки · угрозы и трофеи</span></div><div class="locationCards">'+locations.filter(l=>!l.isBoss).map(card).join('')+'</div><h3 class="bossHeading">Особые противники</h3><div class="locationCards bossCards">'+locations.filter(l=>l.isBoss).sort((a,b)=>a.minLevel-b.minLevel).map(card).join('')+'</div>';
 }
 function switchLocation(id) {
+  if(typeof expedition!=="undefined"&&expedition.active()&&id!=="caves")return;
   if (enemy) { alert("Сначала закончи текущий бой!"); return; }
   var loc = LOCATIONS.find(function(l) { return l.id === id; });
   if (!loc || player.level < loc.minLevel) return;
@@ -111,7 +113,7 @@ function renderBattleScreen() {
     eSide.className = "fighter-side active" + (isDuel ? " duel" : "") + (enemy.isElite ? " elite" : "") + (enemy.isBoss ? " boss" : "");
     var headerBadges = "";
     if (isDuel) headerBadges += "<span class='duel-badge'>⚔ PVP</span> ";
-    if (enemy.isBoss) headerBadges += "<span class='boss-badge'>👑 БОСС</span> ";
+    if (enemy.isBoss||enemy.dungeonBoss) headerBadges += "<span class='boss-badge'>👑 БОСС</span> ";
     if (enemy.isElite) headerBadges += "<span class='elite-badge'>⭐ ЭЛИТА</span> ";
     document.getElementById("eHeader").innerHTML = crest(enemy.name)+ (headerBadges ? headerBadges + "<br>" : "") + "<span style='color:#205678'>" + esc(enemy.name) + "</span> [" + (enemy.level??player.level) + "] <span class='hp-num'>(" + Math.max(0, enemy.hp) + "/" + enemy.maxHp + ")</span>";
     document.getElementById("eHpBar").style.width = Math.max(0, enemy.hp / enemy.maxHp * 100) + "%";
@@ -173,6 +175,7 @@ function renderBattleScreen() {
       duelBtn.disabled = true;
       duelBtn.title = "";
     }
+    if(typeof expedition!=="undefined"&&expedition.active())newEnemyBtn.classList.add("hidden");
     skillState = null;
     if(isArena){arena13.lobby(document.getElementById("centerCol"));ArenaUI.lobby()}
   }

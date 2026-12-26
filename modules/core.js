@@ -10,7 +10,7 @@ function esc(s) {
    Шаблон берётся из SHOP_TABLE по id */
 function getTemplate(iid) {
   if (!iid) return null;
-  return SHOP_TABLE.find(function(x) { return x.id === iid; }) || null;
+  return SHOP_TABLE.find(function(x) { return x.id === iid; }) || (typeof dungeonWeapon==="function"?dungeonWeapon(iid):null);
 }
 function makeItemInstance(iid) {
   var t = getTemplate(iid);
@@ -172,6 +172,7 @@ function checkProgress() {
 function guardCombatChange() {
   if(!saveSessionActive())return false;
   if(enemy){alert("Менять характеристики, экипировку и лечиться можно после боя.");return false;}
+  if(typeof expedition!=="undefined"&&expedition.active()){alert("Сначала завершите поход в штольню.");return false;}
   return true;
 }
 function spendPoint(k) {

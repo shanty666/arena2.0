@@ -79,9 +79,10 @@ function victory() {
     player.pvpLastFight = Date.now();
     addLog("<span class='epic'>🏆 PvP: победа! Рейтинг +" + ratingDelta + " (всего: " + player.pvpRating + ")</span>", "heal");
   }
+  const inExpedition=!!enemy?.expeditionEncounter;
   const materialBefore = player.materials.t1 + player.materials.t2 + player.materials.t3;
   var dropLocations = ["forest", "caves", "graveyard"];
-  if (!isDuel && enemy && enemy.location && dropLocations.indexOf(enemy.location) >= 0) {
+  if (!inExpedition && !isDuel && enemy && enemy.location && dropLocations.indexOf(enemy.location) >= 0) {
     if (enemy.isElite) {
       player.materials.t1++;
       addLog("<span class='rare'>🟫 Элита: гарантированный грубый материал! (всего: " + player.materials.t1 + ")</span>", "heal");
@@ -108,10 +109,11 @@ function victory() {
   var fl = getFatigueLevel();
   const bonus = player.level === 0 || player.level > 5 ? 0 : player.level <= 2 ? 2 : 3;
   gold = Math.max(1, Math.floor((gold + bonus) * fl.goldMult));
+  if(inExpedition)gold=0;
   player.money += gold;
   
   /* === НАГРАДА ЗА БОССА === */
-  if (enemy && enemy.isBoss) {
+  if (!inExpedition && enemy && enemy.isBoss) {
     var bossCfg = getBossConfig(enemy.location);
     if (bossCfg) {
       if (!player.bossCooldowns) player.bossCooldowns = {};
@@ -131,7 +133,7 @@ function victory() {
   // У босса фиксированный уровень: слишком слабый босс не даёт экипировку героя.
   const eligibleLoot = !monsterLoot || (player.level > 0 && enemy.level >= player.level - (enemy.isBoss ? 1 : 0));
   const dropChance = monsterLoot ? (enemy.isElite ? ELITE_ITEM_DROP : MONSTER_ITEM_DROP) : 0.05;
-  if (!isDuel && eligibleLoot && Math.random() < dropChance) {
+  if (!inExpedition && !isDuel && eligibleLoot && Math.random() < dropChance) {
     var loc = LOCATIONS.find(function(l) { return l.id === currentLocation; }) || LOCATIONS[0];
     var locMinLevel = (loc.minLevel || 0) + 1;
     var targetLevel = Math.min(player.level, 5);
@@ -163,8 +165,8 @@ function victory() {
       }
     }
   }
-  awardHousingLoot(enemy,isDuel);
-  if(typeof livingCity!=="undefined")livingCity.mysteryVictory(enemy,isDuel);
+  if(!inExpedition)awardHousingLoot(enemy,isDuel);
+  if(!inExpedition&&typeof livingCity!=="undefined")livingCity.mysteryVictory(enemy,isDuel);
   if(typeof cityStories2!=="undefined"&&!enemy.expeditionEncounter)cityStories2.victory(enemy,isDuel);
   finishDailyBattle("win",player.materials.t1+player.materials.t2+player.materials.t3-materialBefore);
   const gain=awardBattleXp(1);

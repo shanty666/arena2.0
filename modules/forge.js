@@ -5,6 +5,7 @@ const smallForge=matchMedia('(max-width: 899px)');
 smallForge.addEventListener('change',()=>{if(player&&currentTab==='forge')renderForge()});
 
 function renderForge(){
+ if(typeof renderDungeonRecipes==="function")renderDungeonRecipes();
  const list=forgeNode('forgeList'),bench=forgeNode('forgeBench'),all=forgeNode('forgeRepairAll');
  const slots=SLOTS.filter(s=>getTemplate(player.equipment[s]?.id));
  const total=getTotalRepairCost();

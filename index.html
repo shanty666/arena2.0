@@ -143,7 +143,7 @@
 #startupNotice[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="book.css?v=telegram1"><link rel="stylesheet" href="wide.css?v=telegram1">
-<link rel="stylesheet" href="classic.css?v=telegram1"><link rel="stylesheet" href="town.css?v=telegram1"><link rel="stylesheet" href="court.css?v=telegram1"><link rel="stylesheet" href="side.css?v=rail1"><link rel="stylesheet" href="bag.css?v=telegram1"><link rel="stylesheet" href="life.css?v=telegram1"><link rel="stylesheet" href="exchange.css?v=telegram1"><link rel="stylesheet" href="modules/combat/skin.css?v=telegram1"><link rel="stylesheet" href="modules/ui/components.css?v=telegram1"><link rel="stylesheet" href="modules/ui/mentor.css?v=telegram1"><link rel="stylesheet" href="modules/ui/theme.css?v=telegram1"><link rel="stylesheet" href="shop-book.css?v=telegram1"><link rel="stylesheet" href="forge.css?v=telegram1"><link rel="stylesheet" href="modules/combat/effects.css?v=telegram1"><link rel="stylesheet" href="modules/ui/interface2.css?v=city-expedition1"><link rel="stylesheet" href="modules/ui/living-city.css?v=citystories1"><link rel="stylesheet" href="modules/ui/housing.css?v=telegram1"></head>
+<link rel="stylesheet" href="classic.css?v=telegram1"><link rel="stylesheet" href="town.css?v=telegram1"><link rel="stylesheet" href="court.css?v=telegram1"><link rel="stylesheet" href="side.css?v=rail1"><link rel="stylesheet" href="bag.css?v=telegram1"><link rel="stylesheet" href="life.css?v=telegram1"><link rel="stylesheet" href="exchange.css?v=telegram1"><link rel="stylesheet" href="modules/combat/skin.css?v=telegram1"><link rel="stylesheet" href="modules/ui/components.css?v=telegram1"><link rel="stylesheet" href="modules/ui/mentor.css?v=telegram1"><link rel="stylesheet" href="modules/ui/theme.css?v=telegram1"><link rel="stylesheet" href="shop-book.css?v=telegram1"><link rel="stylesheet" href="forge.css?v=telegram1"><link rel="stylesheet" href="modules/combat/effects.css?v=telegram1"><link rel="stylesheet" href="modules/ui/interface2.css?v=mine2"><link rel="stylesheet" href="modules/ui/living-city.css?v=citystories1"><link rel="stylesheet" href="modules/ui/housing.css?v=telegram1"></head>
 <body>
 
 <dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button aria-label="Закрыть" class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
@@ -285,6 +285,7 @@
       </section>
       <section id="forgeBench" aria-live="polite"></section>
     </div>
+    <section id="dungeonForgeRecipes" class="locationGuide"></section>
   </div>
 
   <div id="shop" class="panel hidden">
@@ -388,7 +389,8 @@
 <button id="warning15"></button>
 <dialog id="saveAccess" class="ui-dialog" aria-labelledby="saveAccessHeading" style="max-width:min(420px,90vw);padding:20px"><h3 id="saveAccessHeading">Сохранение героя</h3><p id="saveAccessText"></p><button id="saveAccessAction">Обновить вкладку</button></dialog>
 <script src="modules/save-session.js?v=saveguard2"></script>
-<script src="modules/core.js?v=saveguard2"></script>
+<script src="modules/dungeon-weapons.js?v=mine2"></script>
+<script src="modules/core.js?v=mine2"></script>
 <script src="arena.js?v=citystories1"></script><script src="modules/ui/components.js?v=avatars2"></script><script src="modules/combat/exchanges.js?v=saveguard1"></script>
 <script src="modules/combat/skills.js?v=saveguard1"></script>
 <script src="modules/bots/personality.js?v=telegram1"></script>
@@ -396,25 +398,25 @@
 <script src="modules/bots/ai.js?v=groupfists1"></script>
 <script src="modules/combat/weapons.js?v=groupfists1"></script>
 <script src="modules/combat/abilities.js?v=groupfists1"></script>
-<script src="modules/progress.js?v=telegram1"></script>
+<script src="modules/progress.js?v=mine2"></script>
 <script src="modules/combat/clock.js?v=saveguard1"></script>
 <script src="modules/housing.js?v=citystories1"></script><script src="modules/carpenter.js?v=telegram1"></script>
-<script src="modules/profile.js?v=saveguard2"></script>
+<script src="modules/profile.js?v=mine2"></script>
 <script src="modules/equipment.js?v=armorcraft1"></script>
 <script src="modules/bots/power.js?v=groupfists1"></script>
 <script src="modules/bots/generator.js?v=extreme-match1"></script>
 <script src="modules/bots/matchmaking.js?v=extreme-match2"></script>
-<script src="modules/expedition.js?v=mine-preview1"></script>
-<script src="modules/combat/view.js?v=city-expedition1"></script>
+<script src="modules/expedition.js?v=mine2"></script>
+<script src="modules/combat/view.js?v=mine2"></script>
 <script src="modules/home.js?v=saveguard2"></script>
-<script src="modules/forge.js?v=armorcraft1"></script>
+<script src="modules/forge.js?v=mine2"></script>
 <script src="modules/quests.js?v=questnav2"></script>
 <script src="modules/shop.js?v=weaponbalance1"></script>
-<script src="modules/inventory.js?v=saveguard2"></script>
-<script src="modules/combat/opponents.js?v=citystories1"></script>
-<script src="modules/combat/match.js?v=city-expedition1"></script>
+<script src="modules/inventory.js?v=mine2"></script>
+<script src="modules/combat/opponents.js?v=mine2"></script>
+<script src="modules/combat/match.js?v=mine2"></script>
 <script src="modules/combat/damage.js?v=groupfists1"></script>
-<script src="modules/combat/results.js?v=city-expedition1"></script>
+<script src="modules/combat/results.js?v=mine2"></script>
 <script src="modules/ranking.js?v=telegram1"></script>
 <script src="modules/community.js?v=telegram1"></script>
 <script src="modules/combat/persistence.js?v=saveguard2"></script>

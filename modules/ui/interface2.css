@@ -452,3 +452,39 @@ body #createOverlay .brand{font-family:var(--game-title);font-weight:400}
  .expeditionPanel .locationArt{height:100%;margin:0;min-height:180px;max-height:230px}
  .expeditionContent p:first-child{margin-top:0}
 }
+/* Dungeon preview: all unexplored cells have identical appearance. */
+#game #fight .mineAdventure{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:10px}
+.mineAdventure>header,.mineFloors{grid-column:1/-1}
+.mineFloors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.mineFloors>div{border:1px solid var(--ui-edge);background:var(--ui-paper);padding:8px;border-radius:4px}
+.mineFloors>div.current{background:var(--ui-green);color:var(--ui-card)}
+.mineFloors small{display:block;font-size:.85em}
+.mineMap{min-width:0;background:#222a29;border:1px solid #876c47;border-radius:4px;padding:12px;color:#eddfbd;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.mineMap.floor0{background:radial-gradient(ellipse at 16% 28%,#4a443b99 0 2%,transparent 3%),radial-gradient(ellipse at 75% 62%,#57504688 0 2%,transparent 3%),radial-gradient(ellipse at center,#383a34,#212727);background-size:140px 96px,180px 125px,100% 100%}
+.mineMap.floor1{background:repeating-linear-gradient(8deg,#1c3032 0 35px,#263d3f 36px 38px,#1c3032 39px 72px)}
+.mineMap.floor2{background:repeating-linear-gradient(0deg,#232827 0 44px,#363b39 44px 46px,#232827 46px 90px)}
+.mineGrid{display:grid;grid-template-columns:repeat(var(--mineCols),minmax(0,1fr));width:100%;max-width:800px;gap:3px}
+#game #fight .mineGrid button.mineCell{margin:0!important;padding:0!important;min-height:0!important;aspect-ratio:1;border:1px solid #8a908b!important;border-radius:4px;background:#616562!important;color:#f8e6ab;position:relative;opacity:1!important;box-shadow:inset 0 0 0 3px #4d524e;display:grid;place-items:center}
+#game #fight .mineGrid button.mineCell.visited{background:#9e8051!important;border-color:#c49c59!important;box-shadow:inset 0 0 0 3px #7f6746}
+#game #fight .mineGrid button.mineCell.hero{outline:2px solid #f4cf77;z-index:1}
+.mineCell:not(:disabled):hover,.mineCell:not(:disabled):focus-visible{outline:2px solid #f0d195}
+.mineTorch{position:absolute;right:13%;top:10%;width:18%;height:28%;border-radius:60% 55% 60% 55%;background:#ffe58a;box-shadow:0 0 8px 3px #f4ad42;transform:rotate(8deg)}
+.mineTorch:after{content:"";position:absolute;left:38%;top:96%;height:55%;width:30%;background:#5b4129}
+.mineCell b{font-size:clamp(12px,2.2vw,29px);text-shadow:0 1px 3px #1f211a}
+.mineMap p{font-size:.9em;margin:10px 0 0;text-align:center}
+.mineDirections{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#game .mineDirections button{width:100%;margin:0}
+.mineDanger{padding:7px;border:1px solid #bb815d;background:#f4e3ce;color:#7e321d}
+#game .dungeonGear{outline:2px solid #cdb05f;outline-offset:-2px}
+#dungeonForgeRecipes{margin-top:12px;padding:10px}
+.dungeonRecipeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.dungeonRecipeGrid article{padding:8px;border:1px solid var(--ui-edge);border-radius:4px;background:var(--ui-card)}
+.dungeonRecipeGrid article p{margin:5px 0}
+#expeditionTarget{max-width:100%;width:min(100%,460px)}
+@media(max-width:899px){#game #fight .mineAdventure{display:block}.mineFloors{margin:6px 0}.mineFloors>div{padding:4px;font-size:.81em}.mineMap{padding:7px}.mineGrid{gap:2px}.mineAdventure .expeditionContent{padding:8px 0}}
+
+#game #fight:has(.mineAdventure):not(.in-round) .battle-grid,#game #fight:has(.mineAdventure):not(.in-round)>h3,#game #fight:has(.mineAdventure):not(.in-round)>#log{display:none!important}
+#game .mineDirections button{min-height:44px}
+/* Avoid inheriting the forge's full-width blueprint size on recipe thumbnails. */
+#game #forge .dungeonRecipeGrid .gear{display:inline-block!important;width:64px!important;height:64px!important;max-width:64px!important;min-width:0!important;vertical-align:middle;margin:0 6px 6px 0}
+#game #fight:has(.mineAdventure):not(.in-round) .center-col,#game #fight:has(.mineAdventure):not(.in-round)>h2{display:none!important}
