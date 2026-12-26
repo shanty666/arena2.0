@@ -105,6 +105,7 @@ const livingCity=(()=>{
   if(mysteryStage()==="offer")list.push(["Поручение","Фонарь вновь гаснет по ночам. Смотритель ждёт героя в ратуше."]);
   if(mysteryDone(player))list.push(["Ваше событие","Тайна фонаря раскрыта. "+mysteryEnding(player)+" Фонарь вновь горит."]);
   if(typeof cityStories2!=="undefined")list.push(...cityStories2.events());
+  if(player.mineExpeditionFirst)list.push(["Ваше событие","Вы нашли выход из заброшенной штольни."+(player.mineExpeditionFirstRoute==="safe"?" Пройден тихий обход.":player.mineExpeditionFirstRoute==="side"?" Исследовано подземное озеро.":"")]);
   if(player.level>0)list.push(["Ваше достижение","Ваш герой достиг "+player.level+" уровня."]);
   if(player.wins>=100)list.push(["Ваше достижение","Вы одержали не менее ста побед на арене."]);
   if(points()>0)list.push(["Ваше событие","Выполнено городских поручений: "+points()+" из "+stories.length+"."]);

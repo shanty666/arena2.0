@@ -443,3 +443,12 @@ body #createOverlay .brand{font-family:var(--game-title);font-weight:400}
 #game #fight:is(.solo,.multi) #eDoll[data-art="hero"]:before{transform:translateX(-50%) scaleX(-1)}
 #lobbyFigure[data-art="hero"]{background:var(--hero-art) center bottom/contain no-repeat;aspect-ratio:2/3}
 .resultArt[style*="--hero-art"]:before{background:var(--hero-art) center bottom/contain no-repeat;aspect-ratio:2/3}
+.expeditionPanel{margin:8px 0;padding:12px}
+.expeditionPanel .locationArt{height:clamp(90px,18vw,180px);margin:8px 0;}
+.expeditionPanel button{margin:4px;max-width:100%}
+@media(min-width:1100px){
+ .expeditionPanel{display:grid;grid-template-columns: minmax(0,7fr) minmax(0,3fr);gap:8px}
+ .expeditionPanel header{grid-column:1/-1}
+ .expeditionPanel .locationArt{height:100%;margin:0;min-height:180px;max-height:230px}
+ .expeditionContent p:first-child{margin-top:0}
+}

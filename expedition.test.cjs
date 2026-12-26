@@ -1,0 +1,38 @@
+const assert=require('node:assert/strict'), vm=require('node:vm'), fs=require('node:fs');
+let now=1000000000, saves=0, allowed=true, gathering=false;
+const c=vm.createContext({player:{level:2,money:25,exp:100},enemy:null,currentLocation:"forest",currentTab:"fight",
+ Date:{now:()=>now},arena13:{waiting:false},saveSessionActive:()=>allowed,gatheringActive:()=>gathering,
+ switchLocation:id=>c.currentLocation=id, renderLocationTabs(){},save(){saves++}});
+vm.runInContext(fs.readFileSync('modules/expedition.js','utf8')+';globalThis.e=expedition',c);
+const e=c.e;
+assert.equal(e.open(),false);
+c.player.level=3;assert.equal(e.open(),true);gathering=true;assert.equal(e.start(),false);
+gathering=false;c.player.workShift="short";c.player.workEndTime=now+1000;assert.equal(e.start(),false);
+delete c.player.workShift;allowed=false;assert.equal(e.start(),false);allowed=true;
+assert.equal(e.start(),true);assert.equal(e.start(),false);
+assert.equal(e.advance('signals'),false);assert.equal(e.advance('safe'),true);
+assert.equal(e.leave(),true);assert.equal(e.advance('signals'),false);assert.equal(e.open(),true);
+assert.equal(e.advance('signals'),true);
+const tokenFor=()=>{const r=c.player.mineExpedition;return r.startedAt+':'+r.step+':'+(r.attempt||0)};
+let token=tokenFor(),tagged={name:"Пещерный тролль",location:"caves"};
+assert.equal(e.canFight(token,tagged.name),true);assert.equal(e.canFight(token,"Слепой краб"),false);
+assert.equal(e.result(tagged,true),false);
+assert.equal(e.mark(token,{...tagged,isElite:true}),false);
+assert.equal(e.mark(token,tagged),true);
+assert.equal(e.canFight(token,tagged.name),false);
+c.player=JSON.parse(JSON.stringify(c.player));tagged=JSON.parse(JSON.stringify(tagged));
+assert.equal(e.result({...tagged,expeditionEncounter:'unrelated'},true),false);
+let writes=saves;
+assert.equal(e.result(tagged,false),true);assert.equal(saves,writes);assert.equal(e.canFight(token,tagged.name),false);
+const stale={...tagged};token=tokenFor();tagged={name:tagged.name,location:tagged.location};assert.equal(e.canFight(token,tagged.name),true);
+assert.equal(e.mark(token,tagged),true);assert.equal(e.result(stale,true),false);assert.equal(e.result(tagged,true),true);assert.equal(e.result(tagged,true),false);
+assert.equal(e.firstDone(),true);assert.equal(c.player.mineExpeditionFirstRoute,"safe");assert.equal(e.start(),false);assert.equal(c.player.money,25);assert.equal(c.player.exp,100);
+now+=86400000;assert.equal(e.start(),true);assert.equal(e.advance('side'),true);
+token=tokenFor();tagged={name:"Слепой краб",location:"caves"};
+assert.equal(e.mark(token,tagged),true);assert.equal(e.result(tagged,true),true);
+assert.equal(c.player.mineExpedition.step,"guardian");
+now+=86400000;assert.equal(e.start(),false,'same active run resumes after deadline');
+token=tokenFor();tagged={name:"Пещерный тролль",location:"caves"};
+assert.equal(e.mark(token,tagged),true);assert.equal(e.result(tagged,true),true);
+assert.equal(c.player.mineExpeditionFirstRoute,"safe");assert.equal(e.start(),true);assert.equal(c.player.money,25);assert.equal(c.player.exp,100);
+console.log("PASS level gate, work/gather/lock, both routes, pause/resume, exact encounter marker persistence, defeat/retry, duplicate rejection, 24-hour entry, no added rewards");

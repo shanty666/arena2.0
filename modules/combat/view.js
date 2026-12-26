@@ -38,7 +38,7 @@ function locationGuide(loc){
   const gear=first<=last?"экипировка своего уровня (ур. "+(first===last?first:first+"–"+last)+")":"экипировка этого уровня пока отсутствует";
   const enemies=boss?"Уровень "+loc.minLevel+" · "+info[1]+". Повторный вызов через "+(boss.cooldownMs/3600000)+" ч после победы.":info[1]+": "+loc.enemies.slice(0,3).join(", ")+". Элита — "+(ELITE_NAMES[loc.id]||[]).slice(0,2).join(", ")+".";
   const loot=(boss?"Легендарный остаток":locationAllowsT2(loc.id)?"Грубый и редкий материалы":"Грубый материал")+"; серебро; "+gear+"."+(loc.id==="forest"?" Со зверей также шкуры и клыки.":"");
-  return '<aside class="locationGuide" aria-label="Сведения о локации"><header>'+esc(info[0])+'</header><p><b>Кто ждёт: </b>'+esc(enemies)+'</p><p><b>Возможная добыча: </b>'+esc(loot)+'</p>'+ (['forest','caves'].includes(loc.id)?'<p><b>Мирный сбор с уровня 3:</b> '+(loc.id==='forest'?'сосна, берёза, дуб':'руда и камень')+'</p><button type="button" '+(player.level<3?'disabled':'onclick="switchTab(\''+(loc.id==='forest'?'lumber':'mine')+'\')"')+'>'+(loc.id==='forest'?'Лесозаготовки':'Безопасная шахта')+'</button>':'')+'</aside>';
+  return '<aside class="locationGuide" aria-label="Сведения о локации"><header>'+esc(info[0])+'</header><p><b>Кто ждёт: </b>'+esc(enemies)+'</p><p><b>Возможная добыча: </b>'+esc(loot)+'</p>'+ (['forest','caves'].includes(loc.id)?'<p><b>Мирный сбор с уровня 3:</b> '+(loc.id==='forest'?'сосна, берёза, дуб':'руда и камень')+'</p><button type="button" '+(player.level<3?'disabled':'onclick="switchTab(\''+(loc.id==='forest'?'lumber':'mine')+'\')"')+'>'+(loc.id==='forest'?'Лесозаготовки':'Безопасная шахта')+'</button>':'')+(loc.id==='caves'&&typeof expedition!=='undefined'?expedition.entry():'')+'</aside>';
 }
 function renderLocationTabs() {
   var box = document.getElementById("locationTabs");
@@ -54,7 +54,7 @@ function renderLocationTabs() {
       (active&&!locked?'<button class="locationStart" '+(loc.isBoss&&(player.bossCooldowns?.[loc.id]||0)>Date.now()?'disabled':'onclick="document.getElementById(&quot;newEnemyBtn&quot;).click()"')+'>'+(loc.isBoss?'Вызвать босса':'Найти противника')+'</button>':'')+'</div></article>'+locationGuide(loc)+'</div>';
   }
   box.innerHTML='<header class="locationHeading"><h3>Городские ворота</h3><button onclick="switchTab(&quot;city&quot;)">Вернуться в город</button></header>'+
-   (typeof livingCity!=="undefined"?livingCity.mysteryGate():"")+(typeof cityStories2!=="undefined"?cityStories2.gates():"")+'<div class="locationGuideHeading"><b>Локации и доступ</b><span>Путевые заметки · угрозы и трофеи</span></div><div class="locationCards">'+locations.filter(l=>!l.isBoss).map(card).join('')+'</div><h3 class="bossHeading">Особые противники</h3><div class="locationCards bossCards">'+locations.filter(l=>l.isBoss).sort((a,b)=>a.minLevel-b.minLevel).map(card).join('')+'</div>';
+   (typeof livingCity!=="undefined"?livingCity.mysteryGate():"")+(typeof cityStories2!=="undefined"?cityStories2.gates():"")+(typeof expedition!=="undefined"?expedition.html():"")+'<div class="locationGuideHeading"><b>Локации и доступ</b><span>Путевые заметки · угрозы и трофеи</span></div><div class="locationCards">'+locations.filter(l=>!l.isBoss).map(card).join('')+'</div><h3 class="bossHeading">Особые противники</h3><div class="locationCards bossCards">'+locations.filter(l=>l.isBoss).sort((a,b)=>a.minLevel-b.minLevel).map(card).join('')+'</div>';
 }
 function switchLocation(id) {
   if (enemy) { alert("Сначала закончи текущий бой!"); return; }
