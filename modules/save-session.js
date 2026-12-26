@@ -78,7 +78,12 @@ function startSaveSession(init){
   }
   function acquire(takeover=false){
     if(!navigator.locks?.request){fallback();return;}
-    navigator.locks.request(HERO_SAVE_KEY,{ifAvailable:!takeover},lock=>{
+    // A mobile WebView may be suspended while holding its lock. Never force it:
+    // give the player a way out of the wait without touching either save.
+    const abort=takeover?new AbortController():null;
+    const timeout=abort?setTimeout(()=>abort.abort(),5000):null;
+    navigator.locks.request(HERO_SAVE_KEY,{ifAvailable:!takeover,...(abort?{signal:abort.signal}:{})},lock=>{
+      if(timeout!==null)clearTimeout(timeout);
       if(!lock){
         saveNotice("Игра уже открыта в другой вкладке. Продолжить здесь и остановить ту вкладку?",()=>{
           try{localStorage.setItem(TAKEOVER_KEY,String(Date.now())+"-"+Math.random());}
@@ -89,8 +94,15 @@ function startSaveSession(init){
         },"Продолжить здесь");
         return;
       }
-      return new Promise(resolve=>{releaseSaveLock=resolve;begin();});
+      return new Promise(resolve=>{
+        releaseSaveLock=resolve;
+        window.addEventListener("pagehide",e=>{if(e.persisted){saveBlocked=true;releaseSaveLock?.();releaseSaveLock=null;}});
+        window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+        begin();
+      });
     }).catch(error=>{
+      if(timeout!==null)clearTimeout(timeout);
+      if(error.name==="AbortError"){saveNotice("Предыдущая вкладка не отвечает. Закрой её и обнови эту вкладку.");return;}
       if(error.name==="SecurityError"||error.name==="NotSupportedError"){fallback();return;}
       saveNotice("Не удалось открыть сохранение. Обнови вкладку.");console.warn(error);
     });
