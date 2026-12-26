@@ -99,7 +99,7 @@ const exchanges=(()=>{
   if(!game||!alive(f)||!alive(player))return;
   load(pair(f));
   if(manual)closePanels();
-  renderBattleScreen()
+  renderBattleScreen();if(manual)save()
  }
  function begin(p,from,choice,t){
   p.from=from;p.move=choice;p.until=t+arena13.seconds*1000;p.warned=false;p.focused=false;
@@ -119,7 +119,7 @@ const exchanges=(()=>{
   if(incoming(p))resolve(p,choice,t);else begin(p,player,choice,t);
   if(!game)return;
   const next=order()[0]||game.pairs.find(x=>x.a===player&&alive(x.b)&&!x.from&&!targetLimit(x.b));
-  select(next?.b||enemy);render()
+  select(next?.b||enemy);render();save()
  }
  // Delay health changes until both sides have performed their committed actions.
  function exchange(p,a,b){
@@ -160,10 +160,10 @@ const exchanges=(()=>{
    return
   }
   if(!alive(enemy))load(pair(game.foes.find(alive)));
-  if(alive(player)&&p.a===player)save()
+  // The entire exchange is committed by submit or tick, including background fights.
  }
  function tick(){
-  if(!game)return;
+  if(!game||!saveSessionActive())return;
   const t=now();let changed=false;
   for(const p of game.pairs){
    if(!p.from)continue;
@@ -198,7 +198,18 @@ const exchanges=(()=>{
     }
    }
   }
-  if(changed)renderBattleScreen();else paint()
+  if(changed){renderBattleScreen();save()}else paint()
+ }
+ function snapshot(ref){
+  return {own:game.own,channel:game.channel,next:game.next,ours:game.ours.map(ref),foes:game.foes.map(ref),
+   pairs:game.pairs.map(p=>({...p,a:ref(p.a),b:ref(p.b),from:ref(p.from),state:p.state?{selectedSkill:p.state.selectedSkill}:null}))};
+ }
+ function restore(s,get,shared){
+  game={own:s.own,channel:s.channel,next:s.next,ours:s.ours.map(get),foes:s.foes.map(get),
+   pairs:s.pairs.map(p=>({...p,a:get(p.a),b:get(p.b),from:get(p.from),state:p.state?{p:shared,selectedSkill:p.state.selectedSkill}:null}))};
+  staged=null;context='';filter='all';
+  load(pair(enemy));fight.classList.add('multi');$('logFilters').hidden=false;
+  switchChatTab(channel());
  }
  function closePanels(){
   fight.classList.remove('showLog','showTeams');if(!docked()&&CHAT_OPEN)closeChatForce()
@@ -252,7 +263,7 @@ const exchanges=(()=>{
  });
  matchMedia('(min-width:1100px)').addEventListener('change',()=>{if(game||fight.classList.contains('solo'))syncDock()});
  setInterval(tick,250);
- return {start,submit,center,paint,channel,get active(){return !!game},get resolving(){return !!staged},get background(){return context==='team'},
+ return {start,submit,center,paint,channel,snapshot,restore,fighters(){return [...game.ours,...game.foes]},get active(){return !!game},get resolving(){return !!staged},get background(){return context==='team'},
   defer(f,n,k,visual){if(!staged)return false;staged.push([f,n,k,visual]);return true},
   log(el){if(game)el.dataset.scope=context||'all'},
   participant(n){return game&&[...game.ours,...game.foes].find(f=>f.name===n)}

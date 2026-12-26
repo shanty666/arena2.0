@@ -155,3 +155,66 @@ for(let level=0;level<=5;level++)for(const style of vm.runInContext('Object.keys
 }
 arena.unarmed=false;
 console.log('Кулачные группы:',fistGroups,'подборов, без экипировки, баланс команд ≤5%');
+
+// Резервный поиск: все четыре направления очков и дорогие реальные комплекты.
+// Проверяем бюджет по существующим порогам XP (старые лишние AP_REWARDS не начисляются).
+let reserves=0;
+function checkLegal(bot,hero){
+  assert.ok(bot,JSON.stringify([hero.level,hero.ap,hero.str,hero.agi,hero.intu,hero.end,game.battlePower(hero)]));
+  const {level,ap,baseStats:s}=bot;
+  const budget=16+game.AP_REWARDS.slice(0,level+1).reduce((sum,r,l)=>sum+
+    r.slice(0,l===level?ap+1:game.XP_TABLE[l].length).reduce((a,b)=>a+b,0),0);
+  assert.equal(level,hero.level);
+  assert.ok(Math.abs(ap-hero.ap)<=1);
+  assert.equal(s.autoEnd,game.automaticEnd({level,ap}));
+  assert.equal(s.str+s.agi+s.intu+s.end-s.autoEnd,budget);
+  assert.ok(s.str>=1&&s.agi>=1&&s.intu>=1&&s.end>s.autoEnd);
+  for(const [slot,inst] of Object.entries(bot.equipMap)){
+    const item=game.getTemplate(inst.id);
+    assert.ok(game.checkRequirements(item,s).ok&&game.checkMinLevel(item,level));
+    assert.ok(item.slot===slot||slot==='ring2'&&item.slot==='ring1'||slot==='shield'&&game.isWeapon(item)&&!item.twoHand);
+    assert.equal(inst.dur,game.getMaxDurability(item));
+    assert.ok(inst.upg>=0&&inst.upg<=5&&inst.craft>=0&&inst.craft<=3);
+  }
+  assert.ok(!bot.equipMap.shield||!game.weaponAt(bot)?.twoHand);
+  assert.equal(bot.hp,50+6*bot.end+bot.equipBonus.hpFlat);
+  assert.ok(game.duelBand(game.battlePower(hero),game.battlePower(bot)));
+  reserves++;
+}
+seed=9381;
+for(let level=0;level<=game.MAX_LEVEL;level++){
+  const steps=[...new Set([0,game.XP_TABLE[level].length-1])];
+  for(const ap of steps){
+    for(const key of game.STAT_KEYS){
+      // Проверка всех направлений без оружия.
+      const autoEnd=game.automaticEnd({level,ap}),hero=game.player={level,ap,str:1,agi:1,intu:1,end:1+autoEnd,autoEnd,equipment:{}};
+      hero[key]+=game.botPointBudget(level,ap);
+      const old=JSON.stringify(hero);
+      for(const mode of ['duel','fists']){
+        arena.mode=mode;const bot=game.matchOpponent(hero,'equal');
+        checkLegal(bot,hero);
+        if(mode==='fists')assert.equal(Object.keys(bot.equipMap).length,0);
+      }
+      assert.equal(JSON.stringify(hero),old);
+    }
+    if(level>0)for(const style of vm.runInContext('Object.keys(BOT_PATHS)',game)){
+      arena.mode='duel';
+      const source=game.generateBot({level,ap},{style,ap,outfit:'full',upg:5,craft:3});
+      const hero=game.player={...source.baseStats,level,ap,equipment:source.equipMap};
+      checkLegal(game.matchOpponent(hero,'equal'),hero);
+    }
+  }
+}
+// Редкий законный критовик ур. 9: тяжёлый щит и полный +5/+3.
+arena.mode='duel';
+const criticalGear={weapon:'pilot_swords_2',shield:'bb_5_5_d',head:'p_h_kaska_duha',earring:'p_er_puteshestvennika',amulet:'p_am_predatelya',ring1:'p_ri_puteshestvennika',ring2:'p_ri_puteshestvennika',chest:'p_ch_duha3',belt:'p_bl_zlodeya2',legs:'p_lg_predatelya',wrists:'p_gl_snaypera',bracers:'p_br_bezumca',greaves:'p_gr_razboynika'};
+const critical=game.player={level:9,ap:0,str:22,agi:21,intu:44,end:89,autoEnd:81,
+  equipment:Object.fromEntries(Object.entries(criticalGear).map(([slot,id])=>[slot,{...game.makeItemInstance(id),upg:slot==='weapon'?5:0,craft:slot==='weapon'?0:3}]))};
+for(let i=0;i<8;i++){
+  seed=341139+20415*10007+i*821;
+  checkLegal(game.matchOpponent(critical,['weak','equal','strong'][i%3]),critical);
+}
+arena.mode='';
+assert.throws(()=>game.generateBot({level:5,ap:0},{upg:6}),/Недопустимые параметры/);
+assert.throws(()=>game.generateBot({level:5,ap:0},{craft:4}),/Недопустимые параметры/);
+console.log('Резерв: '+reserves+' поисков, реальный бюджет 0–13, законная заточка/укрепление, кулаки без экипировки.');

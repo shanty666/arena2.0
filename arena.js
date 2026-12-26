@@ -164,7 +164,7 @@ const arena13=(()=>{
   }else $('newEnemyBtn').onclick()
  }
  setInterval(()=>{
-  if(typeof player==='undefined'||!player||enemy||currentTab!=='fight'||currentLocation!=='arena')return;
+  if(typeof player==='undefined'||!player||!saveSessionActive()||enemy||currentTab!=='fight'||currentLocation!=='arena')return;
   const now=Date.now();
   if(pending){
    if($('popup').open)return;
@@ -251,5 +251,5 @@ const arena13=(()=>{
   const r=rooms.find(q=>q.rows.flat().includes(name));
   return r?{name,level:r.level}:null
  }
- return {participant,clear,gates,drinks,drink,panorama,guide,get waiting(){return !!pending},get seconds(){return match?.seconds},get mode(){return active},get unarmed(){return unarmed()},label,lobby,prepare,teams,roster,advance,startPairs,end,training,duel(){active='duel'},saved(){return active==='practice'?{...player,hp:initialHp}:player}}
+ return {participant,clear,gates,drinks,drink,panorama,guide,get waiting(){return !!pending},get seconds(){return match?.seconds},get mode(){return active},snapshot(){return {active,selected,match,initialHp,used}},restore(s){active=s.active;selected=s.selected;match=s.match;initialHp=s.initialHp;used=s.used;},get unarmed(){return unarmed()},label,lobby,prepare,teams,roster,advance,startPairs,end,training,duel(){active='duel'},saved(){return active==='practice'?{...player,hp:initialHp}:player}}
 })();

@@ -42,20 +42,63 @@ function matchOpponent(hero, band=rollDuelBand()) {
       if(duelBand(target,battlePower(bot))) return bot;
     }
   }
-  // Крайние распределения очков без копирования героя и скрытых усилений.
-  const {level,ap}=scope;
-  const stats=botStats(level,ap,"Универсал");
-  const pool=stats.str+stats.agi+stats.intu+stats.end-stats.autoEnd-4;
-  for(const outfit of unarmed?["bare"]:["bare","full"]){
-    for(let i=0;i<=10;i++){
-      const strength=Math.round(pool*i/10);
-      const base={str:1+strength,agi:1,intu:1,end:1+stats.autoEnd+pool-strength,autoEnd:stats.autoEnd};
-      const bot=assembleBot(level,ap,i<5?"Танк":"Берсерк",base,outfit,0,
-        PVP_NAMES[Math.floor(Math.random()*PVP_NAMES.length)]);
-      if(duelBand(target,battlePower(bot))) return bot;
+  // Резервные законные сборки: все направления очков, затем редкая дорогая экипировка.
+  const own=powerComponents(hero),ratio=(a,b)=>Math.abs(Math.log(a/b));
+  const goal=target*({weak:.925,equal:1,strong:1.075}[band]||1);
+  let reserve=null, quality=Infinity;
+  function consider(bot){
+    const score=battlePower(bot),actual=duelBand(target,score);
+    if(!actual)return;
+    const c=powerComponents(bot);
+    // В резерве близкая БС важна, но не должна скрывать противоположный
+    // профиль силы удара и живучести. Выбираем сходный по бою вариант.
+    const delta=ratio(own.stats+own.weapon+2,c.stats+c.weapon+2)
+      +.6*ratio(own.hp,c.hp)+.65*ratio(own.protection,c.protection)
+      +.5*ratio(100+own.mods,100+c.mods)+.8*ratio(score,goal)
+      +(actual===band?0:.45);
+    if(delta<quality){reserve=bot;quality=delta;}
+  }
+  for(const ap of [scope.ap,scope.ap+1,scope.ap-1]){
+    if(ap<0||ap>=XP_TABLE[scope.level].length)continue;
+    for(const bot of reserveBots({...scope,ap},unarmed)){
+      consider(bot);
+      if(quality<.06)break;
+    }
+    if(reserve)return reserve;
+  }
+  // Нестандартные дорогие комбинации могут не попасть в ограниченный набор.
+  // Последняя небольшая серия случайных, но реальных максимальных комплектов.
+  if(!unarmed)for(let i=0;i<48;i++)consider(generateBot(scope,{outfit:"full",upg:5,craft:3}));
+  return reserve;
+}
+
+// Независимые распределения бюджета, не копия характеристик игрока.
+function* reserveStats(level,ap) {
+  const autoEnd=automaticEnd({level,ap}),pool=botPointBudget(level,ap);
+  const styles=["Берсерк","Уворотчик","Критовик","Танк"];
+  for(let i=0;i<4;i++) for(let j=i;j<4;j++) {
+    // Крайние и промежуточные точки между двумя направлениями.
+    for(const ratio of i===j?[1]:[.5,.25,.75,.1,.9]) {
+      const points=[1,1,1,1+autoEnd],part=Math.round(pool*ratio);
+      points[i]+=part; points[j]+=pool-part;
+      const base=Object.fromEntries(STAT_KEYS.map((k,n)=>[k,points[n]]));
+      yield {base:{...base,autoEnd},style:i===1&&j===2&&ratio===.5?"Ловкач":styles[ratio>=.5?i:j]};
     }
   }
-  return null;
+}
+
+function* reserveBots({level,ap},unarmed) {
+  const choices=[...reserveStats(level,ap)];
+  const name=()=>PVP_NAMES[Math.floor(Math.random()*PVP_NAMES.length)];
+  for(const {base,style} of choices) yield assembleBot(level,ap,style,base,"bare",0,name());
+  if(unarmed)return;
+  // Усиленные комплекты доступны только резервному поиску.
+  for(const [upg,craft] of [[4,0],[5,0],[5,2],[5,3],[3,3]]) {
+    for(const style of Object.keys(BOT_PATHS)) yield generateBot({level,ap},{style,ap,outfit:"full",upg,craft});
+  }
+  for(const {base,style} of choices) for(const [upg,craft] of [[0,0],[3,0],[5,3]]) {
+    yield assembleBot(level,ap,style,base,"full",upg,name(),undefined,craft);
+  }
 }
 
 // Составы из 2–3 бойцов. Маска исключает попадание одного бота в обе команды.
@@ -73,8 +116,10 @@ function balancedGroup(hero, size) {
     }
   }
   // Добавляем только новые сочетания с последним кандидатом.
-  for(let i=0;i<14;i++){
-    const bot = generateBot(hero,isUnarmedBattle()||i===8||i===11 ? {outfit:"bare"} : {});
+  for(let i=0;i<19;i++){
+    if(i===14&&gap<=.05) break;
+    const bot = i<14 ? generateBot(hero,isUnarmedBattle()||i===8||i===11 ? {outfit:"bare"} : {}) : matchOpponent(hero,"equal");
+    if(!bot)break;
     pool.push({bot,score:battlePower(bot)});
     function extend(end,mask,sum,members) {
       if(members.length===size-1){

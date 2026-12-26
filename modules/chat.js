@@ -196,6 +196,7 @@ function startFakeChat() {
   function scheduleNext() {
     var delay = 30000 + Math.random() * 30000; // 30-60 сек
     CHAT_FAKE_TIMER = setTimeout(function() {
+      if(!saveSessionActive())return;
       var roll = Math.random();
       if (roll < 0.75) {
         // общий чат
@@ -344,15 +345,27 @@ setInterval(function() {
   }
 }, 30000);
 (function init() {
+  startSaveSession(()=>{
   try {
     var saved = loadSave();
     if (saved && saved.name) {
+      const battle=saved._arenaBattle;delete saved._arenaBattle;
       player = saved; updateFolio();
       ensureFields();
       isDuel = false; skillState = null; combatState = { dodgeBoost: 0 };
       battleRecording = false; battleEvents = []; battleRounds = 0;
-      renderBattleScreen(); renderHome(); switchTab(requestedTab());
+      if(battle){
+        try{restoreBattle(battle);}catch(error){
+          saveNotice("Не удалось восстановить бой. Сохранение не изменено; попробуй обновить страницу.");
+          console.error(error);return;
+        }
+      }
+      renderBattleScreen(); renderHome(); switchTab(battle?"fight":requestedTab(),!!battle);
     } else {
+      if(saveExpected!==null&&saveExpected!==undefined&&saveExpected!=="null"){
+        saveNotice("Не удалось прочитать сохранение. Данные не изменены; не создавай нового героя.");
+        return;
+      }
       openCreateModal();
     }
     // инициализация чата
@@ -363,4 +376,5 @@ setInterval(function() {
   } catch (e) {
     window.reportArenaIssue("Ошибка запуска игры: " + e.message, "", 0, e);
   }
+  });
 })();

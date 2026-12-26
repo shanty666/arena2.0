@@ -38,7 +38,7 @@ document.getElementById("newEnemyBtn").onclick = function() {
     resetTurnDeadline();
     addLog("<span class='legendary'>👑 " + cfg.name + " выходит на бой! (архетип: " + enemy.archetype + ")</span>", "sys");
     attackZones = []; blockZones = [];
-    renderBattleScreen();
+    renderBattleScreen();save();
     return;
   }
 
@@ -49,12 +49,13 @@ document.getElementById("newEnemyBtn").onclick = function() {
   initSkillState(); skillState.selectedSkill = null;
   startBattleLog();
   arena13.teams();
-  arena13.startPairs();
+  battleMutating=true;
+  try{arena13.startPairs();}finally{battleMutating=false;}
   resetTurnDeadline();
 
   addLog((enemy.isElite ? "⭐ <span class='rare'>ЭЛИТА! </span>" : "") + "На арену выходит " + fighterName(enemy) + " (билд: " + styleName(enemy) + ").", "sys");
   attackZones = []; blockZones = [];
-  renderBattleScreen();
+  renderBattleScreen();save();
 };
 document.getElementById("duelBtn").onclick = function() {
   if (!player || !guardGathering()) return;
@@ -76,7 +77,7 @@ document.getElementById("duelBtn").onclick = function() {
   // через 2-5 сек — нашли соперника
   var searchTime = PVP_SEARCH_MIN_MS + Math.random() * (PVP_SEARCH_MAX_MS - PVP_SEARCH_MIN_MS);
   setTimeout(function() {
-    if (document.getElementById("pvpSearchOverlay").classList.contains("hidden")) return; // отменили
+    if (!saveSessionActive()||document.getElementById("pvpSearchOverlay").classList.contains("hidden")) return; // отменили
 
     enemy = makePvPEnemy();
     if(!enemy) return noOpponentFound();
@@ -87,7 +88,7 @@ document.getElementById("duelBtn").onclick = function() {
 
 function startPvPFight() {
   document.getElementById("pvpSearchOverlay").classList.add("hidden");
-  if (!enemy) return;
+  if (!enemy||!saveSessionActive()) return;
   arena13.duel();
   isDuel = true;
   combatState = { dodgeBoost: 0, punishNextHit: 1 };
@@ -96,7 +97,7 @@ function startPvPFight() {
   resetTurnDeadline();
   addLog("<span class='duel-log'>⚔ PVP! " + fighterName(enemy) + " (уровень " + enemy.level + "). Серебро ×" + PVP_REWARD_MULT + "; опыт за личный урон.</span>", "sys");
   attackZones = []; blockZones = [];
-  renderBattleScreen();
+  renderBattleScreen();save();
 }
 
 function cancelPvpSearch(e) {
@@ -108,11 +109,13 @@ function cancelPvpSearchForce() {
   enemy = null;
 }
 document.getElementById("fightBtn").onclick = function() {
+  if(!saveSessionActive())return;
   if(exchanges.active)return exchanges.submit();
   if (!enemy || enemy.hp <= 0 || player.hp <= 0) return;
   battleRounds++;
-  resolveMoves({hits:attackZones,blocks:blockZones,skill:skillState.selectedSkill},
-    botAction(enemy,player));
+  battleMutating=true;
+  try{resolveMoves({hits:attackZones,blocks:blockZones,skill:skillState.selectedSkill},
+    botAction(enemy,player));}finally{battleMutating=false;}
   if(finishIfDead())return;
   if(arena13.advance())return;
   attackZones = []; blockZones = [];

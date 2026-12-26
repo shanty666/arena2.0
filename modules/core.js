@@ -63,7 +63,17 @@ function updateFolio(){
   const base=XP_TABLE[player.level][0], next=XP_TABLE[player.level+1]?.[0], pct=next?Math.max(0,Math.min(100,(player.exp-base)*100/(next-base))):100;
   document.getElementById("folio").innerHTML='<b>'+esc(player.name)+' ['+player.level+']</b><span id="life" aria-label="Здоровье" style="--pct:'+Math.max(0,100*player.hp/player.maxHp)+'%">'+player.hp+' / '+player.maxHp+'</span><span class="folioXp" title="Опыт до следующего уровня"><small>Опыт</small><span class="folioXpBar" style="--xp:'+pct+'%">'+Number(player.exp).toLocaleString('ru')+(next?' / '+Number(next).toLocaleString('ru'):' · MAX')+'</span></span><b class="folioMoney" title="Серебро">Серебро: '+Number(player.money).toLocaleString('ru')+'</b>';
 }
-function save() { if (player) player.xpVersion = 2; updateFolio(); localStorage.setItem("book_classic_save", JSON.stringify(arena13.saved())); }
+let battleMutating=false;
+function save() {
+  if(!player||saveBlocked||battleMutating||exchanges.resolving)return false;
+  player.xpVersion=2;
+  const record={...arena13.saved()};
+  delete record._arenaBattle;
+  const battle=captureBattle();
+  if(battle)record._arenaBattle=battle;
+  updateFolio();
+  return writeHeroSave(JSON.stringify(record));
+}
 function migrateExperience(saved) {
   if (!saved || saved.xpVersion === 2) return saved;
   const level = Math.min(MAX_LEVEL, Math.max(0, saved.level || 0));

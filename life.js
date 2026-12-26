@@ -200,6 +200,7 @@ function trackHero(){
 }
 let visible=!document.hidden;
 function tick(flush=false){
+ if(!saveSessionActive())return;
  trackHero();
  if(!player)return;
  const now=performance.now(),before=currentTitle(player);
@@ -212,11 +213,7 @@ function tick(flush=false){
  if(flush||now-lastWrite>=30000){
   lastWrite=now;
   // Only checkpoint the clock, never transient combat state.
-  const stored=loadSave();
-  if(stored?.name===player.name&&(stored.activeMs??0)<player.activeMs){
-   stored.activeMs=player.activeMs;
-   localStorage.setItem('book_classic_save',JSON.stringify(stored));
-  }
+  checkpointHeroTime(player.activeMs);
  }
  if($('popup').open&&$('titleChoice'))refreshTitles();
 }

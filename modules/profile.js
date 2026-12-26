@@ -119,6 +119,7 @@ function closeResetModalForce() { document.getElementById("resetOverlay").classL
 var selectedAvatar = null, creatingSample = false;
 
 function sampleHero() {
+  if(enemy||!saveSessionActive())return;
   if (player && !confirm("Заменить текущего тестового персонажа?")) return;
   player=null;
   document.getElementById("nameInput").value="Лада";
@@ -143,6 +144,7 @@ function sampleHero() {
   recalcMaxHp(); player.hp=player.maxHp; save(); switchTab(requestedTab());
 }
 function openCreateModal() {
+  if(enemy||!saveSessionActive())return;
   document.getElementById("createOverlay").classList.toggle("initial",!player);
   newStats = { str: 1, agi: 1, intu: 1, end: 1 };
   left = 12;
@@ -188,6 +190,7 @@ function renderCreateStats() {
   document.getElementById("pointsLeft").textContent = left;
 }
 document.getElementById("createBtn").onclick = function() {
+  if(enemy||!saveSessionActive())return;
   var name = document.getElementById("nameInput").value.trim();
   var gender = document.getElementById("genderInput").value;
   var age = parseInt(document.getElementById("ageInput").value) || 25;
@@ -229,6 +232,7 @@ function closeCreateModal(e) { if (player && e.target === document.getElementByI
 function closeCreateModalForce() { if (!player) return; document.getElementById("createOverlay").classList.add("hidden"); }
 
 function switchTab(tab,outside=false) {
+  if(!saveSessionActive())return;
   if(!enemy&&currentTab==='fight'&&tab!=='fight')arena13.clear();
   if(!enemy&&tab==='fight'&&!outside){
     if(currentTab!=='fight'||currentLocation!=='arena')arena13.clear(true);

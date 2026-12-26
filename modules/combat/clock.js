@@ -15,7 +15,8 @@ function timeoutSkip() {
   addLog("⏳ <span class='dmg'>Время вышло! " + fighterName(player) + " пропускает ход (без атаки и блока).</span>", "sys");
   attackZones = []; blockZones = [];
   combatState.punishNextHit=PVP_PUNISH_MULT;
-  resolveMoves(null,botAction(enemy,player));
+  battleMutating=true;
+  try{resolveMoves(null,botAction(enemy,player));}finally{battleMutating=false;}
   combatState.punishNextHit=1;
   if(finishIfDead())return;
   if(arena13.advance())return;
@@ -25,7 +26,7 @@ function timeoutSkip() {
 }
 
 setInterval(function() {
-  if (!player) return;
+  if (!player||!saveSessionActive()) return;
   if(checkDailyReset() && currentTab==="quests")renderQuests();
   tickHousing();
   tickHpRegen();
@@ -34,7 +35,7 @@ setInterval(function() {
 }, 5000);
 
 setInterval(function() {
-  if (!player || currentTab !== "fight" || !enemy) return;
+  if (!player || !saveSessionActive() || currentTab !== "fight" || !enemy) return;
   updateTurnTimer();
   if (!exchanges.active && Date.now() >= turnDeadline) timeoutSkip();
 }, 1000);

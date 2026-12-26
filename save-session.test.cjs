@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const dialog={open:false,showModal(){this.open=true},close(){this.open=false}},nodes={saveAccess:dialog,saveAccessText:{},saveAccessAction:{}};
+let raw='{"name":"Hero","money":10,"activeMs":0,"_arenaBattle":{"version":1}}',writes=0,fail=false;
+const g=vm.createContext({document:{getElementById:id=>nodes[id]},localStorage:{getItem:()=>raw,setItem(k,v){if(fail)throw Error('quota');raw=v;writes++}},player:{name:'Hero'},location:{reload(){}},console:{warn(){}}});
+vm.runInContext(fs.readFileSync(__dirname+'/modules/save-session.js','utf8'),g);
+vm.runInContext('saveExpected=localStorage.getItem(HERO_SAVE_KEY)',g);
+assert.equal(g.writeHeroSave(raw),true);assert.equal(writes,0);
+g.checkpointHeroTime(900);assert.equal(JSON.parse(raw).activeMs,900);assert.equal(JSON.parse(raw)._arenaBattle.version,1);assert.equal(writes,1);
+fail=true;const original=raw;assert.equal(g.writeHeroSave('{"name":"Hero","money":11}'),false);assert.equal(raw,original);assert.equal(dialog.open,true);
+fail=false;vm.runInContext('saveBlocked=false',g);assert.equal(g.writeHeroSave('{"name":"Hero","money":11}'),true);
+raw='{"name":"Hero","money":99}';assert.equal(g.writeHeroSave('{"name":"Hero","money":12}'),false);assert.equal(JSON.parse(raw).money,99);assert.match(nodes.saveAccessText.textContent,/другой вкладке/);
+console.log('PASS save writer: stale overwrite blocked, quota failure preserves old save, clock checkpoint preserves unfinished fight.');

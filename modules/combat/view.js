@@ -6,14 +6,14 @@ function pickAttack(z) {
   if (i >= 0) attackZones.splice(i, 1);
   else if (attackZones.length < maxAttackZones()) attackZones.push(z);
   renderCenter();
-  updateFightBtn();
+  updateFightBtn();save();
 }
 function toggleBlockZone(z) {
   var i = blockZones.indexOf(z);
   if (i >= 0) blockZones.splice(i, 1);
   else if (blockZones.length < maxBlockZones()) blockZones.push(z);
   renderCenter();
-  updateFightBtn();
+  updateFightBtn();save();
 }
 function updateFightBtn() {
   if(exchanges.active)return exchanges.paint();

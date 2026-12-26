@@ -125,5 +125,5 @@ function usePlayerSkill(index){
   const id=moveDeck(player)[index];
   skillState.selectedSkill=skillState.selectedSkill===id?null:id;
   blockZones=blockZones.slice(0,maxBlockZones());
-  renderBattleScreen();
+  renderBattleScreen();save();
 }
