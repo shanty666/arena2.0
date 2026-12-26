@@ -9,6 +9,8 @@ const title=t=>'<h3>❧ '+t+' ☙</h3>';
 const link=(tab,label)=>'<button onclick="switchTab(\''+tab+'\')">'+label+'</button>';
 const fmt=x=>Number(x.toFixed(2)).toLocaleString('ru');
 const selected={};
+// One-time dungeon crafts must not be discarded through the normal sale control.
+const sale=(d,idx)=>d.dungeonRecipe?'<button disabled title="Редкое оружие нельзя продать">Не продаётся</button>':'<button onclick="sellItem('+idx+')">Продать · '+Math.floor(d.price/2)+'</button>';
 let bagView='inv';
 let filterSlot='', expanded=null;
 function unfold(el,inst,d,slot,reason){
@@ -20,7 +22,7 @@ function unfold(el,inst,d,slot,reason){
   '<b>'+esc(SLOT_NAMES[slot])+' · '+(old?esc(getTemplate(old.id).name):'Свободно')+'</b>'+
   compare(old,inst,slot,true)+(reason?'':'<p class="gain">Требования выполнены</p>')+
   '<div class="bagActions">'+(hands?action('weapon','В правую')+action('shield','В левую'):action(slot,'Надеть'))+
-  '<button data-send="'+esc(d.id)+'">В чат</button><button onclick="sellItem('+idx+')">Продать · '+Math.floor(d.price/2)+'</button></div>';
+  '<button data-send="'+esc(d.id)+'">В чат</button>'+sale(d,idx)+'</div>';
 }
 function refreshBag(){
  const slots=[...id('equipList').querySelectorAll('.item')], loose=[...id('invList').querySelectorAll('.item')];
@@ -144,7 +146,7 @@ function inspect(tab){
  if(tab==='inv'&&d.index!=null){
   const idx=Number(d.index),reason=bagBlock(t,slot),left=slot==='shield'&&isWeapon(t);
   h+=row('Прочность',(inst.dur??getMaxDurability(t))+' / '+getMaxDurability(t))+(reason?'<p class="loss">'+esc(reason)+'</p>':'')+
-    '<div class="compareActions"><button '+(reason?'disabled':'')+' onclick="equipItem('+idx+','+left+',\''+slot+'\')">'+(isWeapon(t)?left?'В левую':'В правую':'Надеть')+'</button><button onclick="sellItem('+idx+')">Продать · '+Math.floor(t.price/2)+'</button></div>';
+    '<div class="compareActions"><button '+(reason?'disabled':'')+' onclick="equipItem('+idx+','+left+',\''+slot+'\')">'+(isWeapon(t)?left?'В левую':'В правую':'Надеть')+'</button>'+sale(t,idx)+'</div>';
  }
  return h+'<small>Выбери другую вещь для сравнения.</small>'
 }

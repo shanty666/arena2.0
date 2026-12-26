@@ -154,6 +154,7 @@ const arena13=(()=>{
  function clear(resetMode=false){pending=null;rooms=[];if(resetMode){selected='practice';filter=0}}
  function launch(){
   if(!pending||enemy)return;
+  if(typeof expedition!=="undefined"&&expedition.active()){clear();return;}
   if(!guardGathering()){clear();renderBattleScreen();return}
   if(chaos()&&count(pending)%2){pending.extra=recruit(pending);pending.rows[0].push(pending.extra)}
   match=pending;clear();used=false;

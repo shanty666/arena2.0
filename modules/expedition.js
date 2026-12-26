@@ -27,7 +27,8 @@ const expedition=(()=>{
  const run=()=>player?.mineExpedition;
  let opened=false;
  const active=()=>run()?.version===2&&run().status==="active";
- const ready=()=>player&&player.level>=3&&saveSessionActive()&&!enemy&&!arena13.waiting&&!gatheringActive()&&!(player.workShift&&player.workEndTime>Date.now());
+ const searching=()=>typeof document!=="undefined"&&document.getElementById("pvpSearchOverlay")?.classList.contains("hidden")===false;
+ const ready=()=>player&&player.level>=3&&saveSessionActive()&&!enemy&&!arena13.waiting&&!searching()&&!gatheringActive()&&!(player.workShift&&player.workEndTime>Date.now());
  const here=()=>currentTab==="fight"&&currentLocation==="caves";
  const usable=()=>ready()&&here();
  const left=()=>Math.max(0,(run()?.startedAt??-day)+day-Date.now());

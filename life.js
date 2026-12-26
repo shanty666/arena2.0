@@ -375,13 +375,16 @@ function profile(name){
  action(friend?'Убрать из друзей':'Добавить в друзья',()=>flip('friends'));
  action(muted?'Снять игнор':'Игнорировать',()=>flip('ignored'));
  if(!muted)action('Дуэль с ботом',()=>{
+  if(!saveSessionActive())return;
+  if(typeof expedition!=='undefined'&&expedition.active())return tell('Сначала выйди из штольни с добычей',false);
+  if(!guardGathering())return;
   if(arena13.waiting)return tell('Сначала покинь заявку',false);
   if(enemy||!$('pvpSearchOverlay').classList.contains('hidden'))return tell('Сначала закончи текущий поединок',false);
   if(player.level<DUEL_MIN_LEVEL)return tell('Требуется уровень '+DUEL_MIN_LEVEL,false);
   const wait=(player.pvpLastFight||0)+PVP_COOLDOWN_MS-Date.now();
   if(wait>0)return tell('До дуэли '+Math.ceil(wait/1000)+' сек.',false);
   if(player.hp<=0)return tell('Сначала восстанови здоровье',false);
-  closeChatForce();currentLocation='arena';switchTab('fight');enemy=makePvPEnemy();enemy.name=name;
+  closeChatForce();currentLocation='arena';switchTab('fight');enemy=makePvPEnemy();if(!enemy)return noOpponentFound();enemy.name=name;
   enemy.level=player.level;enemy.isHigherLevel=false;startPvPFight()
  });
  $('actions').insertAdjacentHTML('beforeend','<small>Тренировочная дуэль подстраивается под твой уровень.</small>')

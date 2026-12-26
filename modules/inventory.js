@@ -77,6 +77,7 @@ function sellItem(idx) {
   if (!inst) return;
   var d = getTemplate(inst.id);
   if (!d) return;
+  if(d.dungeonRecipe){alert("Редкое оружие штольни нельзя продать: чертёж одноразовый.");return false;}
   player.money += Math.floor(d.price / 2);
   player.inventory.splice(idx, 1);
   save(); renderInv(); renderHome(); renderShop();

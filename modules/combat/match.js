@@ -65,7 +65,7 @@ function startLocationBattle(storyTarget=null,expeditionToken=null) {
 }
 document.getElementById("newEnemyBtn").onclick = ()=>startLocationBattle();
 document.getElementById("duelBtn").onclick = function() {
-  if (!player || !guardGathering()) return;
+  if (!player || !saveSessionActive() || (typeof expedition!=="undefined"&&expedition.active()) || !guardGathering()) return;
   if (enemy) return;
   if (player.hp <= 0) { player.hp = Math.max(1, Math.floor(player.maxHp * 0.3)); save(); }
 
@@ -85,6 +85,7 @@ document.getElementById("duelBtn").onclick = function() {
   var searchTime = PVP_SEARCH_MIN_MS + Math.random() * (PVP_SEARCH_MAX_MS - PVP_SEARCH_MIN_MS);
   setTimeout(function() {
     if (!saveSessionActive()||document.getElementById("pvpSearchOverlay").classList.contains("hidden")) return; // отменили
+    if(typeof expedition!=="undefined"&&expedition.active()){document.getElementById("pvpSearchOverlay").classList.add("hidden");return;}
 
     enemy = makePvPEnemy();
     if(!enemy) return noOpponentFound();
@@ -95,6 +96,10 @@ document.getElementById("duelBtn").onclick = function() {
 
 function startPvPFight() {
   document.getElementById("pvpSearchOverlay").classList.add("hidden");
+  if(typeof expedition!=="undefined"&&expedition.active()){
+    if(!battleRecording&&!enemy?.expeditionEncounter)enemy=null;
+    return false;
+  }
   if (!enemy||!saveSessionActive()) return;
   arena13.duel();
   isDuel = true;

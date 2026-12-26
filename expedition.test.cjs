@@ -28,6 +28,9 @@ const chosen=c.recipes.find(t=>t.level===3);
 gathering=true;assert.equal(e.start(chosen.id),false);gathering=false;
 c.player.workShift="short";c.player.workEndTime=now+1000;assert.equal(e.start(chosen.id),false);delete c.player.workShift;
 allowed=false;assert.equal(e.start(chosen.id),false);allowed=true;
+c.document={getElementById:()=>({classList:{contains:()=>false}})};
+assert.equal(e.start(chosen.id),false,"pending PvP search blocks entry");
+delete c.document;
 assert.equal(e.start(c.recipes.find(t=>t.level===5).id),false);
 assert.equal(e.start(chosen.id),true);assert.equal(e.start(chosen.id),false);
 function board(){return maps[r().floor].map(s=>r().mirrors[r().floor]?[...s].reverse().join(""):s)}
@@ -91,3 +94,24 @@ assert.equal(e.start(next.id),true);go("T","F");go("F");const prior=snapshot();r
 assert.equal(r().status,"lost");assert.deepEqual(JSON.parse(JSON.stringify(r().loot)),{});assert.equal(r().recipe,null);
 assert.deepEqual(c.player.inventory,prior.inventory);assert.equal(e.extract(),false);assert.equal(e.start(next.id),false);
 console.log("PASS 30 profile weapons; actual base average gain",Math.min(...ratios),Math.max(...ratios),"; three floor gates, persistent marker, potion, no reroll, live exit, lost run, one-time recipe, real craft, silver sink, 24h.");
+
+// A one-time prize may not be accidentally discarded through standard inventory sale.
+const sale=fs.readFileSync('modules/inventory.js','utf8').match(/function sellItem\(idx\) \{[\s\S]*?\n\}/)[0];
+let alerts=0,saleSaves=0;
+const trade=vm.createContext({player:{money:10,inventory:[{id:"mine"},{id:"normal"}]},getTemplate:id=>id==="mine"?{price:100,dungeonRecipe:true}:{price:20},alert(){alerts++},save(){saleSaves++},renderInv(){},renderHome(){},renderShop(){}});
+vm.runInContext(sale,trade);
+assert.equal(trade.sellItem(0),false);
+assert.equal(trade.player.money,10);assert.equal(trade.player.inventory.length,2);assert.equal(alerts,1);assert.equal(saleSaves,0);
+trade.sellItem(1);assert.equal(trade.player.money,20);assert.equal(trade.player.inventory.length,1);assert.equal(trade.player.inventory[0].id,"mine");assert.equal(saleSaves,1);
+console.log("PASS bound rare item: sale blocked, ordinary item sale unchanged");
+
+
+// A stale PvP completion callback must not remove a real dungeon enemy or launch a separate duel.
+const matchCode=fs.readFileSync('modules/combat/match.js','utf8');
+const startPvp=matchCode.slice(matchCode.indexOf('function startPvPFight()'),matchCode.indexOf('function cancelPvpSearch(e)'));
+const stale=vm.createContext({expedition:{active:()=>true},enemy:{name:"temporary PvP search result"},battleRecording:false,document:{getElementById:()=>({classList:{add(){}}})}});
+vm.runInContext(startPvp,stale);
+assert.equal(stale.startPvPFight(),false);assert.equal(stale.enemy,null);
+stale.enemy={name:"guardian",expeditionEncounter:"valid"};stale.battleRecording=true;
+assert.equal(stale.startPvPFight(),false);assert.equal(stale.enemy.expeditionEncounter,"valid");
+console.log("PASS stale PvP callback blocked, real expedition enemy retained");
