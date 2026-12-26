@@ -129,13 +129,21 @@ function eatFish(id){
 }
 function fishShopLink(){switchTab("shop");switchShopTab("fishingSupplies")}
 function fishButton(label,action,disabled=false){return '<button type="button" onclick="'+action+'"'+(disabled?' disabled':'')+'>'+label+'</button>'}
+// Не сбрасывать DOM-фокус и не прерывать нажатия при периодическом обновлении.
+const fishMarkupCache=new WeakMap();
+function fishSetHTML(box,html){
+ if(fishMarkupCache.get(box)===html)return;
+ const focused=document.activeElement,action=box.contains(focused)?focused.getAttribute("onclick"):null;
+ fishMarkupCache.set(box,html);box.innerHTML=html;
+ if(action)[...box.querySelectorAll("button:not(:disabled)")].find(b=>b.getAttribute("onclick")===action)?.focus({preventScroll:true});
+}
 function renderFishing(){
  const box=document.getElementById("fishingActions");if(!box||!player)return;
  finishFishing();
  const s=fishState(),used=fishRecent(s.catches).length,active=fishingActive(),blocked=fishBlock();
  const season=document.getElementById("square")?.dataset.season;
  document.getElementById("fishArt").dataset.season=season||"summer";
- box.innerHTML='<h3>На берегу реки</h3><p>Рыбалка с 1-го уровня. Один заброс — 3 минуты.</p>'+fishQuestHTML(true)+
+ fishSetHTML(box,'<h3>На берегу реки</h3><p>Рыбалка с 1-го уровня. Один заброс — 3 минуты.</p>'+fishQuestHTML(true)+
  '<div class="fishStock"><span>Удочка <b>'+fishRodName()+'</b></span><span>Наживка <b>'+s.bait+'</b></span><span>Улов за час <b>'+used+' / 5</b></span></div>'+
  '<p>Шанс улова: <b>'+(fishRodBonus()?fishChance()+'%':'нужна удочка')+'</b></p><progress max="5" value="'+used+'"></progress><p id="fishTimer" role="status">'+(active?'До поклёвки: '+fishTime(s.cast.end-Date.now()):blocked||"Вода спокойна. Можно закинуть удочку.")+'</p>'+
  '<p class="fishResult" aria-live="polite">'+esc(s.last||"")+'</p>'+
@@ -143,7 +151,7 @@ function renderFishing(){
  fishButton("В магазин за снастями","fishShopLink()")+
  '<h3>Улов в рюкзаке</h3><div class="fishStock fishCatch">'+FISH_RECIPES.map(r=>'<span>'+r.name+' <b>'+(s.fish[r.id]||0)+'</b></span>').join("")+'</div>'+
  '<p>Заброс продолжается после закрытия игры. Пока ловишь рыбу, нельзя начать бой, работу или добычу.</p>'+
- fishButton("Приготовить улов в таверне","switchTab(\'tavern\')")+fishButton("На Трактирную улицу","enterDistrict(\'tavern\')");
+ fishButton("Приготовить улов в таверне","switchTab(\'tavern\')")+fishButton("На Трактирную улицу","enterDistrict(\'tavern\')"));
 }
 function fishMealsHTML(){
  const s=fishState(),blocked=mealBlocked(),used=fishRecent(s.meals).length;
@@ -153,15 +161,15 @@ function fishMealsHTML(){
 function renderFishKitchen(){
  const box=document.getElementById("fishKitchen");if(!box||!player)return;
  const s=fishState(),blocked=!fishAllowed()||fishingActive();
- box.innerHTML='<h3>Кухня у очага</h3><p>С 1-го уровня · один улов на порцию. Рецепты доступны сразу, стоимость за приготовление.</p>'+
+ fishSetHTML(box,'<h3>Кухня у очага</h3><p>С 1-го уровня · один улов на порцию. Рецепты доступны сразу, стоимость за приготовление.</p>'+
  FISH_RECIPES.map(r=>'<div class="fishRow"><div><b>'+r.dish+'</b><br><small>+'+r.heal+' HP · '+r.cost+' серебра · рыба: '+(s.fish[r.id]||0)+'</small></div>'+fishButton("Готовить","cookFish(\'"+r.id+"\')",blocked||!s.fish[r.id]||player.money<r.cost)+'</div>').join("")+
- '<h3>Готовая еда</h3>'+fishMealsHTML()+fishButton("На рыбалку","switchTab(\'fishing\')");
+ '<h3>Готовая еда</h3>'+fishMealsHTML()+fishButton("На рыбалку","switchTab(\'fishing\')"));
 }
 function renderFishBag(){
  const box=document.getElementById("fishBag");if(!box||!player)return;
  const s=fishState();
- box.innerHTML='<p>Удочка: '+fishRodName()+' · наживка: '+s.bait+'</p>'+
- '<div class="fishStock">'+FISH_RECIPES.map(r=>'<span>'+r.name+' <b>'+(s.fish[r.id]||0)+'</b></span>').join("")+'</div>'+fishMealsHTML()+fishButton("Готовить в таверне","switchTab(\'tavern\')");
+ fishSetHTML(box,'<p>Удочка: '+fishRodName()+' · наживка: '+s.bait+'</p>'+
+ '<div class="fishStock">'+FISH_RECIPES.map(r=>'<span>'+r.name+' <b>'+(s.fish[r.id]||0)+'</b></span>').join("")+'</div>'+fishMealsHTML()+fishButton("Готовить в таверне","switchTab(\'tavern\')"));
 }
 function renderFishUI(tab){
  if(!player)return;
