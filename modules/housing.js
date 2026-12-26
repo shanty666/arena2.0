@@ -93,6 +93,7 @@ function tickHousing(){
   if(isGatheringTab())renderGathering();
   if(currentTab==="bag")renderHousingResources();
   if(currentTab==="carpenter")renderCarpenter();
+  if(typeof cityStories2!=="undefined")cityStories2.render(currentTab);
  }else if(isGatheringTab()){
   const timer=document.getElementById("gatherTimer");
   if(!timer)return;

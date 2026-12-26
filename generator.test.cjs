@@ -89,3 +89,17 @@ for(const loc of game.LOCATIONS.filter(x=>x.isBoss)){
  assert.equal(boss.level,loc.minLevel);assert.equal(boss.isBoss,true);assert.equal(boss.isElite,false);
 }
 console.log('Location levels 0–13, elite scaling, gear independence and fixed bosses OK');
+
+// A story encounter is the same ordinary monster, not a boosted or discounted bot.
+let targeted=0;
+for(const loc of game.LOCATIONS.filter(x=>['forest','caves'].includes(x.id))){
+ game.currentLocation=loc.id;
+ for(let level=loc.minLevel;level<=13;level++)for(const [i,name] of loc.enemies.entries()){
+  game.player={level,ap:0,str:1,agi:1,intu:1,end:1,equipment:{}};
+  let rolls=[.99,(i+.1)/loc.enemies.length];game.Math.random=()=>rolls.shift()??0;
+  const ordinary=game.makeEnemy();assert.equal(ordinary.name,name);
+  game.Math.random=()=>0;const story=game.makeEnemy(name);
+  assert.deepEqual(story,ordinary);assert.equal(story.isElite,false);targeted++;
+ }
+}
+console.log('Story targets:',targeted,'ordinary comparisons, identical stats, gear and difficulty');

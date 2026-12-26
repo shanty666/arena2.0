@@ -52,8 +52,8 @@ function makePvPEnemy() {
   return bot;
 }
 
-function makeEnemy() {
-  if(currentLocation!=="arena") return locationEnemy();
+function makeEnemy(storyTarget=null) {
+  if(currentLocation!=="arena") return locationEnemy(storyTarget);
   const mode = arena13.mode;
   const bot = mode==="practice" || mode==="fists"
     ? matchOpponent(player,"equal")
@@ -63,12 +63,13 @@ function makeEnemy() {
 }
 
 // Локация задаёт сложность; звери растут с уровнем героя, не с его экипировкой или апами. Боссы фиксированы.
-function locationEnemy() {
+function locationEnemy(storyTarget=null) {
   const loc = LOCATIONS.find(l=>l.id===currentLocation);
   const boss = getBossConfig(loc.id);
-  const elite = !boss && Math.random()<ELITE_CHANCE;
+  const chosen=!boss&&loc.enemies.includes(storyTarget)?storyTarget:null;
+  const elite = !boss && !chosen && Math.random()<ELITE_CHANCE;
   const names = elite ? ELITE_NAMES[loc.id] : loc.enemies;
-  const name = boss ? boss.name : names[Math.floor(Math.random()*names.length)];
+  const name = boss ? boss.name : chosen||names[Math.floor(Math.random()*names.length)];
   const style = {forest:"Берсерк",caves:"Уворотчик",graveyard:"Критовик",
     castle:"Танк",office:"Берсерк"}[loc.id];
   const level = boss ? loc.minLevel : Math.max(loc.minLevel, player.level);

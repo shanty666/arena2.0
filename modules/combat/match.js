@@ -13,7 +13,9 @@ function noOpponentFound() {
   renderBattleScreen();
   alert("Подходящего соперника пока нет. Попробуй другую заявку.");
 }
-document.getElementById("newEnemyBtn").onclick = function() {
+function startLocationBattle(storyTarget=null) {
+  if(!saveSessionActive())return;
+  if(storyTarget&&(typeof cityStories2==="undefined"||!cityStories2.canHunt(storyTarget,currentLocation)))return;
   if(enemy||!document.getElementById("pvpSearchOverlay").classList.contains("hidden"))return;
   if (!player || !guardGathering()) return;
   var loc = LOCATIONS.find(function(l) { return l.id === currentLocation; });
@@ -43,7 +45,7 @@ document.getElementById("newEnemyBtn").onclick = function() {
   }
 
   if (player.hp <= 0) { player.hp = Math.max(1, Math.floor(player.maxHp * 0.3)); save(); }
-  enemy = arena13.prepare();
+  enemy = arena13.prepare(storyTarget);
   if(!enemy) return noOpponentFound();
   isDuel = false; combatState = { dodgeBoost: 0 };
   initSkillState(); skillState.selectedSkill = null;
@@ -56,7 +58,8 @@ document.getElementById("newEnemyBtn").onclick = function() {
   addLog((enemy.isElite ? "⭐ <span class='rare'>ЭЛИТА! </span>" : "") + "На арену выходит " + fighterName(enemy) + " (билд: " + styleName(enemy) + ").", "sys");
   attackZones = []; blockZones = [];
   renderBattleScreen();save();
-};
+}
+document.getElementById("newEnemyBtn").onclick = ()=>startLocationBattle();
 document.getElementById("duelBtn").onclick = function() {
   if (!player || !guardGathering()) return;
   if (enemy) return;

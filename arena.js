@@ -179,7 +179,7 @@ const arena13=(()=>{
   }else if(rooms.some(r=>r.until<=now))refresh();
   board.querySelectorAll('[data-clock]').forEach(t=>t.textContent=stamp(rooms[t.dataset.clock]))
  },500);
- function prepare(){
+ function prepare(storyTarget=null){
   active=currentLocation==='arena'?selected:'';
   initialHp=player.hp;
   if(active==='practice')player.hp=player.maxHp;
@@ -193,7 +193,7 @@ const arena13=(()=>{
           theirs:assign(lineup.theirs,match.rows[1-own])};
    return squad.theirs[0]
   }
-  return makeEnemy()
+  return makeEnemy(storyTarget)
  }
  function teams(){
   if(!match)return;

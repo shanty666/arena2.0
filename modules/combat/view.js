@@ -54,7 +54,7 @@ function renderLocationTabs() {
       (active&&!locked?'<button class="locationStart" '+(loc.isBoss&&(player.bossCooldowns?.[loc.id]||0)>Date.now()?'disabled':'onclick="document.getElementById(&quot;newEnemyBtn&quot;).click()"')+'>'+(loc.isBoss?'Вызвать босса':'Найти противника')+'</button>':'')+'</div></article>'+locationGuide(loc)+'</div>';
   }
   box.innerHTML='<header class="locationHeading"><h3>Городские ворота</h3><button onclick="switchTab(&quot;city&quot;)">Вернуться в город</button></header>'+
-   (typeof livingCity!=="undefined"?livingCity.mysteryGate():"")+'<div class="locationGuideHeading"><b>Локации и доступ</b><span>Путевые заметки · угрозы и трофеи</span></div><div class="locationCards">'+locations.filter(l=>!l.isBoss).map(card).join('')+'</div><h3 class="bossHeading">Особые противники</h3><div class="locationCards bossCards">'+locations.filter(l=>l.isBoss).sort((a,b)=>a.minLevel-b.minLevel).map(card).join('')+'</div>';
+   (typeof livingCity!=="undefined"?livingCity.mysteryGate():"")+(typeof cityStories2!=="undefined"?cityStories2.gates():"")+'<div class="locationGuideHeading"><b>Локации и доступ</b><span>Путевые заметки · угрозы и трофеи</span></div><div class="locationCards">'+locations.filter(l=>!l.isBoss).map(card).join('')+'</div><h3 class="bossHeading">Особые противники</h3><div class="locationCards bossCards">'+locations.filter(l=>l.isBoss).sort((a,b)=>a.minLevel-b.minLevel).map(card).join('')+'</div>';
 }
 function switchLocation(id) {
   if (enemy) { alert("Сначала закончи текущий бой!"); return; }

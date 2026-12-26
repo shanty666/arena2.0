@@ -75,7 +75,7 @@ const livingCity=(()=>{
  }
  const mysteryDone=p=>mysteryStage(p)==="done";
  // Count completed story IDs, not repeated actions, ordinary quests or reputation points.
- const storyCount=(p=player)=>new Set([...stories.filter(s=>stage(s,p)===s.steps.length).map(s=>s.id),...(mysteryDone(p)?["lanternMystery"]:[])]).size;
+ const storyCount=(p=player)=>new Set([...stories.filter(s=>stage(s,p)===s.steps.length).map(s=>s.id),...(mysteryDone(p)?["lanternMystery"]:[]),...(typeof cityStories2!=="undefined"?cityStories2.completed(p):[])]).size;
  const storyProgress=p=>Math.min(storyCount(p),storyGoal)+" / "+storyGoal;
  const mysteryEnding=p=>p?.lanternMysteryEnding==="confess"?"Посыльный сам признался в случившемся; смотритель простил его.":"Герой заступился за посыльного; смотритель не стал его наказывать.";
  const card=(title,body)=>'<h3>'+title+'</h3>'+body;
@@ -104,6 +104,7 @@ const livingCity=(()=>{
   if(stage(stories[0])===3)list.push(["Ваше событие","Фонарь у восточных ворот вновь горит. Смотритель благодарит героя."]);
   if(mysteryStage()==="offer")list.push(["Поручение","Фонарь вновь гаснет по ночам. Смотритель ждёт героя в ратуше."]);
   if(mysteryDone(player))list.push(["Ваше событие","Тайна фонаря раскрыта. "+mysteryEnding(player)+" Фонарь вновь горит."]);
+  if(typeof cityStories2!=="undefined")list.push(...cityStories2.events());
   if(player.level>0)list.push(["Ваше достижение","Ваш герой достиг "+player.level+" уровня."]);
   if(player.wins>=100)list.push(["Ваше достижение","Вы одержали не менее ста побед на арене."]);
   if(points()>0)list.push(["Ваше событие","Выполнено городских поручений: "+points()+" из "+stories.length+"."]);
@@ -135,6 +136,7 @@ const livingCity=(()=>{
     card("У доброго очага","<p>Отдохните, сыграйте партию или пообщайтесь с гостями.</p>"+button("В таверну","switchTab('tavern')"));
   $("districtStory").innerHTML=storyHTML();
   renderMysteryBox("city",true);
+  if(typeof cityStories2!=="undefined")cityStories2.render("city");
   $("cityReputation").innerHTML=reputation();
   chronicle();
  }
@@ -143,6 +145,7 @@ const livingCity=(()=>{
   if(tab==="city"){render();return;}
   if(tab==="tavern"){renderTavern();if(!exchanges.active&&typeof CHAT_ACTIVE_TAB!=="undefined"&&CHAT_ACTIVE_TAB==="general")switchChatTab("tavern");}
   renderMysteryBox(tab,tab==="quests");
+  if(typeof cityStories2!=="undefined")cityStories2.render(tab);
   const target=$(tab+"Story");
   if(!target)return;
   const story=active(),step=story?.steps[stage(story)];
@@ -160,7 +163,8 @@ const livingCity=(()=>{
  }
  function history(){
   return stories.filter(s=>stage(s)===s.steps.length).map(s=>'<article class="quest claimed"><div class="quest-title">✓ '+s.name+'</div><p>Получено: 1 репутация города</p></article>').join("")+
-    (mysteryDone(player)?'<article class="quest claimed"><div class="quest-title">✓ '+mysteryName+'</div><p>'+mysteryEnding(player)+'</p><p>История зачтена в общее достижение за 10 сюжетов.</p></article>':"");
+    (mysteryDone(player)?'<article class="quest claimed"><div class="quest-title">✓ '+mysteryName+'</div><p>'+mysteryEnding(player)+'</p><p>История зачтена в общее достижение за 10 сюжетов.</p></article>':"")+
+    (typeof cityStories2!=="undefined"?cityStories2.history():"");
  }
  function mysteryCard(summary=false){
   const state=mysteryStage(),step=mysterySteps[state];
