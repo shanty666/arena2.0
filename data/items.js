@@ -537,10 +537,10 @@ var POTIONS = [
 ];
 
 var SCROLLS = [
-  { id: "scroll_1", name: "Свиток заточки +1", icon: "📜", price: 50, desc: "Заточка до +1", level: 1 },
-  { id: "scroll_2", name: "Свиток заточки +2", icon: "📜", price: 150, desc: "Заточка до +2", level: 2 },
+  { id: "scroll_1", name: "Свиток заточки +1", icon: "📜", price: 200, desc: "Заточка до +1", level: 1 },
+  { id: "scroll_2", name: "Свиток заточки +2", icon: "📜", price: 300, desc: "Заточка до +2", level: 2 },
   { id: "scroll_3", name: "Свиток заточки +3", icon: "📜", price: 400, desc: "Заточка до +3", level: 3 },
-  { id: "scroll_4", name: "Свиток заточки +4", icon: "📜", price: 1000, desc: "Заточка до +4", level: 4 },
-  { id: "scroll_5", name: "Свиток заточки +5", icon: "📜", price: 2500, desc: "Заточка до +5", level: 5 },
+  { id: "scroll_4", name: "Свиток заточки +4", icon: "📜", price: 500, desc: "Заточка до +4", level: 4 },
+  { id: "scroll_5", name: "Свиток заточки +5", icon: "📜", price: 1000, desc: "Заточка до +5", level: 5 },
   { id: "scroll_protect", name: "Защитный свиток", icon: "🛡", price: 500, desc: "Защищает от неудачи" }
 ];

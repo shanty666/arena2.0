@@ -69,11 +69,11 @@ var FATIGUE_LEVELS = [
   { min: 80, max: 100, name: "Измотанный", emoji: "🔴", expMult: 0.5, goldMult: 0.5, dmgMult: 0.8, dodgeMult: 0.9 }
 ];
 var UPGRADE_DATA = [
-  { lv: 1, cost: 50, chance: 100, mult: 0.10 },
-  { lv: 2, cost: 150, chance: 100, mult: 0.25 },
+  { lv: 1, cost: 200, chance: 100, mult: 0.10 },
+  { lv: 2, cost: 300, chance: 100, mult: 0.25 },
   { lv: 3, cost: 400, chance: 100, mult: 0.50 },
-  { lv: 4, cost: 1000, chance: 30, mult: 0.80 },
-  { lv: 5, cost: 2500, chance: 10, mult: 1.20 }
+  { lv: 4, cost: 500, chance: 30, mult: 0.80 },
+  { lv: 5, cost: 1000, chance: 10, mult: 1.20 }
 ];
 var PROTECT_BONUS = 30;
 var DUR_REPAIR_COEFF = 0.40;
