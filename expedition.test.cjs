@@ -38,21 +38,21 @@ assert.equal(e.start(chosen.id),false,"pending PvP search blocks entry");
 delete c.document;
 assert.equal(e.start(c.recipes.find(t=>t.level===5).id),false);
 assert.equal(e.start(chosen.id),true);assert.equal(e.start(chosen.id),false);
-function board(){return maps[r().floor].map(s=>r().mirrors[r().floor]?[...s].reverse().join(""):s)}
+function board(){return r().layout?.maps[r().floor]||maps[r().floor].map(s=>r().mirrors[r().floor]?[...s].reverse().join(""):s)}
 function route(target,forbid=""){
  const b=board(),q=[[[r().x,r().y],[]]],seen=new Set();
  while(q.length){const [[x,y],moves]=q.shift(),k=x+":"+y;
-  if(seen.has(k)||!b[y]?.[x]||b[y][x]==="#"||b[y][x]===forbid)continue;seen.add(k);
-  if(b[y][x]===target)return moves;
+  if(seen.has(k)||!b[y]?.[x]||b[y][x]==="#"||(forbid.includes(b[y][x])&&!r().cleared.includes(k)))continue;seen.add(k);
+  if(typeof target==="function"?target(x,y,b[y][x]):b[y][x]===target)return moves;
   for(const [a,d] of [[1,0],[-1,0],[0,1],[0,-1]])q.push([[x+a,y+d],[...moves,[a,d]]]);
  }return null;
 }
 function go(kind,forbid=""){const path=route(kind,forbid);assert.ok(path,kind);for(const s of path)assert.equal(e.move(...s),true)}
 function resolve(won=true){
- const a=r(),name=["Пещерный паук","Слепой краб","Пещерный тролль"][a.floor],t=a.startedAt+":"+a.floor+":"+a.x+":"+a.y+":"+a.attempt;
+ const a=r(),name=a.layout?.mobs[a.floor+":"+a.x+":"+a.y]?.[0]||["Пещерный паук","Слепой краб","Пещерный тролль"][a.floor],t=a.startedAt+":"+a.floor+":"+a.x+":"+a.y+":"+a.attempt;
  assert.equal(e.canFight(t,name),true);assert.equal(e.canFight(t,"Неверный"),false);
  const enemy={name,location:"caves",hp:100,maxHp:100,dmgMin:10,dmgMax:15};
- assert.equal(e.mark(t,enemy),true);assert.equal(e.mark(t,enemy),false);
+ assert.equal(e.mark(t,enemy),true);assert.equal(e.mark(t,enemy),false);assert.equal(e.retreat(),false);
  c.player=snapshot();
  assert.equal(e.result({...enemy,expeditionEncounter:"wrong"},won),false);
  const writes=saves;assert.equal(e.result(enemy,won),true);assert.equal(saves,writes);assert.equal(e.result(enemy,won),false);
@@ -60,19 +60,29 @@ function resolve(won=true){
 }
 assert.equal(e.move(2,0),false);assert.equal(e.down(),false);
 assert.ok(!route("X","F"),"first fight gates stairs");
-go("T","F");const before=JSON.stringify(r().loot);
+go("T","FO");const before=JSON.stringify(r().loot);
 const prev=r().visited.length;
 // Move to previous tile and return; do not reroll known content.
 const [x,y]=r().visited.at(-2).split(":").map(Number),tx=r().x,ty=r().y;
 assert.equal(e.move(x-tx,y-ty),true);assert.equal(e.move(tx-x,ty-y),true);
 assert.equal(JSON.stringify(r().loot),before);assert.equal(r().visited.length,prev);
-go("F");assert.equal(e.down(),false);assert.equal(e.move(0,1),false);
+go("F","O");assert.equal(e.down(),false);assert.equal(e.move(0,1),false);
 assert.equal(resolve().hp,42);
 assert.ok(r().loot.p_small===1);c.player.hp=50;assert.equal(e.drink("p_small"),true);assert.equal(c.player.hp,80);assert.equal(e.drink("p_small"),false);
 c.player.potions.p_small=1;assert.equal(e.drink("p_small",true),true);assert.equal(c.player.hp,100);assert.equal(c.player.potions.p_small,0);assert.equal(e.drink("p_small",true),false);
-go("X");assert.equal(e.down(),true);assert.ok(!route("X","F"),"second fight gates stairs");
-go("F");assert.equal(resolve().hp,55);go("X");assert.equal(e.down(),true);
-go("B");const boss=resolve();assert.equal(boss.name,"Древний страж штольни");assert.equal(boss.hp,110);assert.ok(boss.dungeonBoss);
+go("X","O");assert.equal(e.down(),true);assert.ok(!route("X","F"),"second fight gates stairs");
+go("F","O");assert.equal(resolve().hp,55);go("X","O");assert.equal(e.down(),true);
+go("O","B");const guardPos=[r().x,r().y],guardLoot=JSON.stringify(r().loot);
+assert.equal(e.move(0,1),false);assert.equal(e.retreat(),true);assert.equal(e.retreat(),false);
+assert.equal(JSON.stringify(r().loot),guardLoot);assert.ok(r().visited.includes(guardPos.join(":")));
+// Re-enter the exact guarded cache after reload. Name and reward remain pre-rolled.
+const beforeLayout=JSON.stringify(r().layout),expected=r().layout.finds["2:"+guardPos.join(":")];
+c.player=snapshot();assert.equal(JSON.stringify(r().layout),beforeLayout);
+go((x,y)=>x===guardPos[0]&&y===guardPos[1],"B");assert.equal(JSON.stringify(r().loot),guardLoot);
+const prevFind=r().loot[expected]||0,stone=resolve();
+assert.equal(stone.hp,45);assert.equal(stone.name,"Каменный страж");assert.equal(r().loot[expected],prevFind+1);
+const [px,py]=r().previous;assert.equal(e.move(px-r().x,py-r().y),true);assert.equal(e.move(guardPos[0]-px,guardPos[1]-py),true);assert.equal(r().loot[expected],prevFind+1);
+go("B","O");const boss=resolve();assert.equal(boss.name,"Древний страж штольни");assert.equal(boss.hp,110);assert.ok(boss.dungeonBoss);
 assert.equal(r().recipe,chosen.id);assert.equal(c.player.dungeonRecipes,undefined);
 confirm=false;assert.equal(e.extract(),false);confirm=true;
 allowed=false;assert.equal(e.extract(),false);allowed=true;
@@ -95,9 +105,22 @@ now+=86400000;c.currentTab="fight";
 assert.equal(e.open(),true);
 assert.equal(e.start(chosen.id),false,"learned once");
 const next=c.recipes.find(t=>t.level===3&&t.id!==chosen.id);
-assert.equal(e.start(next.id),true);go("T","F");go("F");const prior=snapshot();resolve(false);
+assert.equal(e.start(next.id),true);go("T","FO");go("F","O");const prior=snapshot();resolve(false);
 assert.equal(r().status,"lost");assert.deepEqual(JSON.parse(JSON.stringify(r().loot)),{});assert.equal(r().recipe,null);
 assert.deepEqual(c.player.inventory,prior.inventory);assert.equal(e.extract(),false);assert.equal(e.start(next.id),false);
+// A lucky large potion is fixed in the layout, can be drunk or extracted exactly once.
+now+=86400000;c.Math.random=()=>0;
+assert.equal(e.open(),true);assert.equal(e.start(next.id),true);
+assert.equal(Object.values(r().layout.finds).filter(v=>v==="p_big").length,1);
+go("F","O");resolve();go("X","O");assert.equal(e.down(),true);
+go("F","O");resolve();go("X","O");assert.equal(e.down(),true);
+const pos=Object.keys(r().layout.finds).find(k=>r().layout.finds[k]==="p_big").split(":").map(Number);
+go((x,y)=>x===pos[1]&&y===pos[2],"B");assert.equal(r().loot.p_big,1);
+c.player=snapshot();assert.equal(r().loot.p_big,1);c.player.hp=1;assert.equal(e.drink("p_big"),true);assert.equal(c.player.hp,c.player.maxHp);assert.equal(r().loot.p_big,0);
+assert.equal(e.extract(),true);
+// Legacy v2 preview save, without a seeded layout, still uses its fixed map and old encounters.
+now+=86400000;c.Math.random=()=>.75;assert.equal(e.open(),true);assert.equal(e.start(next.id),true);
+delete r().layout;go("T","F");const legacy=r().loot.t1||0;assert.ok(legacy>0);go("F");assert.equal(resolve().name,"Пещерный паук");assert.equal(e.extract(),true);
 console.log("PASS 30 profile weapons; actual base average gain",Math.min(...ratios),Math.max(...ratios),"; three floor gates, persistent marker, potion, no reroll, live exit, lost run, one-time recipe, real craft, silver sink, 24h.");
 
 // A one-time prize may not be accidentally discarded through standard inventory sale.
