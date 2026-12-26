@@ -4,7 +4,7 @@ const departments=[
  ['Оружие','weapon','weapons','knives','swords','axes','clubs'],
  ['Броня','chest','chest','helmet','wrists','bracers','belt','legs','greaves'],
  ['Щиты','shield','shield'],['Украшения','ring1','rings','earrings','amulets'],
- ['Зелья','potion','potions'],['Свитки','scroll','scrolls']
+ ['Зелья','potion','potions'],['Свитки','scroll','scrolls'],['Рыбалка','scroll','fishingSupplies']
 ];
 const narrowShop=matchMedia('(max-width: 899px)');
 let pickedGoods=null;
@@ -23,6 +23,7 @@ for(const control of ['goodsSearch','goodsFit','goodsBudget'])shopNode(control).
 narrowShop.addEventListener('change',()=>{if(player&&currentTab==='shop')renderShop()});
 function shopReason(d,cat){
  if(!cat.isScrolls&&!checkMinLevel(d))return 'Нужен уровень '+d.minLvl;
+ if(cat.isFishing)return d.id==='rod'&&fishStock('rod')?'Удочка уже куплена':'';
  if(!cat.filter)return '';
  const req=checkRequirements(d);
  if(!req.ok)return 'Нужно: '+req.missing.join(', ');
@@ -50,7 +51,7 @@ function renderShop(){
  [...nav.children].forEach((el,i)=>el.setAttribute('aria-pressed',departments[i]===group));
  shopNode('shopMoney').textContent=player.money.toLocaleString('ru');
  shopOptions('goodsType',group.slice(2).map(key=>[key,key==='weapons'?'Всё оружие':SHOP_CATEGORIES[key].title.replace(/^[^А-Я]+/u,'')]),currentShopTab);
- const pool=gear?SHOP_TABLE.filter(cat.filter):cat.isPotions?POTIONS:SCROLLS;
+ const pool=gear?SHOP_TABLE.filter(cat.filter):cat.isPotions?POTIONS:cat.isFishing?FISH_GOODS:SCROLLS;
  const levels=[...new Set(pool.map(d=>d.minLvl).filter(Boolean))].sort((a,b)=>a-b);
  if(!levels.includes(currentShopLevel))currentShopLevel=0;
  shopOptions('shopLevelTabs',[[0,'Все уровни'],...levels.map(l=>[l,l+' ур.'])],currentShopLevel);
@@ -71,8 +72,8 @@ function renderShop(){
  const rows=goods.map(d=>{
   const row=document.createElement('button');
   row.className='goodsRow';
-  const stat=gear?(isWeapon(d)?d.dmgMin+'–'+d.dmgMax:getMaxDurability(d)):(cat.isScrolls?player.scrolls:player.potions)?.[d.id]||0;
-  row.innerHTML='<span>'+gearImage(gear?d:{slot:group[1]})+'<b>'+esc(d.name)+'</b></span><span>'+(d.minLvl||'—')+'</span><span>'+stat+'</span><span class="coins">'+d.price+'</span>';
+  const stat=gear?(isWeapon(d)?d.dmgMin+'–'+d.dmgMax:getMaxDurability(d)):cat.isFishing?fishStock(d.id):(cat.isScrolls?player.scrolls:player.potions)?.[d.id]||0;
+  row.innerHTML='<span>'+(cat.isFishing?'<span class="fishIcon">'+d.icon+'</span>':gearImage(gear?d:{slot:group[1]}))+'<b>'+esc(d.name)+'</b></span><span>'+(d.minLvl||'—')+'</span><span>'+stat+'</span><span class="coins">'+d.price+'</span>';
   row.onclick=()=>select(d,row,true);
   list.append(row);
   return row;
@@ -102,15 +103,15 @@ function showShopProduct(d,cat,page){
   info=(notes.length?'<small class="goodsNote">'+esc(notes.join(" · "))+'</small>':'')+'<small class="goodsCurrent">Сейчас: '+(old?esc(getTemplate(old.id).name):'Свободно')+'</small>'+
    (window.shopCompare?.(old,makeItemInstance(d.id),slot)||'')+
    '<small>Прочность '+getMaxDurability(d)+(d.twoHand?' · Двуручное':'')+(reqText(d)?' · '+esc(reqText(d)):'')+'</small>';
- }else info='<p>'+esc(d.desc)+'</p>'+line('В наличии',(cat.isPotions?player.potions:player.scrolls)?.[d.id]||0);
+ }else info='<p>'+esc(d.desc)+'</p>'+line('В наличии',cat.isFishing?fishStock(d.id):(cat.isPotions?player.potions:player.scrolls)?.[d.id]||0);
  page.innerHTML='<h3>'+(gear?'Примерочная':'Описание')+'</h3>'+
-  (gear?'<div class="heroPrint">'+(window.shopModel?.()||portrait(getPlayerAvatar()))+gearImage(d)+'</div>':gearImage({slot:cat.isPotions?'potion':'scroll'}))+
+  (gear?'<div class="heroPrint">'+(window.shopModel?.()||portrait(getPlayerAvatar()))+gearImage(d)+'</div>':cat.isFishing?'<span class="fishIcon">'+d.icon+'</span>':gearImage({slot:cat.isPotions?'potion':'scroll'}))+
   '<h4>'+esc(d.name)+'</h4>'+info+(reason?'<p class="loss">'+esc(reason)+'</p>':'')+
   '<hr>'+line('Цена',d.price)+line(left<0?'Не хватает':'Останется',Math.abs(left))+
   '<footer>'+(gear?'<button data-try="'+esc(d.id)+'">Примерить</button>':'')+'<button class="buyNow">Купить</button></footer>';
  const buy=page.querySelector('.buyNow');
  buy.disabled=left<0||!!reason&&!(d.twoHand&&checkMinLevel(d)&&checkRequirements(d).ok);
- buy.onclick=()=>(gear?buyItem:cat.isPotions?buyPotion:buyScroll)(d.id);
+ buy.onclick=()=>(gear?buyItem:cat.isPotions?buyPotion:cat.isFishing?buyFishSupply:buyScroll)(d.id);
 }
 function bonusText(b) {
   if (!b) return "—";

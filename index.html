@@ -143,7 +143,7 @@
 #startupNotice[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="book.css?v=telegram1"><link rel="stylesheet" href="wide.css?v=telegram1">
-<link rel="stylesheet" href="classic.css?v=telegram1"><link rel="stylesheet" href="town.css?v=telegram1"><link rel="stylesheet" href="court.css?v=telegram1"><link rel="stylesheet" href="side.css?v=rail1"><link rel="stylesheet" href="bag.css?v=telegram1"><link rel="stylesheet" href="life.css?v=telegram1"><link rel="stylesheet" href="exchange.css?v=telegram1"><link rel="stylesheet" href="modules/combat/skin.css?v=telegram1"><link rel="stylesheet" href="modules/ui/components.css?v=telegram1"><link rel="stylesheet" href="modules/ui/mentor.css?v=telegram1"><link rel="stylesheet" href="modules/ui/theme.css?v=telegram1"><link rel="stylesheet" href="shop-book.css?v=telegram1"><link rel="stylesheet" href="forge.css?v=telegram1"><link rel="stylesheet" href="modules/combat/effects.css?v=telegram1"><link rel="stylesheet" href="modules/ui/interface2.css?v=mine2"><link rel="stylesheet" href="modules/ui/living-city.css?v=citizens1"><link rel="stylesheet" href="modules/ui/housing.css?v=telegram1"></head>
+<link rel="stylesheet" href="classic.css?v=telegram1"><link rel="stylesheet" href="town.css?v=telegram1"><link rel="stylesheet" href="court.css?v=telegram1"><link rel="stylesheet" href="side.css?v=rail1"><link rel="stylesheet" href="bag.css?v=telegram1"><link rel="stylesheet" href="life.css?v=telegram1"><link rel="stylesheet" href="exchange.css?v=telegram1"><link rel="stylesheet" href="modules/combat/skin.css?v=telegram1"><link rel="stylesheet" href="modules/ui/components.css?v=telegram1"><link rel="stylesheet" href="modules/ui/mentor.css?v=telegram1"><link rel="stylesheet" href="modules/ui/theme.css?v=telegram1"><link rel="stylesheet" href="shop-book.css?v=telegram1"><link rel="stylesheet" href="forge.css?v=telegram1"><link rel="stylesheet" href="modules/combat/effects.css?v=telegram1"><link rel="stylesheet" href="modules/ui/interface2.css?v=mine2"><link rel="stylesheet" href="modules/ui/living-city.css?v=citizens1"><link rel="stylesheet" href="modules/ui/housing.css?v=telegram1"><link rel="stylesheet" href="modules/ui/fishing.css?v=fish1"></head>
 <body>
 
 <dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button aria-label="Закрыть" class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
@@ -166,16 +166,17 @@
 <button class="house carpenterHouse" data-district="craft" onclick="switchTab('carpenter')"><span>Плотник</span></button>
 <button class="house bazaar" data-district="craft" onclick="switchTab('shop')"><span>Торговые ряды</span></button>
 <button class="house residenceHouse" data-district="residential" onclick="switchTab('residence')"><span id="residentialLabel">Свободный дом</span></button>
-<button class="house tavernHouse" data-district="tavern" onclick="switchTab('tavern')"><span>Таверна</span></button>
+<button class="house tavernHouse" data-district="tavern" onclick="switchTab('tavern')"><span>Таверна</span></button><button class="house fishingHouse" data-district="tavern" onclick="switchTab('fishing')"><span>Рыбалка</span></button>
 </div></div><nav id="districtNav" aria-label="Улицы города">
 <button data-go="plaza" onclick="enterDistrict('plaza')">Центральная площадь</button><button data-go="craft" onclick="enterDistrict('craft')">Ремесленная улица</button><button data-go="tavern" onclick="enterDistrict('tavern')">Трактирная улица</button><button data-go="residential" onclick="enterDistrict('residential')">Жилая улица</button><button id="gates" onclick="arena13.gates()">Городские ворота</button></nav>
 <nav id="cityShortcuts" aria-label="Здания района">
 <button data-district="plaza" onclick="switchTab('fight')">Арена</button><button data-district="plaza" onclick="switchTab('quests')">Замок</button><button data-district="plaza" onclick="switchTab('hall')">Ратуша</button>
-<button data-district="craft" onclick="switchTab('forge')">Кузница</button><button data-district="craft" onclick="switchTab('carpenter')">Плотник</button><button data-district="craft" onclick="switchTab('shop')">Торговые ряды</button><button data-district="tavern" onclick="switchTab('tavern')">Таверна</button><button data-district="residential" onclick="switchTab('residence')">Дом</button></nav></section>
+<button data-district="craft" onclick="switchTab('forge')">Кузница</button><button data-district="craft" onclick="switchTab('carpenter')">Плотник</button><button data-district="craft" onclick="switchTab('shop')">Торговые ряды</button><button data-district="tavern" onclick="switchTab('tavern')">Таверна</button><button data-district="tavern" onclick="switchTab('fishing')">Рыбалка</button><button data-district="residential" onclick="switchTab('residence')">Дом</button></nav></section>
 <aside id="districtInfo" aria-label="Сведения о районе"><section class="viewCard" id="districtContext"></section><section class="viewCard"><h3>Городская хроника</h3><div id="chronicleText" aria-live="polite"></div><div class="chronicleNav"><button aria-label="Предыдущая заметка" onclick="cityChronicle(-1)">‹</button><small id="chronicleCount"></small><button aria-label="Следующая заметка" onclick="cityChronicle(1)">›</button></div></section><section id="cityMystery" class="cityStoryAt lanternMystery" hidden></section><section id="cityStories2" class="viewCard extraStories" hidden></section><section class="viewCard" id="districtStory"></section><section class="viewCard" id="cityReputation"></section></aside>
 </div><section id="cityJourney" hidden aria-label="Поручение наставника"><img src="mentor.webp" alt=""><button id="cityIntroHint" onclick="openMentor()"></button><b id="cityJourneyNext"></b><button id="cityJourneyGo" onclick="mentorAction()">Продолжить</button><button id="cityJourneyPause" onclick="pauseMentor()">Свернуть</button></section></div>
 <div id="hall" class="panel hidden"><h2>Ратуша</h2><header class="viewBanner hallBanner"><div class="viewArt"></div><div><h3>Городские вести</h3><p>Добро пожаловать, жители и гости города.</p></div></header><div class="hallDesk"><section class="viewCard"><h3>Последние вести</h3><section id="hallMystery" class="cityStoryAt lanternMystery" hidden></section><section id="hallStories2" class="extraStories" hidden></section><div id="news"></div><section id="hallStory" class="cityStoryAt" hidden></section></section><section class="viewCard"><h3>Городская сводка</h3><strong id="hallPopulation"></strong><p>Тестовый мир · присутствие имитируется</p><button onclick="switchTab('online')">Все жители</button><button onclick="switchTab('leaderboard')">Рейтинг арены</button><button onclick="switchTab('city')">В город</button></section></div></div>
-<div id="tavern" class="panel hidden"><h2>Таверна «У доброго очага»</h2><div class="tavernLayout"><div class="tavernArt"><picture><source media="(min-width:1100px)" srcset="assets/city/inn-wide.webp"><img src="assets/city/inn.webp" alt="Тёплый очаг, хозяин таверны и столы с настольными играми"></picture><p>«Садись, путник. Здесь не обязательно спешить в бой».</p></div><div class="tavernActivities"><section id="tavernMystery" class="cityStoryAt lanternMystery" hidden></section><section id="tavernStories2" class="extraStories" hidden></section><section class="viewCard"><h3>За столом</h3><p>Бесплатные мини-игры с местным соперником. Без ставок и наград серебром.</p><button onclick="tavernDice()">Кости</button><button onclick="tavernCheckers()">Шашки</button><button onclick="openChat();switchChatTab('tavern')">Чат таверны</button><p id="tavernStats"></p></section><section id="tavernGame" class="viewCard" hidden></section><section class="viewCard" id="raffleCard"></section><section id="tavernStory" class="cityStoryAt" hidden></section><button onclick="enterDistrict('tavern')">На Трактирную улицу</button></div></div></div>
+<div id="tavern" class="panel hidden"><h2>Таверна «У доброго очага»</h2><div class="tavernLayout"><div class="tavernArt"><picture><source media="(min-width:1100px)" srcset="assets/city/inn-wide.webp"><img src="assets/city/inn.webp" alt="Тёплый очаг, хозяин таверны и столы с настольными играми"></picture><p>«Садись, путник. Здесь не обязательно спешить в бой».</p></div><div class="tavernActivities"><section id="tavernMystery" class="cityStoryAt lanternMystery" hidden></section><section id="tavernStories2" class="extraStories" hidden></section><section class="viewCard"><h3>За столом</h3><p>Бесплатные мини-игры с местным соперником. Без ставок и наград серебром.</p><button onclick="tavernDice()">Кости</button><button onclick="tavernCheckers()">Шашки</button><button onclick="openChat();switchChatTab('tavern')">Чат таверны</button><p id="tavernStats"></p></section><section id="fishKitchen" class="viewCard"></section><section id="tavernGame" class="viewCard" hidden></section><section class="viewCard" id="raffleCard"></section><section id="tavernStory" class="cityStoryAt" hidden></section><button onclick="enterDistrict('tavern')">На Трактирную улицу</button></div></div></div>
+<div id="fishing" class="panel hidden"><h2>Рыбалка · Трактирная набережная</h2><div class="fishLayout"><figure id="fishArt" aria-label="Река у Трактирной улицы"><figcaption>Тихий берег · городская река</figcaption></figure><section id="fishingActions" class="viewCard"></section></div></div>
 <div id="carpenter" class="panel hidden"><h2>Мастерская плотника</h2><section id="carpenterStories2" class="extraStories" hidden></section>
   <div class="carpenterLayout">
     <section class="carpenterHost viewCard"><img src="assets/city/carpenter.webp" alt="Плотник Мирослав в своей мастерской"><h3>Мастер Мирослав</h3><p>«Дом начинается не со стен, а с того, что делает его твоим. Найдём тебе добрый чертёж, путник».</p>
@@ -267,7 +268,7 @@
       <div class="bagTools"><label><input id="wearable" type="checkbox"> Могу надеть</label>
       <select id="bagSort" aria-label="Сортировка"><option value="">По порядку</option><option value="minLvl">По уровню ↓</option><option value="price">По цене ↓</option><option value="name">По названию</option></select>
       <button id="resetBag">Все вещи</button></div>
-      <details class="housingCard resourceBag"><summary>Ресурсы домовладения</summary><div id="housingResourceList" class="housingChips"></div><p>Древесина и руда — в безопасных зонах; шкуры и клыки — с лесных зверей. Эти ресурсы нельзя продать за серебро.</p></details><div id="invList"></div><p id="noMatch" hidden>Ничего не найдено</p>
+      <details class="housingCard resourceBag"><summary>Ресурсы домовладения</summary><div id="housingResourceList" class="housingChips"></div><p>Древесина и руда — в безопасных зонах; шкуры и клыки — с лесных зверей. Эти ресурсы нельзя продать за серебро.</p></details><details class="housingCard resourceBag"><summary>Рыбалка и еда</summary><div id="fishBag"></div></details><div id="invList"></div><p id="noMatch" hidden>Ничего не найдено</p>
       <button onclick="switchTab('shop')">В магазин</button> <button onclick="switchTab('forge')">В кузницу</button>
     </section>
   </div></div>
@@ -390,7 +391,7 @@
 <dialog id="saveAccess" class="ui-dialog" aria-labelledby="saveAccessHeading" style="max-width:min(420px,90vw);padding:20px"><h3 id="saveAccessHeading">Сохранение героя</h3><p id="saveAccessText"></p><button id="saveAccessAction">Обновить вкладку</button></dialog>
 <script src="modules/save-session.js?v=saveguard2"></script>
 <script src="modules/dungeon-weapons.js?v=mine-berserk2"></script>
-<script src="modules/core.js?v=mine2"></script>
+<script src="modules/core.js?v=fish1"></script>
 <script src="arena.js?v=mine-audit1"></script><script src="modules/ui/components.js?v=avatars2"></script><script src="modules/combat/exchanges.js?v=saveguard1"></script>
 <script src="modules/combat/skills.js?v=saveguard1"></script>
 <script src="modules/bots/personality.js?v=telegram1"></script>
@@ -399,19 +400,19 @@
 <script src="modules/combat/weapons.js?v=groupfists1"></script>
 <script src="modules/combat/abilities.js?v=groupfists1"></script>
 <script src="modules/progress.js?v=mine2"></script>
-<script src="modules/combat/clock.js?v=saveguard1"></script>
-<script src="modules/housing.js?v=citystories1"></script><script src="modules/carpenter.js?v=telegram1"></script>
-<script src="modules/profile.js?v=mine2"></script>
+<script src="modules/combat/clock.js?v=fish1"></script>
+<script src="modules/housing.js?v=fish1"></script><script src="modules/fishing.js?v=fish1"></script><script src="modules/carpenter.js?v=telegram1"></script>
+<script src="modules/profile.js?v=fish1"></script>
 <script src="modules/equipment.js?v=armorcraft1"></script>
 <script src="modules/bots/power.js?v=groupfists1"></script>
 <script src="modules/bots/generator.js?v=extreme-match1"></script>
 <script src="modules/bots/matchmaking.js?v=extreme-match2"></script>
-<script src="modules/expedition.js?v=mine-random1"></script>
+<script src="modules/expedition.js?v=fish1"></script>
 <script src="modules/combat/view.js?v=mine2"></script>
-<script src="modules/home.js?v=saveguard2"></script>
+<script src="modules/home.js?v=fish1"></script>
 <script src="modules/forge.js?v=mine2"></script>
-<script src="modules/quests.js?v=questnav2"></script>
-<script src="modules/shop.js?v=weaponbalance1"></script>
+<script src="modules/quests.js?v=fish1"></script>
+<script src="modules/shop.js?v=fish1"></script>
 <script src="modules/inventory.js?v=mine-audit1"></script>
 <script src="modules/combat/opponents.js?v=mine2"></script>
 <script src="modules/combat/match.js?v=mine-audit1"></script>
@@ -485,4 +486,4 @@
 syncDock();
 window.matchMedia("(min-width:801px)").addEventListener("change",syncDock);
 </script>
-<script src="modules/city-stories.js?v=citystories1"></script><script src="modules/living-city.js?v=city-expedition1"></script><script src="town.js?v=telegram1"></script><script src="side.js?v=mine-audit1"></script><script src="life.js?v=citizens1"></script><script src="modules/combat/effects.js?v=avatars2"></script></body></html>
+<script src="modules/city-stories.js?v=citystories1"></script><script src="modules/living-city.js?v=fish1"></script><script src="town.js?v=telegram1"></script><script src="side.js?v=mine-audit1"></script><script src="life.js?v=citizens1"></script><script src="modules/combat/effects.js?v=avatars2"></script></body></html>

@@ -465,5 +465,6 @@ function renderTab() {
   if (currentTab === "quests") renderQuests();
   if (currentTab === "online") renderOnline();
   if (currentTab === "leaderboard") renderLeaderboard();
+  if(typeof renderFishUI==="function")renderFishUI(currentTab);
 }
 

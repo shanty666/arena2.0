@@ -393,5 +393,6 @@ var SHOP_CATEGORIES = {
   earrings: { title: "👂 Серьги", desc: "Украшения для ушей. Дают бонусы к криту, увороту, МФ.", filter: function(d) { return d.slot === "earring"; } },
   amulets: { title: "📿 Амулеты", desc: "Нательные украшения. Дают бонусы к защите и характеристикам.", filter: function(d) { return d.slot === "amulet"; } },
   rings: { title: "💍 Кольца", desc: "Можно носить два кольца одновременно.", filter: function(d) { return d.slot === "ring1" || d.slot === "ring2"; } },
+  fishingSupplies: {title:"Рыбалка",desc:"Снасти и наживка",isFishing:true},
   scrolls: { title: "📜 Свитки заточки", desc: "Для улучшения экипировки.", isScrolls: true }
 };

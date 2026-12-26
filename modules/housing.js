@@ -27,6 +27,7 @@ function gatheringBlock(){
  if(!player)return "Нет героя";
  if(player.level<GATHER_LEVEL)return "С уровня 3";
  if(gatheringActive())return "Идёт сбор ресурсов";
+ if(typeof fishingActive==="function"&&fishingActive())return "Герой ловит рыбу";
  if(enemy!==null||exchanges.active||arena13.waiting||document.getElementById("pvpSearchOverlay")?.classList.contains("hidden")===false)return "Сначала закончи бой или отмени заявку";
  if(player.workShift&&player.workEndTime>Date.now())return "Герой на работе";
  const starts=gatherHistory();
@@ -63,6 +64,7 @@ function gatherCountdown(){
  return housingResources[t.resource]+" · "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
 }
 function guardGathering(){
+ if(typeof fishingActive==="function"&&fishingActive()){alert("Герой ловит рыбу. Дождись окончания заброса.");return false;}
  finishGathering();
  if(!gatheringActive())return true;
  alert("Герой собирает ресурсы. Осталось: "+gatherCountdown());

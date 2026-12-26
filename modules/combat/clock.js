@@ -29,6 +29,7 @@ setInterval(function() {
   if (!player||!saveSessionActive()) return;
   if(checkDailyReset() && currentTab==="quests")renderQuests();
   tickHousing();
+  if(typeof tickFishing==="function")tickFishing();
   tickHpRegen();
   tickFatigue();
   if (currentTab === "home") renderHome();
