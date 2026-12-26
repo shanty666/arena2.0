@@ -21,3 +21,38 @@ assert.equal(city.points({}),0);
 assert.equal(city.points({cityStories:{lantern:3,letter:2,order:99}}),1);
 assert.deepEqual(Array.from(city.titles({cityStories:{lantern:3,letter:3,order:3},tavernGames:10})),["Добрый сосед","Уважаемый горожанин","Завсегдатай таверны"]);
 console.log("Живой город: обязательное взятие, цепочка, дамка, репутация и титулы OK");
+
+// Сюжетное продолжение: старые пять поручений, репутация и экономика неизменны.
+const dom={},node=id=>dom[id]??={dataset:{},replaceChildren(){this.innerHTML=''}};
+let saves=0;
+Object.assign(context,{document:{getElementById:node,querySelectorAll:()=>[]},
+ player:{name:'Hero',level:0,money:10,exp:0,equipment:{},cityStories:{lantern:2}},
+ enemy:null,exchanges:{active:false},arena13:{waiting:false},currentTab:'hall',currentLocation:'forest',
+ saveSessionActive:()=>true,save:()=>{saves++},ownsHouse:()=>false,renderLocationTabs:()=>{},
+ esc:s=>s,forestBeast:e=>e?.location==='forest'&&/волк/i.test(e.name)?'wolf':'',addLog:()=>{}});
+assert.equal(city.mysteryStage(),null);assert.equal(city.advanceMystery('inspect'),false);
+context.player.cityStories.lantern=3;
+assert.equal(city.mysteryStage(),'offer');assert.equal(city.advanceMystery('forgive'),false);
+const original=JSON.stringify(context.player.cityStories);
+function go(tab,next){context.currentTab=tab;assert.equal(city.advanceMystery(next),true,next);}
+function intro(){go('hall','inspect');go('fight','tavern');go('tavern','choose');}
+intro();go('tavern','peaceGuard');go('fight','peaceTrail');go('fight','forge');go('forge','finish');go('hall','forgive');
+assert.equal(city.mysteryStage(),'done');assert.equal(city.advanceMystery('confess'),false);
+assert.equal(city.titles().filter(x=>x==='Хранитель огня').length,1);assert.equal(city.points(),1);
+assert.equal(context.player.money,10);assert.equal(context.player.exp,0);assert.equal(JSON.stringify(context.player.cityStories),original);
+assert.match(city.history(),/заступился/);assert.match(city.history(),/Хранитель огня/);
+context.player=JSON.parse(JSON.stringify(context.player));assert.equal(city.mysteryStage(),'done');assert.equal(city.titles().filter(x=>x==='Хранитель огня').length,1);
+// Второй путь, отмена охоты, проверка ненужных побед и обязательного выбора.
+delete context.player.lanternMystery;delete context.player.lanternMysteryEnding;
+intro();go('tavern','hunt');assert.equal(city.mysteryVictory({name:'Дикий волк',location:'arena'},false),false);
+assert.equal(city.mysteryVictory({name:'Древень',location:'forest'},false),false);
+assert.equal(city.mysteryVictory({name:'Дикий волк',location:'forest'},true),false);
+context.enemy={};context.currentTab='fight';assert.equal(city.advanceMystery('peaceGuard'),false);context.enemy=null;
+go('fight','peaceGuard');go('fight','hunt');
+const writes=saves;assert.equal(city.mysteryVictory({name:'Дикий волк',location:'forest'},false),true);
+assert.equal(saves,writes,'выдача улики должна сохраниться вместе с итогом боя');
+assert.equal(city.mysteryVictory({name:'Дикий волк',location:'forest'},false),false);
+go('forge','finish');go('hall','confess');assert.match(city.history(),/сам признался/);
+assert.equal(city.titles().filter(x=>x==='Хранитель огня').length,1);assert.equal(city.points(),1);
+assert.equal(context.player.money,10);assert.equal(context.player.exp,0);assert.equal(JSON.stringify(context.player.cityStories),original);
+console.log('Тайна фонаря: две ветви, отмена, неправильный маршрут, однократный титул, прежняя экономика и репутация OK');

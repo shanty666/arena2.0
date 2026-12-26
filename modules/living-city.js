@@ -52,8 +52,29 @@ const livingCity=(()=>{
  const clean=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max?n:0;
  const stage=(story,p=player)=>clean(p?.cityStories?.[story.id],story.steps.length);
  const points=(p=player)=>stories.filter(s=>stage(s,p)===s.steps.length).length;
- const titles=(p=player)=>[[1,"Добрый сосед"],[3,"Уважаемый горожанин"],[5,"Почётный житель"]].filter(([n])=>points(p)>=n).map(x=>x[1]).concat((p?.tavernGames||0)>=10?["Завсегдатай таверны"]:[]);
+ const titles=(p=player)=>[[1,"Добрый сосед"],[3,"Уважаемый горожанин"],[5,"Почётный житель"]].filter(([n])=>points(p)>=n).map(x=>x[1]).concat((p?.tavernGames||0)>=10?["Завсегдатай таверны"]:[],mysteryDone(p)?[mysteryTitle]:[]);
  const active=()=>stories.find(s=>stage(s)<s.steps.length);
+ // A separate optional sequel; original five reputation stories keep their old rules.
+ const mysteryName="Тайна погасшего фонаря",mysteryTitle="Хранитель огня";
+ const mysterySteps={
+  offer:["hall",1,"Смотритель: «Путник, помнишь наш фонарь? Кузнец исправил его на совесть, но третью ночь подряд он гаснет. А человек, доставляющий масло, не пришёл…»",[["inspect","Взяться за расследование"]]],
+  inspect:["gates",1,"У восточных ворот пустая маслёнка. На камне остался обрывок дорожной ткани. Ворота закрывали вовремя; стоит расспросить хозяина таверны.",[["tavern","Осмотреть фонарь и забрать улику"]]],
+  tavern:["tavern",2,"Хозяин: «Помню посыльного. Он хотел сократить путь через лес. Вчера у ворот его видели испуганным, без дорожной сумки». Теперь можно идти по следу или поговорить со стражником.",[["choose","Выслушать хозяина"]]],
+  choose:["tavern",3,"Как поступишь? Мирный путь через стражника или поиски в лесу. Оба приведут к разгадке и одной награде.",[["peaceGuard","Расспросить стражника"],["hunt","Отправиться в лес"]]],
+  peaceGuard:["gates",3,"Стражник: «Видел его у стены. Он прятался от зверя, а сумку обронил там, где тропа выходит к воротам. Проверь под старой повозкой».",[["peaceTrail","Проследовать по указанию"],["hunt","Выбрать поиски в лесу"]]],
+  peaceTrail:["gates",3,"Под старой повозкой лежит сумка с целой флягой масла. Рядом посыльный, стыдливо прячущий глаза. Никакого боя не понадобилось.",[["forge","Взять сумку и помочь посыльному"]]],
+  hunt:["gates",3,"Сумка осталась на лесной тропе. Победи одного лесного зверя: в карточке «Лес» нажми «Найти противника». Обычная охота, без особых наград за бой. Если передумаешь, можно вернуться к мирному пути.",[["peaceGuard","Перейти к мирному пути"]]],
+  forge:["forge",4,"Борислав осматривает найденную флягу: «Масло цело. Вот и вся загадка: посыльный потерял сумку, спасаясь от зверя, и боялся признаться смотрителю». Нужно рассказать об этом в ратуше.",[["finish","Узнать правду у кузнеца"]]],
+  finish:["hall",5,"Смотритель слушает рассказ. Посыльный виноват лишь в том, что испугался и не пришёл вовремя. Как закончишь историю?",[["forgive","Заступиться за посыльного"],["confess","Предложить ему самому рассказать правду"]]]
+ };
+ const mysteryObjectives={offer:"Смотритель ждёт твоей помощи.",inspect:"Осмотри фонарь у ворот.",tavern:"Поговори с хозяином таверны.",choose:"Выбери дальнейший путь.",peaceGuard:"Найди стражника у ворот.",peaceTrail:"Проверь место, указанное стражником.",hunt:"Победи лесного зверя и отыщи сумку.",forge:"Покажи найденную сумку кузнецу.",finish:"Расскажи смотрителю, что произошло."};
+ function mysteryStage(p=player){
+  if(stage(stories[0],p)!==3)return null;
+  const s=p?.lanternMystery;
+  return s==="done"||Object.hasOwn(mysterySteps,s)?s:"offer";
+ }
+ const mysteryDone=p=>mysteryStage(p)==="done";
+ const mysteryEnding=p=>p?.lanternMysteryEnding==="confess"?"Посыльный сам признался в случившемся; смотритель простил его.":"Герой заступился за посыльного; смотритель не стал его наказывать.";
  const card=(title,body)=>'<h3>'+title+'</h3>'+body;
  const button=(label,action)=>'<button type="button" onclick="'+action+'">'+label+'</button>';
  function track(){
@@ -78,6 +99,8 @@ const livingCity=(()=>{
   const entry=active(),list=notes.slice();
   if(entry?.id==="lantern"&&stage(entry)<3)list.push(["Поручение","У восточных ворот погас фонарь. Смотритель ждёт помощи."]);
   if(stage(stories[0])===3)list.push(["Ваше событие","Фонарь у восточных ворот вновь горит. Смотритель благодарит героя."]);
+  if(mysteryStage()==="offer")list.push(["Поручение","Фонарь вновь гаснет по ночам. Смотритель ждёт героя в ратуше."]);
+  if(mysteryDone(player))list.push(["Ваше событие","Тайна фонаря раскрыта. "+mysteryEnding(player)+" Фонарь вновь горит."]);
   if(player.level>0)list.push(["Ваше достижение","Ваш герой достиг "+player.level+" уровня."]);
   if(player.wins>=100)list.push(["Ваше достижение","Вы одержали не менее ста побед на арене."]);
   if(points()>0)list.push(["Ваше событие","Выполнено городских поручений: "+points()+" из "+stories.length+"."]);
@@ -89,7 +112,7 @@ const livingCity=(()=>{
  }
  function storyHTML(){
   const s=active();
-  if(!s)return card("Поручения","<p>Все городские истории завершены. Спасибо за помощь!</p>"+button("История поручений","switchTab('quests');switchQuestTab('done')"));
+  if(!s)return card("Поручения","<p>Все прежние городские поручения завершены. Спасибо за помощь!</p>"+button("История поручений","switchTab('quests');switchQuestTab('done')"));
   const [target,text]=s.steps[stage(s)];
   return card("Поручения",'<b>'+s.name+'</b><p>'+text+'</p><small>'+stage(s)+' / '+s.steps.length+' · +1 репутация после завершения</small><p>'+button("Перейти: "+place[target],"switchTab('"+target+"')")+'</p>');
  }
@@ -108,6 +131,7 @@ const livingCity=(()=>{
     district==="residential"?card("Уютный квартал","<p>"+(ownsHouse()?"Твой личный дом. Обустрой его по своему вкусу.":"Свободный дом · с уровня 3 · 250 серебра")+"</p>"+button(ownsHouse()?"В мой дом":"Осмотреть дом","switchTab('residence')")):
     card("У доброго очага","<p>Отдохните, сыграйте партию или пообщайтесь с гостями.</p>"+button("В таверну","switchTab('tavern')"));
   $("districtStory").innerHTML=storyHTML();
+  renderMysteryBox("city",true);
   $("cityReputation").innerHTML=reputation();
   chronicle();
  }
@@ -115,6 +139,7 @@ const livingCity=(()=>{
   if(!player)return;track();
   if(tab==="city"){render();return;}
   if(tab==="tavern"){renderTavern();if(!exchanges.active&&typeof CHAT_ACTIVE_TAB!=="undefined"&&CHAT_ACTIVE_TAB==="general")switchChatTab("tavern");}
+  renderMysteryBox(tab,tab==="quests");
   const target=$(tab+"Story");
   if(!target)return;
   const story=active(),step=story?.steps[stage(story)];
@@ -131,7 +156,55 @@ const livingCity=(()=>{
   window.questNotice?.(n===story.steps.length?"Поручение завершено · +1 репутация":"Поручение обновлено");
  }
  function history(){
-  return stories.filter(s=>stage(s)===s.steps.length).map(s=>'<article class="quest claimed"><div class="quest-title">✓ '+s.name+'</div><p>Получено: 1 репутация города</p></article>').join("");
+  return stories.filter(s=>stage(s)===s.steps.length).map(s=>'<article class="quest claimed"><div class="quest-title">✓ '+s.name+'</div><p>Получено: 1 репутация города</p></article>').join("")+
+    (mysteryDone(player)?'<article class="quest claimed"><div class="quest-title">✓ '+mysteryName+'</div><p>'+mysteryEnding(player)+'</p><p>Получен титул «'+mysteryTitle+'».</p></article>':"");
+ }
+ function mysteryCard(summary=false){
+  const state=mysteryStage(),step=mysterySteps[state];
+  if(!step)return "";
+  const [target,chapter,text,actions]=step;
+  const targetLabel=target==="gates"?"Городские ворота":place[target];
+  const content='<small class="storyChapter">Сюжет · Глава '+chapter+' из 5</small><h3>'+mysteryName+'</h3><p>'+(summary?mysteryObjectives[state]:text)+'</p>';
+  const buttons=summary?button("Перейти: "+targetLabel,"goLanternMystery()"):actions.map(([next,label])=>button(label,"advanceLanternMystery('"+next+"')")).join(" ");
+  return content+'<div class="storyChoices">'+buttons+'</div><small>Разовая награда: титул «'+mysteryTitle+'» · без серебра и XP.</small>';
+ }
+ function renderMysteryBox(tab,summary=false){
+  const box=$(tab+"Mystery");if(!box)return;
+  const state=mysteryStage(),step=mysterySteps[state];
+  const here=step?.[0]===tab;
+  const html=step&&(summary||here||state!=="offer")?mysteryCard(!here):"";
+  box.hidden=!html;box.innerHTML=html;
+ }
+ function mysteryGate(){
+  if(enemy)return "";
+  const state=mysteryStage(),step=mysterySteps[state];
+  return step&&state!=="offer"?'<section id="gateMystery" class="cityStoryAt lanternMystery">'+mysteryCard(step[0]!=="gates")+'</section>':"";
+ }
+ function goMystery(){
+  if(!player||enemy||arena13.waiting||!saveSessionActive())return;
+  const target=mysterySteps[mysteryStage()]?.[0];
+  if(target==="gates")arena13.gates();else if(target)switchTab(target);
+ }
+ function advanceMystery(next){
+  if(!player||enemy||arena13.waiting||!saveSessionActive())return false;
+  const step=mysterySteps[mysteryStage()];
+  if(!step||!step[3].some(a=>a[0]===next)||
+    (step[0]==="gates"?currentTab!=="fight"||currentLocation==="arena":currentTab!==step[0]))return false;
+  const completed=next==="forgive"||next==="confess";
+  player.lanternMystery=completed?"done":next;
+  if(completed)player.lanternMysteryEnding=next;
+  save();
+  if(currentTab==="fight")renderLocationTabs();else renderAt(currentTab);
+  render();
+  window.questNotice?.(completed?"Посыльный прощён. Фонарь снова горит · титул «"+mysteryTitle+"» доступен в паспорте":"Сюжет обновлён");
+  return true;
+ }
+ // Called before the ordinary battle reward is saved, so the clue and result commit together.
+ function mysteryVictory(e,duel){
+  if(mysteryStage()!=="hunt"||duel||!forestBeast(e))return false;
+  player.lanternMystery="forge";
+  addLog("<span class='heal'>На лесной тропе найдена потерянная сумка с маслом. Покажи её кузнецу.</span>","heal");
+  return true;
  }
  const tavernCount=(p=player)=>Math.max(0,Number(p?.tavernGames)||0);
  const tavernWins=(p=player)=>Math.max(0,Number(p?.tavernWins)||0);
@@ -225,11 +298,13 @@ const livingCity=(()=>{
   $("tavernGame").hidden=false;
   $("tavernGame").innerHTML=card("Шашки",'<p>'+checkersStatus+'</p><div id="checkersBoard" aria-label="Шашечная доска">'+board.map((p,i)=>'<button type="button" aria-label="'+String.fromCharCode(97+i%8)+(8-(i>>3))+(p?" "+(p>0?"белая":"чёрная")+(Math.abs(p)===2?" дамка":" шашка"):"")+'" class="'+((i%8+(i>>3))%2?"dark ":"")+(p<0?"black ":"")+(selected===i?"selected ":"")+(legal.includes(i)?"legal":"")+'" onclick="tavernCheckersClick('+i+')">'+(p?(Math.abs(p)===2?"⛃":"●"):"")+'</button>').join("")+'</div><p><small>Тренировочные шашки: короткие дамки; взятие обязательно, цепочки продолжайте той же шашкой. Без ставок.</small></p>'+button("Новая партия","tavernCheckers()"));
  }
- return {enter,renderAt,render,districtFor,chronicle,advance,points,titles,reputation,history,dice,startCheckers,checkersClick,ticket,renderTavern,moves,apply,stage,stories};
+ return {enter,renderAt,render,districtFor,chronicle,advance,points,titles,reputation,history,mysteryStage,mysteryGate,goMystery,advanceMystery,mysteryVictory,dice,startCheckers,checkersClick,ticket,renderTavern,moves,apply,stage,stories};
 })();
 window.enterDistrict=livingCity.enter;
 window.cityChronicle=livingCity.chronicle;
 window.advanceCityStory=livingCity.advance;
+window.goLanternMystery=livingCity.goMystery;
+window.advanceLanternMystery=livingCity.advanceMystery;
 window.tavernDice=livingCity.dice;
 window.tavernCheckers=livingCity.startCheckers;
 window.tavernCheckersClick=livingCity.checkersClick;

@@ -132,3 +132,12 @@ body #game #districtMap #square{min-width:0;width:100%;height:100%;inset:0;trans
  #carpenter .recipeCard{padding:7px;font-size:14px}
  #carpenter .recipeCard h3{font-size:16px}
 }
+
+/* Второй сюжет не подменяет обычные поручения и использует общую палитру. */
+#game .lanternMystery{border-left:3px solid #a87b32;max-width:100%;margin:6px 0;min-width:0}
+#game #cityMystery{margin:0}
+#game .lanternMystery .storyChapter{display:block;color:var(--ui-muted);font:600 12px/1.3 var(--heading);margin-bottom:5px}
+#game .lanternMystery .storyChoices{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+#game .lanternMystery .storyChoices button{white-space:normal;text-align:center;min-height:40px;max-width:100%}
+#game #gateMystery{width:100%;box-sizing:border-box}
+@media(max-width:750px){#game .lanternMystery .storyChoices button{flex:1 1 100%;min-height:42px}}

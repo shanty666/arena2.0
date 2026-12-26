@@ -164,6 +164,7 @@ function victory() {
     }
   }
   awardHousingLoot(enemy,isDuel);
+  if(typeof livingCity!=="undefined")livingCity.mysteryVictory(enemy,isDuel);
   finishDailyBattle("win",player.materials.t1+player.materials.t2+player.materials.t3-materialBefore);
   const gain=awardBattleXp(1);
   addLog("+" + gain + " xp, +" + gold + " монет" + (fl.expMult < 1 ? " " + fl.emoji + " (" + fl.name + ")" : "") + ".", "heal");
