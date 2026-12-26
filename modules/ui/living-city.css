@@ -5,11 +5,11 @@
 #game #districtName{font:700 clamp(18px,1.3vw,24px)/1.2 var(--heading);color:var(--ui-red);margin:0 0 7px;text-align:center}
 body #game[data-view=city] #districtMap #pan{width:100%;max-width:none;min-width:0;height:auto;min-height:0;aspect-ratio:16/9;flex:none;overflow:hidden}
 body #game #districtMap #square{min-width:0;width:100%;height:100%;inset:0;transform:none}
-#square[data-district=plaza]{--district-art:url(../../assets/city/plaza.webp)}
+#square[data-district=plaza]{--district-art:url(../../assets/city/plaza.webp?v=citizens1)}
 #square[data-district=craft]{--district-art:url(../../assets/city/craft.webp?v=craft3)}
 #square[data-district=tavern]{--district-art:url(../../assets/city/tavern.webp)}
-#square[data-district=plaza][data-season=winter]{--district-art:url(../../assets/city/plaza-winter.webp)}
-#square[data-district=plaza][data-newyear]{--district-art:url(../../assets/city/plaza-newyear.webp)}
+#square[data-district=plaza][data-season=winter]{--district-art:url(../../assets/city/plaza-winter.webp?v=citizens1)}
+#square[data-district=plaza][data-newyear]{--district-art:url(../../assets/city/plaza-newyear.webp?v=citizens1)}
 #square[data-district=craft][data-season=winter]{--district-art:url(../../assets/city/craft-winter.webp?v=craft3)}
 #square[data-district=tavern][data-season=winter]{--district-art:url(../../assets/city/tavern-winter.webp)}
 #game #square[data-district]:before{background-image:var(--district-art);background-size:100% 100%}
@@ -73,11 +73,11 @@ body #game #districtMap #square{min-width:0;width:100%;height:100%;inset:0;trans
 @media(min-width:1100px){
  body #game[data-view=city] #districtMap #pan{width:100%;max-width:none;aspect-ratio:2.75}
  #districtMap{padding:5px}
- #square[data-district=plaza]{--district-art:url(../../assets/city/plaza-wide.webp)}
+ #square[data-district=plaza]{--district-art:url(../../assets/city/plaza-wide.webp?v=citizens1)}
  #square[data-district=craft]{--district-art:url(../../assets/city/craft-wide.webp?v=craft3)}
  #square[data-district=tavern]{--district-art:url(../../assets/city/tavern-wide.webp)}
- #square[data-district=plaza][data-season=winter]{--district-art:url(../../assets/city/plaza-winter-wide.webp)}
- #square[data-district=plaza][data-newyear]{--district-art:url(../../assets/city/plaza-newyear-wide.webp)}
+ #square[data-district=plaza][data-season=winter]{--district-art:url(../../assets/city/plaza-winter-wide.webp?v=citizens1)}
+ #square[data-district=plaza][data-newyear]{--district-art:url(../../assets/city/plaza-newyear-wide.webp?v=citizens1)}
  #square[data-district=craft][data-season=winter]{--district-art:url(../../assets/city/craft-winter-wide.webp?v=craft3)}
  #square[data-district=tavern][data-season=winter]{--district-art:url(../../assets/city/tavern-winter-wide.webp)}
  #game #square[data-district]:before{background-size:cover}

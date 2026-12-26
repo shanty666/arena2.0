@@ -36,7 +36,7 @@ function weather(){
  $('square').toggleAttribute('data-newyear',holiday);
  if(holiday&&!previous)requestAnimationFrame(centerPlaza);
  $('square').dataset.time=mode;$('square').dataset.season=time;
- root.style.setProperty('--city-art','url('+new URL(holiday?'assets/city/plaza-newyear.webp':time==='winter'?'assets/city/plaza-winter.webp':'assets/city/plaza.webp',document.baseURI).href+')');
+ root.style.setProperty('--city-art','url('+new URL(holiday?'assets/city/plaza-newyear.webp?v=citizens1':time==='winter'?'assets/city/plaza-winter.webp?v=citizens1':'assets/city/plaza.webp?v=citizens1',document.baseURI).href+')');
  root.classList.toggle('still',quiet=still.checked);night=mode!=='day';winter=time==='winter';
  const list=loadOnlineList()?.list||[];
  const count=list.filter((p,i)=>!p.isMe&&(i+Math.floor(Date.now()/60000))%4===0).length;
