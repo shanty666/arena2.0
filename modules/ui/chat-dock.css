@@ -15,7 +15,6 @@
  #game.chatPinned #chatOverlay.pinned .chat-online-panel{display:flex;flex:0 0 26%!important;width:26%!important;min-height:0;overflow:hidden;border-left:1px solid var(--ui-edge)}
  #game.chatPinned #chatOverlay.pinned .chat-header-mobile{display:none}
  #game.chatPinned #chatOverlay.pinned #chatMessages{min-height:0;flex:1;overflow-y:auto;line-height:1.35;padding:5px 12px!important}
- #game.chatPinned #chatOverlay.pinned .chat-message{padding:1px 5px!important;min-height:0!important;margin:0!important;line-height:1.35!important}
  #game.chatPinned #chatOverlay.pinned .chat-tab{min-height:28px!important;padding:3px 16px!important}
  #game.chatPinned #chatOverlay.pinned .chat-input-row-mobile{flex:none;padding:2px 5px!important}
  #game.chatPinned #chatOverlay.pinned .chat-input-row-mobile button{min-height:30px!important;padding:4px 12px!important}
@@ -41,3 +40,18 @@
  #game.chatPinned[data-view=city] #districtMap #royal button{font-size:max(10px,calc(clamp(11px,1.1cqw,14px)*var(--city-label-scale,.8)));padding:3px 6px}
 }
 @media(min-width:1100px){body #game.chatPinned:not([data-view=city]) #rail{max-height:max(120px,calc(var(--boxH) - var(--pinH) - 145px));overflow:auto}}
+
+/* Messages are flex children: never squeeze their vertical content to fit the
+   dock. Scroll the list rather than compressing letters into adjacent lines. */
+#chatOverlay{--chat-font-size:16px;--chat-render-font:var(--chat-font-size)}
+#game #chatOverlay{--chat-render-font:calc(var(--chat-font-size)/var(--mag,1))}
+body #chatOverlay #chatMessages.chat-messages-mobile{font:var(--chat-render-font)/1.5 var(--copy)!important;gap:3px;overflow-y:auto;min-height:0;overscroll-behavior:contain}
+body #chatOverlay #chatMessages .chat-message{flex:0 0 auto!important;min-height:1.5em!important;padding:2px 6px!important;margin:0!important;line-height:1.5!important;font-size:inherit!important;overflow-wrap:anywhere;box-sizing:content-box}
+body #chatOverlay #chatMessages .cm-author,body #chatOverlay #chatMessages .cm-text{font-size:inherit!important;line-height:inherit!important}
+body #chatOverlay #chatMessages .cm-time{font-size:max(11px,.8em)!important;line-height:inherit!important}
+body #chatOverlay #chatDockWindow #chatInput{font-size:var(--chat-render-font)!important;min-width:0}
+#chatFontControls{display:flex;flex:none;align-items:center;gap:3px;border:1px solid var(--ui-edge);border-radius:4px;padding:2px;background:var(--ui-card)}
+body #chatOverlay #chatFontControls button{font:700 14px/1.1 var(--heading)!important;min-width:32px;min-height:28px;padding:3px 6px!important;margin:0;background:var(--ui-green)!important;color:var(--ui-card)!important;border:1px solid var(--ui-edge)!important;border-radius:4px;box-shadow:none;text-shadow:none}
+body #chatOverlay #chatFontControls button:disabled{opacity:.55;cursor:not-allowed}
+#chatFontSize{min-width:22px;text-align:center;color:var(--ui-red);font:700 13px var(--heading);font-variant-numeric:tabular-nums}
+@media(max-width:800px){body #chatOverlay #chatFontControls button{min-width:34px;min-height:34px}body #chatOverlay #chatInput{flex:1 1 43%;min-width:90px}}

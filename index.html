@@ -143,7 +143,7 @@
 #startupNotice[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="book.css?v=telegram1"><link rel="stylesheet" href="wide.css?v=telegram1">
-<link rel="stylesheet" href="classic.css?v=telegram1"><link rel="stylesheet" href="town.css?v=telegram1"><link rel="stylesheet" href="court.css?v=telegram1"><link rel="stylesheet" href="side.css?v=rail1"><link rel="stylesheet" href="bag.css?v=cityui1"><link rel="stylesheet" href="life.css?v=cityui1"><link rel="stylesheet" href="exchange.css?v=telegram1"><link rel="stylesheet" href="modules/combat/skin.css?v=telegram1"><link rel="stylesheet" href="modules/ui/components.css?v=telegram1"><link rel="stylesheet" href="modules/ui/mentor.css?v=telegram1"><link rel="stylesheet" href="modules/ui/theme.css?v=telegram1"><link rel="stylesheet" href="shop-book.css?v=telegram1"><link rel="stylesheet" href="forge.css?v=telegram1"><link rel="stylesheet" href="modules/combat/effects.css?v=telegram1"><link rel="stylesheet" href="modules/ui/interface2.css?v=cityui1"><link rel="stylesheet" href="modules/ui/living-city.css?v=citizens1"><link rel="stylesheet" href="modules/ui/housing.css?v=telegram1"><link rel="stylesheet" href="modules/ui/fishing.css?v=fishquest1"><link rel="stylesheet" href="modules/ui/city-highlights.css?v=chatdock3"><link rel="stylesheet" href="modules/ui/hero-journal.css?v=citylife1"><link rel="stylesheet" href="modules/ui/chat-dock.css?v=chatdock3"></head>
+<link rel="stylesheet" href="classic.css?v=telegram1"><link rel="stylesheet" href="town.css?v=telegram1"><link rel="stylesheet" href="court.css?v=telegram1"><link rel="stylesheet" href="side.css?v=rail1"><link rel="stylesheet" href="bag.css?v=cityui1"><link rel="stylesheet" href="life.css?v=cityui1"><link rel="stylesheet" href="exchange.css?v=telegram1"><link rel="stylesheet" href="modules/combat/skin.css?v=telegram1"><link rel="stylesheet" href="modules/ui/components.css?v=telegram1"><link rel="stylesheet" href="modules/ui/mentor.css?v=telegram1"><link rel="stylesheet" href="modules/ui/theme.css?v=telegram1"><link rel="stylesheet" href="shop-book.css?v=telegram1"><link rel="stylesheet" href="forge.css?v=telegram1"><link rel="stylesheet" href="modules/combat/effects.css?v=telegram1"><link rel="stylesheet" href="modules/ui/interface2.css?v=cityui1"><link rel="stylesheet" href="modules/ui/living-city.css?v=citizens1"><link rel="stylesheet" href="modules/ui/housing.css?v=telegram1"><link rel="stylesheet" href="modules/ui/fishing.css?v=fishquest1"><link rel="stylesheet" href="modules/ui/city-highlights.css?v=chatdock3"><link rel="stylesheet" href="modules/ui/hero-journal.css?v=citylife1"><link rel="stylesheet" href="modules/ui/chat-dock.css?v=chatfont1"></head>
 <body>
 
 <dialog id="roomDialog"><form id="roomForm"></form></dialog><dialog id="popup"><form method="dialog"><button aria-label="Закрыть" class="dismiss" aria-label="Закрыть">×</button></form><div id="pop"></div></dialog><div id="game">
@@ -439,7 +439,7 @@
 <script src="modules/ranking.js?v=telegram1"></script>
 <script src="modules/community.js?v=telegram1"></script>
 <script src="modules/combat/persistence.js?v=saveguard2"></script>
-<script src="modules/hero-journal.js?v=cityretry1"></script><script src="modules/chat.js?v=chatdock3"></script>
+<script src="modules/hero-journal.js?v=cityretry1"></script><script src="modules/chat.js?v=chatfont1"></script>
 <!-- Плавающая кнопка чата -->
 <div id="chatFloatingBtn" class="chat-floating-btn" role="button" aria-label="Чат" onclick="toggleChatWindow()">
   <span class="chat-float-icon">💬</span>
@@ -476,7 +476,7 @@
 <!-- КОНЕЦ ОБЕРТКИ -->
 
 <!-- Поле ввода -->
-<div class="chat-input-row-mobile"><button class="social" onclick="contacts()" title="Друзья и игнор">Друзья</button><button class="social" onclick="shareGear()" title="Ссылка на вещь">Вещь</button><button class="social" onclick="faces()" title="Смайлики">☺</button>
+<div class="chat-input-row-mobile"><button class="social" onclick="contacts()" title="Друзья и игнор">Друзья</button><div id="chatFontControls" role="group" aria-label="Размер шрифта чата"><button type="button" id="chatFontDown" aria-label="Уменьшить шрифт чата" title="Уменьшить шрифт" onclick="changeChatFont(-2)">А−</button><output id="chatFontSize" aria-live="polite" aria-label="Размер шрифта в пикселях">16</output><button type="button" id="chatFontUp" aria-label="Увеличить шрифт чата" title="Увеличить шрифт" onclick="changeChatFont(2)">А+</button></div><button class="social" onclick="shareGear()" title="Ссылка на вещь">Вещь</button><button class="social" onclick="faces()" title="Смайлики">☺</button>
   <select id="chatPmSelect" class="hidden mobile-select"></select>
   <input type="text" id="chatInput" maxlength="200" placeholder="Сообщение..." autocomplete="off">
   <button onclick="sendChatMessage()" class="mobile-send-btn">Отправить</button>

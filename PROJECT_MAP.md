@@ -46,4 +46,4 @@
 
 - Удобный интерфейс и жизнь города (выпуск 27.12.2026): вкладки `modules/profile.js`, `modules/inventory.js`, `modules/shop.js`, компактные сюжеты `modules/city-stories.js`, `modules/ui/interface2.css`. Дневник, заказы, коллекционные титулы и памятные знаки — `modules/hero-journal.js`, `modules/ui/hero-journal.css`, `hero-journal.test.cjs`; открытие разделов в `modules/profile.js`, награды за реальное действие в `modules/fishing.js`, `modules/housing.js`, `modules/combat/results.js`, `modules/expedition.js`. Обзор и недельный локальный учёт — `modules/city-highlights.js`, `modules/ui/city-highlights.css`, `city-highlights.test.cjs`.
 
-- Закреплённый чат и компактная доска — `modules/chat.js` (перенос, сворачивание и уведомления), `town.js` (размер и масштаб), `modules/ui/chat-dock.css`, `modules/city-highlights.js`, `modules/ui/city-highlights.css`; `chat-dock.test.cjs`.
+- Закреплённый чат и компактная доска — `modules/chat.js` (перенос, сворачивание и уведомления), `town.js` (размер и масштаб), `modules/ui/chat-dock.css`, `modules/city-highlights.js`, `modules/ui/city-highlights.css`; `chat-dock.test.cjs` (док и размер шрифта чата).

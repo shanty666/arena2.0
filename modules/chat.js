@@ -1,4 +1,25 @@
 "use strict";
+// A readable, independent chat size; preferences do not modify hero data.
+const CHAT_FONT_MIN=14,CHAT_FONT_MAX=24;
+let chatFontSize=16;
+try{const n=Number(localStorage.getItem("classicChatFont"));if(Number.isFinite(n)&&n>=CHAT_FONT_MIN&&n<=CHAT_FONT_MAX)chatFontSize=n;}catch{}
+function applyChatFont(){
+  const box=document.getElementById("chatOverlay"),list=document.getElementById("chatMessages");
+  if(!box)return;
+  const atBottom=list&&list.scrollHeight-list.clientHeight-list.scrollTop<24;
+  box.style?.setProperty("--chat-font-size",chatFontSize+"px");
+  const size=document.getElementById("chatFontSize"),down=document.getElementById("chatFontDown"),up=document.getElementById("chatFontUp");
+  if(size)size.textContent=String(chatFontSize);
+  if(down)down.disabled=chatFontSize<=CHAT_FONT_MIN;
+  if(up)up.disabled=chatFontSize>=CHAT_FONT_MAX;
+  if(atBottom)list.scrollTop=list.scrollHeight;
+}
+function changeChatFont(delta){
+  if(![-2,2].includes(delta))return;
+  chatFontSize=Math.min(CHAT_FONT_MAX,Math.max(CHAT_FONT_MIN,chatFontSize+delta));
+  try{localStorage.setItem("classicChatFont",String(chatFontSize));}catch{}
+  applyChatFont();
+}
 function chatRenderMinibar() {
   var msgs = chatLoad();
   var badge = document.getElementById("chatFloatBadge"); // Новый ID
@@ -135,6 +156,7 @@ function togglePinnedChat(){setPinnedChatCollapsed(!pinnedChatCollapsed);}
 function syncDock(){
   var box=document.getElementById("chatOverlay");
   if(!box)return;
+  applyChatFont();
   var on=docked();
   syncPinnedChat();
   if(on){
