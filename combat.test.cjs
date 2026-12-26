@@ -67,12 +67,18 @@ for(const mode of ['attack','reply','timeout']){
   const defender=mode==='attack'?game.enemy:game.player;
   defender.agi=100;
   game.player.hp=game.enemy.hp=1; game.initSkillState();
+  game.turnDeadline=Date.now()+10000;
   game.attackZones=mode==='attack'?['грудь']:[];
   game.blockZones=[];
   if(mode==='timeout') game.timeoutSkip();
   else element('fightBtn').onclick();
 }
 assert.equal(result,'LWW');
+// Просроченный клик вызывает именно штатный пропуск, а не новый ход.
+const skip=game.timeoutSkip;let skips=0;game.timeoutSkip=()=>{skips++;};
+game.player=fighter();game.enemy=fighter();game.turnDeadline=Date.now()-1;
+element('fightBtn').onclick();assert.equal(skips,1);game.timeoutSkip=skip;
+
 console.log('OK', ids.length, 'items, 20 block pairs, armor both ways, counter kills');
 for(const reverse of [false,true]) {
   const a=fighter(), d=fighter();
@@ -122,6 +128,10 @@ game.equipItem(1,true);
 assert.equal(game.maxBlockZones(),1);
 assert.ok(hero.inventory.some(i=>i.id==='p_s_legkiy_krugly'));
 game.enemy=fighter();
+hero.freePoints=12;const beforeLock=JSON.stringify(hero);
+game.spendPoint('str');game.stripGear();game.equipItem(0);game.unequip('weapon');
+game.repairAll();game.repairItem('weapon');game.tryUpgrade('weapon',false);game.craftUpgrade('head');game.healAtDoctor();game.confirmReset();
+assert.equal(JSON.stringify(hero),beforeLock);
 game.enemy.agi=100;
 game.Math.random=()=>0;
 hero.hp=1;

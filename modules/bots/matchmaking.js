@@ -69,12 +69,29 @@ function matchOpponent(hero, band=rollDuelBand()) {
   // Нестандартные дорогие комбинации могут не попасть в ограниченный набор.
   // Последняя небольшая серия случайных, но реальных максимальных комплектов.
   if(!unarmed)for(let i=0;i<48;i++)consider(generateBot(scope,{outfit:"full",upg:5,craft:3}));
+  if(reserve)return reserve;
+  // Игрок вправе оставлять заработанные очки свободными. Такой бот допустим
+  // только в последнем резерве: бюджет не превышается, предел БС прежний.
+  const base=hero.baseStats||hero;
+  const spent=STAT_KEYS.reduce((sum,k)=>sum+base[k]-1,0)-automaticEnd(scope);
+  if(Number.isInteger(spent)&&spent>=12&&spent<botPointBudget(scope.level,scope.ap)){
+    const name=()=>PVP_NAMES[Math.floor(Math.random()*PVP_NAMES.length)];
+    for(const ap of [scope.ap,scope.ap+1,scope.ap-1]){
+      if(ap<0||ap>=XP_TABLE[scope.level].length)continue;
+      for(const {base,style} of reserveStats(scope.level,ap,Math.min(spent,botPointBudget(scope.level,ap)))){
+        consider(assembleBot(scope.level,ap,style,base,"bare",0,name()));
+        if(!unarmed)for(const [outfit,upg,craft] of [["partial",0,0],["full",0,0],["full",3,0],["full",5,3]])
+          consider(assembleBot(scope.level,ap,style,base,outfit,upg,name(),undefined,craft));
+      }
+      if(reserve)return reserve;
+    }
+  }
   return reserve;
 }
 
 // Независимые распределения бюджета, не копия характеристик игрока.
-function* reserveStats(level,ap) {
-  const autoEnd=automaticEnd({level,ap}),pool=botPointBudget(level,ap);
+function* reserveStats(level,ap,pool=botPointBudget(level,ap)) {
+  const autoEnd=automaticEnd({level,ap});
   const styles=["Берсерк","Уворотчик","Критовик","Танк"];
   for(let i=0;i<4;i++) for(let j=i;j<4;j++) {
     // Крайние и промежуточные точки между двумя направлениями.

@@ -112,6 +112,7 @@ document.getElementById("fightBtn").onclick = function() {
   if(!saveSessionActive())return;
   if(exchanges.active)return exchanges.submit();
   if (!enemy || enemy.hp <= 0 || player.hp <= 0) return;
+  if(Date.now()>=turnDeadline){timeoutSkip();return;}
   battleRounds++;
   battleMutating=true;
   try{resolveMoves({hits:attackZones,blocks:blockZones,skill:skillState.selectedSkill},

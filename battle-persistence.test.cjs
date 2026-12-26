@@ -25,4 +25,5 @@ globalThis.result={zeroHp:player.hp,level:botBrains.get(enemy).level===BOT_LEVEL
 `,game);
 assert.deepEqual(JSON.parse(JSON.stringify(game.result)),{zeroHp:0,level:true,ready:true,botReady:true,xp:55,history:10,target:true,pair:true,shared:true,from:2,deadline:30000,round:9,used:true});
 assert.throws(()=>vm.runInContext('restoreBattle({version:0})',game),/сохранённого боя/);
+assert.throws(()=>vm.runInContext('restoreBattle({...saved,deadline:null})',game),/сохранённого боя/);
 console.log('PASS battle checkpoint: exact references, XP contribution, per-bot memory, consumed one-shot skill, fallen hero and pending action.');

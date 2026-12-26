@@ -214,6 +214,24 @@ for(let i=0;i<8;i++){
   seed=341139+20415*10007+i*821;
   checkLegal(game.matchOpponent(critical,['weak','equal','strong'][i%3]),critical);
 }
+// Независимый аудит: герой с законными, но нераспределёнными очками.
+// До исправления высокие уровни без экипировки могли не находить противника.
+let partialSearches=0;
+for(const level of [8,9,10,13])for(const stat of ['agi','intu','end']){
+  const autoEnd=game.automaticEnd({level,ap:0});
+  const hero=game.player={level,ap:0,str:1,agi:1,intu:1,end:1+autoEnd,autoEnd,equipment:{},freePoints:game.botPointBudget(level,0)-12};hero[stat]+=12;
+  for(const mode of ['duel','fists'])for(let i=1;i<=8;i++){
+    seed=i;arena.mode=mode;const bot=game.matchOpponent(hero,'equal');
+    assert.ok(bot,`Нераспределённые очки: ${mode} ${level}/${stat}`);
+    const s=bot.baseStats;
+    assert.ok(s.str+s.agi+s.intu+s.end-s.autoEnd<=4+game.botPointBudget(bot.level,bot.ap));
+    assert.ok(s.str+s.agi+s.intu+s.end-s.autoEnd>=16);
+    assert.ok(game.duelBand(game.battlePower(hero),game.battlePower(bot)));
+    if(mode==='fists')assert.equal(Object.keys(bot.equipMap).length,0);
+    partialSearches++;
+  }
+}
+console.log('Нераспределённые очки:',partialSearches,'поисков, предел БС и бюджет сохранены');
 arena.mode='';
 assert.throws(()=>game.generateBot({level:5,ap:0},{upg:6}),/Недопустимые параметры/);
 assert.throws(()=>game.generateBot({level:5,ap:0},{craft:4}),/Недопустимые параметры/);

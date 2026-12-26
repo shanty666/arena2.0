@@ -27,7 +27,7 @@ function captureBattle(){
 }
 function restoreBattle(s){
   if(s.version!==1||!Array.isArray(s.bots)||!s.bots.length||!s.arena||!s.skill?.p||
-     !LOCATIONS.some(l=>l.id===s.location)||!Number.isFinite(s.hp)||!Number.isFinite(s.maxHp)||s.maxHp<=0||
+     !LOCATIONS.some(l=>l.id===s.location)||!Number.isFinite(s.hp)||!Number.isFinite(s.maxHp)||s.maxHp<=0||!Number.isFinite(s.deadline)||
      !Number.isInteger(s.target)||s.target<1||s.target>s.bots.length)
     throw Error("Неверный формат сохранённого боя");
   const fighters=[player,...s.bots],get=i=>{

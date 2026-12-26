@@ -193,6 +193,7 @@ function renderHealSection() {
   document.getElementById("healSection").innerHTML = "<div class='heal-panel'><h3>⚕️ Целитель</h3><div class='reset-info'>Мгновенное лечение: <b>" + missing + " HP</b></div><div class='reset-cost'>Стоимость: <span class='paid'>" + cost + " монет</span></div><button onclick='healAtDoctor()'" + (player.money >= cost ? "" : " disabled") + ">Вылечиться полностью</button></div>";
 }
 function healAtDoctor() {
+  if(!guardCombatChange())return;
   var missing = player.maxHp - player.hp;
   if (missing <= 0) return;
   var cost = missing * 2;

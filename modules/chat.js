@@ -361,6 +361,7 @@ setInterval(function() {
         }
       }
       renderBattleScreen(); renderHome(); switchTab(battle?"fight":requestedTab(),!!battle);
+      if(battle&&enemy&&!exchanges.active&&Date.now()>=turnDeadline)timeoutSkip();
     } else {
       if(saveExpected!==null&&saveExpected!==undefined&&saveExpected!=="null"){
         saveNotice("Не удалось прочитать сохранение. Данные не изменены; не создавай нового героя.");
@@ -374,6 +375,7 @@ setInterval(function() {
       startFakeChat();
     }
   } catch (e) {
+    saveNotice("Не удалось загрузить героя. Сохранение не изменено; попробуй обновить страницу.");
     window.reportArenaIssue("Ошибка запуска игры: " + e.message, "", 0, e);
   }
   });

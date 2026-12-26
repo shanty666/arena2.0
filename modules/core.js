@@ -66,6 +66,7 @@ function updateFolio(){
 let battleMutating=false;
 function save() {
   if(!player||saveBlocked||battleMutating||exchanges.resolving)return false;
+  if(saveLoading){saveDeferred=true;return false;}
   player.xpVersion=2;
   const record={...arena13.saved()};
   delete record._arenaBattle;
@@ -168,8 +169,13 @@ function checkProgress() {
     }
   }
 }
+function guardCombatChange() {
+  if(!saveSessionActive())return false;
+  if(enemy){alert("Менять характеристики, экипировку и лечиться можно после боя.");return false;}
+  return true;
+}
 function spendPoint(k) {
-  if (!player || player.freePoints <= 0) return;
+  if (!player || player.freePoints <= 0 || !guardCombatChange()) return;
   player.freePoints--;
   player[k]++;
   recalcMaxHp();
@@ -209,6 +215,7 @@ function wearSlot(slot) {
   }
 }
 function repairAll() {
+  if(!guardCombatChange())return;
   var total = getTotalRepairCost();
   if (total <= 0) { addLog("🔧 Всё снаряжение в идеальном состоянии!", "sys"); return; }
   if (player.money < total) { alert("Не хватает монет! Нужно: " + total); return; }
@@ -223,6 +230,7 @@ function repairAll() {
   save(); renderHome(); renderEquip();
 }
 function craftUpgrade(slot) {
+  if(!guardCombatChange())return;
   var inst = player.equipment[slot];
   if (!inst) return;
   var t = getTemplate(inst.id);
@@ -250,6 +258,7 @@ function craftUpgrade(slot) {
   save(); renderForge(); renderEquip(); renderHome();
 }
 function repairItem(slot) {
+  if(!guardCombatChange())return;
   var cost = getRepairCost(slot);
   if (cost <= 0) return;
   if (player.money < cost) { alert("Не хватает монет!"); return; }
@@ -262,6 +271,7 @@ function repairItem(slot) {
   save(); renderHome(); renderEquip();
 }
 function tryUpgrade(slot, useProtect) {
+  if(!guardCombatChange())return;
   var inst = player.equipment[slot];
   if (!inst) return;
   var t = getTemplate(inst.id);

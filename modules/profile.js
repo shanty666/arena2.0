@@ -101,6 +101,7 @@ function renderResetDistribute() {
   document.getElementById("resetConfirmBtn").disabled = (resetLeft > 0);
 }
 function confirmReset() {
+  if(!guardCombatChange())return;
   if (resetLeft > 0) { alert("Распредели все очки!"); return; }
   var cost = getResetCost(player.resetCount);
   var isFree = player.resetCount < FREE_RESETS;
@@ -238,7 +239,11 @@ function switchTab(tab,outside=false) {
     if(currentTab!=='fight'||currentLocation!=='arena')arena13.clear(true);
     currentLocation='arena';
   }
-  if(exchanges.active&&tab!=="fight")return;
+  if(enemy&&tab!=="fight"){
+    if(location.hash!=="#fight")history.replaceState(null,"","#fight");
+    if(currentTab!=="fight")switchTab("fight",true);
+    return;
+  }
   if(tab==="equip"||tab==="inv")tab="bag";
   if (!player) return;
   document.querySelectorAll(".tab").forEach(function(x) { x.classList.toggle("active", x.dataset.tab === (["home","bag"].includes(tab)?tab:"city")); });

@@ -9,4 +9,11 @@ g.checkpointHeroTime(900);assert.equal(JSON.parse(raw).activeMs,900);assert.equa
 fail=true;const original=raw;assert.equal(g.writeHeroSave('{"name":"Hero","money":11}'),false);assert.equal(raw,original);assert.equal(dialog.open,true);
 fail=false;vm.runInContext('saveBlocked=false',g);assert.equal(g.writeHeroSave('{"name":"Hero","money":11}'),true);
 raw='{"name":"Hero","money":99}';assert.equal(g.writeHeroSave('{"name":"Hero","money":12}'),false);assert.equal(JSON.parse(raw).money,99);assert.match(nodes.saveAccessText.textContent,/другой вкладке/);
+// Ни запись героя, ни запись времени не имеют права менять данные при загрузке.
+vm.runInContext('saveBlocked=false;saveLoading=true;saveExpected=localStorage.getItem(HERO_SAVE_KEY)',g);
+const beforeLoad=raw;assert.equal(g.writeHeroSave('{"name":"Hero","money":0}'),false);
+g.checkpointHeroTime(999999);assert.equal(raw,beforeLoad);
+raw=JSON.stringify({id:'token',until:Date.now()+5000});assert.equal(g.liveTakeover(raw),true);
+assert.equal(g.liveTakeover(JSON.stringify({id:'old',until:Date.now()-1})),false);
+const cancelled=raw;raw=null;assert.equal(g.liveTakeover(cancelled),false);
 console.log('PASS save writer: stale overwrite blocked, quota failure preserves old save, clock checkpoint preserves unfinished fight.');

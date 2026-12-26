@@ -77,7 +77,7 @@ function simulate(){
     }
     enemy=b?{...b}:mode==='pvp'?makePvPEnemy():getBossConfig(currentLocation)?makeBossEnemy():makeEnemy();
     if(!enemy) throw Error([currentLocation,player.level,player.name,battlePower(player)]);
-    combatState={dodgeBoost:0}; battleRounds=0; skillState=null;
+    combatState={dodgeBoost:0}; battleRounds=0; skillState=null;turnDeadline=Infinity;
     initSkillState();
     
     while(!outcome && battleRounds<500){

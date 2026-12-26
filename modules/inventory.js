@@ -36,6 +36,7 @@ function renderInv(){
   });
 }
 function stripGear(){
+  if(!guardCombatChange())return;
   if(!confirm('Снять всю экипировку в рюкзак?'))return;
   for(const slot of SLOTS){
     if(player.equipment[slot])player.inventory.push(player.equipment[slot]);
@@ -44,6 +45,7 @@ function stripGear(){
   resetHandSelection();recalcMaxHp();save();renderInv();renderEquip();renderHome();
 }
 function equipItem(idx, left, slot) {
+  if(!guardCombatChange())return;
 
   var inst = player.inventory[idx];
   if (!inst) return;
@@ -116,6 +118,7 @@ function resetHandSelection() {
   renderCenter(); updateFightBtn();
 }
 function unequip(slot) {
+  if(!guardCombatChange())return;
 
   var inst = player.equipment[slot];
   if (!inst) return;
