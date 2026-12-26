@@ -52,10 +52,10 @@ const livingCity=(()=>{
  const clean=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max?n:0;
  const stage=(story,p=player)=>clean(p?.cityStories?.[story.id],story.steps.length);
  const points=(p=player)=>stories.filter(s=>stage(s,p)===s.steps.length).length;
- const titles=(p=player)=>[[1,"Добрый сосед"],[3,"Уважаемый горожанин"],[5,"Почётный житель"]].filter(([n])=>points(p)>=n).map(x=>x[1]).concat((p?.tavernGames||0)>=10?["Завсегдатай таверны"]:[],mysteryDone(p)?[mysteryTitle]:[]);
+ const titles=(p=player)=>[[1,"Добрый сосед"],[3,"Уважаемый горожанин"],[5,"Почётный житель"]].filter(([n])=>points(p)>=n).map(x=>x[1]).concat((p?.tavernGames||0)>=10?["Завсегдатай таверны"]:[],storyCount(p)>=storyGoal?[storyTitle]:[]);
  const active=()=>stories.find(s=>stage(s)<s.steps.length);
  // A separate optional sequel; original five reputation stories keep their old rules.
- const mysteryName="Тайна погасшего фонаря",mysteryTitle="Хранитель огня";
+ const mysteryName="Тайна погасшего фонаря",storyGoal=10,storyTitle="Хранитель историй";
  const mysterySteps={
   offer:["hall",1,"Смотритель: «Путник, помнишь наш фонарь? Кузнец исправил его на совесть, но третью ночь подряд он гаснет. А человек, доставляющий масло, не пришёл…»",[["inspect","Взяться за расследование"]]],
   inspect:["gates",1,"У восточных ворот пустая маслёнка. На камне остался обрывок дорожной ткани. Ворота закрывали вовремя; стоит расспросить хозяина таверны.",[["tavern","Осмотреть фонарь и забрать улику"]]],
@@ -74,6 +74,9 @@ const livingCity=(()=>{
   return s==="done"||Object.hasOwn(mysterySteps,s)?s:"offer";
  }
  const mysteryDone=p=>mysteryStage(p)==="done";
+ // Count completed story IDs, not repeated actions, ordinary quests or reputation points.
+ const storyCount=(p=player)=>new Set([...stories.filter(s=>stage(s,p)===s.steps.length).map(s=>s.id),...(mysteryDone(p)?["lanternMystery"]:[])]).size;
+ const storyProgress=p=>Math.min(storyCount(p),storyGoal)+" / "+storyGoal;
  const mysteryEnding=p=>p?.lanternMysteryEnding==="confess"?"Посыльный сам признался в случившемся; смотритель простил его.":"Герой заступился за посыльного; смотритель не стал его наказывать.";
  const card=(title,body)=>'<h3>'+title+'</h3>'+body;
  const button=(label,action)=>'<button type="button" onclick="'+action+'">'+label+'</button>';
@@ -92,7 +95,7 @@ const livingCity=(()=>{
  }
  function reputation(p=player){
   const n=points(p),name=n>=5?"Почётный житель":n>=3?"Уважаемый горожанин":n>=1?"Добрый сосед":"Гость города";
-  return card("Репутация города",'<p><b>'+name+'</b> · '+n+' / '+stories.length+'</p><progress aria-label="Репутация" value="'+n+'" max="'+stories.length+'"></progress><small>За сюжетные поручения. Без серебра и XP.</small>');
+  return card("Репутация города",'<p><b>'+name+'</b> · '+n+' / '+stories.length+'</p><progress aria-label="Репутация" value="'+n+'" max="'+stories.length+'"></progress><small>За сюжетные поручения. Без серебра и XP.</small><p class="storyMilestone"><b>Сюжетные истории: '+storyProgress(p)+'</b><br><small>Титул «'+storyTitle+'» '+(storyCount(p)>=storyGoal?'открыт':'за 10 разных историй')+'.</small></p>');
  }
  function chronicle(delta=0){
   if(!player)return;
@@ -157,7 +160,7 @@ const livingCity=(()=>{
  }
  function history(){
   return stories.filter(s=>stage(s)===s.steps.length).map(s=>'<article class="quest claimed"><div class="quest-title">✓ '+s.name+'</div><p>Получено: 1 репутация города</p></article>').join("")+
-    (mysteryDone(player)?'<article class="quest claimed"><div class="quest-title">✓ '+mysteryName+'</div><p>'+mysteryEnding(player)+'</p><p>Получен титул «'+mysteryTitle+'».</p></article>':"");
+    (mysteryDone(player)?'<article class="quest claimed"><div class="quest-title">✓ '+mysteryName+'</div><p>'+mysteryEnding(player)+'</p><p>История зачтена в общее достижение за 10 сюжетов.</p></article>':"");
  }
  function mysteryCard(summary=false){
   const state=mysteryStage(),step=mysterySteps[state];
@@ -166,7 +169,7 @@ const livingCity=(()=>{
   const targetLabel=target==="gates"?"Городские ворота":place[target];
   const content='<small class="storyChapter">Сюжет · Глава '+chapter+' из 5</small><h3>'+mysteryName+'</h3><p>'+(summary?mysteryObjectives[state]:text)+'</p>';
   const buttons=summary?button("Перейти: "+targetLabel,"goLanternMystery()"):actions.map(([next,label])=>button(label,"advanceLanternMystery('"+next+"')")).join(" ");
-  return content+'<div class="storyChoices">'+buttons+'</div><small>Разовая награда: титул «'+mysteryTitle+'» · без серебра и XP.</small>';
+  return content+'<div class="storyChoices">'+buttons+'</div><small>Вклад в титул «'+storyTitle+'» за 10 историй · '+storyProgress(player)+' · без серебра и XP.</small>';
  }
  function renderMysteryBox(tab,summary=false){
   const box=$(tab+"Mystery");if(!box)return;
@@ -196,7 +199,7 @@ const livingCity=(()=>{
   save();
   if(currentTab==="fight")renderLocationTabs();else renderAt(currentTab);
   render();
-  window.questNotice?.(completed?"Посыльный прощён. Фонарь снова горит · титул «"+mysteryTitle+"» доступен в паспорте":"Сюжет обновлён");
+  window.questNotice?.(completed?"Фонарь снова горит · сюжетные истории: "+storyProgress(player)+(storyCount(player)>=storyGoal?" · открыт титул «"+storyTitle+"»":""):"Сюжет обновлён");
   return true;
  }
  // Called before the ordinary battle reward is saved, so the clue and result commit together.
@@ -298,7 +301,7 @@ const livingCity=(()=>{
   $("tavernGame").hidden=false;
   $("tavernGame").innerHTML=card("Шашки",'<p>'+checkersStatus+'</p><div id="checkersBoard" aria-label="Шашечная доска">'+board.map((p,i)=>'<button type="button" aria-label="'+String.fromCharCode(97+i%8)+(8-(i>>3))+(p?" "+(p>0?"белая":"чёрная")+(Math.abs(p)===2?" дамка":" шашка"):"")+'" class="'+((i%8+(i>>3))%2?"dark ":"")+(p<0?"black ":"")+(selected===i?"selected ":"")+(legal.includes(i)?"legal":"")+'" onclick="tavernCheckersClick('+i+')">'+(p?(Math.abs(p)===2?"⛃":"●"):"")+'</button>').join("")+'</div><p><small>Тренировочные шашки: короткие дамки; взятие обязательно, цепочки продолжайте той же шашкой. Без ставок.</small></p>'+button("Новая партия","tavernCheckers()"));
  }
- return {enter,renderAt,render,districtFor,chronicle,advance,points,titles,reputation,history,mysteryStage,mysteryGate,goMystery,advanceMystery,mysteryVictory,dice,startCheckers,checkersClick,ticket,renderTavern,moves,apply,stage,stories};
+ return {enter,renderAt,render,districtFor,chronicle,advance,points,titles,reputation,history,storyCount,mysteryStage,mysteryGate,goMystery,advanceMystery,mysteryVictory,dice,startCheckers,checkersClick,ticket,renderTavern,moves,apply,stage,stories};
 })();
 window.enterDistrict=livingCity.enter;
 window.cityChronicle=livingCity.chronicle;

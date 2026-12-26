@@ -38,10 +38,10 @@ function go(tab,next){context.currentTab=tab;assert.equal(city.advanceMystery(ne
 function intro(){go('hall','inspect');go('fight','tavern');go('tavern','choose');}
 intro();go('tavern','peaceGuard');go('fight','peaceTrail');go('fight','forge');go('forge','finish');go('hall','forgive');
 assert.equal(city.mysteryStage(),'done');assert.equal(city.advanceMystery('confess'),false);
-assert.equal(city.titles().filter(x=>x==='Хранитель огня').length,1);assert.equal(city.points(),1);
+assert.equal(city.storyCount(),2);assert.ok(!city.titles().includes('Хранитель огня'));assert.ok(!city.titles().includes('Хранитель историй'));assert.equal(city.points(),1);
 assert.equal(context.player.money,10);assert.equal(context.player.exp,0);assert.equal(JSON.stringify(context.player.cityStories),original);
-assert.match(city.history(),/заступился/);assert.match(city.history(),/Хранитель огня/);
-context.player=JSON.parse(JSON.stringify(context.player));assert.equal(city.mysteryStage(),'done');assert.equal(city.titles().filter(x=>x==='Хранитель огня').length,1);
+assert.match(city.history(),/заступился/);assert.match(city.history(),/10 сюжетов/);
+context.player=JSON.parse(JSON.stringify(context.player));assert.equal(city.mysteryStage(),'done');assert.equal(city.storyCount(),2);assert.ok(!city.titles().includes('Хранитель историй'));
 // Второй путь, отмена охоты, проверка ненужных побед и обязательного выбора.
 delete context.player.lanternMystery;delete context.player.lanternMysteryEnding;
 intro();go('tavern','hunt');assert.equal(city.mysteryVictory({name:'Дикий волк',location:'arena'},false),false);
@@ -53,6 +53,14 @@ const writes=saves;assert.equal(city.mysteryVictory({name:'Дикий волк',
 assert.equal(saves,writes,'выдача улики должна сохраниться вместе с итогом боя');
 assert.equal(city.mysteryVictory({name:'Дикий волк',location:'forest'},false),false);
 go('forge','finish');go('hall','confess');assert.match(city.history(),/сам признался/);
-assert.equal(city.titles().filter(x=>x==='Хранитель огня').length,1);assert.equal(city.points(),1);
+assert.equal(city.storyCount(),2);assert.ok(!city.titles().includes('Хранитель огня'));assert.ok(!city.titles().includes('Хранитель историй'));assert.equal(city.points(),1);
 assert.equal(context.player.money,10);assert.equal(context.player.exp,0);assert.equal(JSON.stringify(context.player.cityStories),original);
-console.log('Тайна фонаря: две ветви, отмена, неправильный маршрут, однократный титул, прежняя экономика и репутация OK');
+// Legacy five + new sequel = six distinct stories, no new title yet.
+for(const story of city.stories)context.player.cityStories[story.id]=story.steps.length;
+assert.equal(city.storyCount(),6);assert.ok(city.titles().includes('Почётный житель'));assert.ok(!city.titles().includes('Хранитель историй'));
+// Test-only future stories exercise the threshold: unknown IDs never count.
+context.player.cityStories.fake=3;assert.equal(city.storyCount(),6);
+for(let i=0;i<4;i++){const id='test_future_'+i;city.stories.push({id,steps:[[]]});context.player.cityStories[id]=1;assert.equal(city.storyCount(),7+i);assert.equal(city.titles().includes('Хранитель историй'),i===3);}
+assert.equal(city.titles().filter(x=>x==='Хранитель историй').length,1);
+city.stories.push(city.stories.at(-1));assert.equal(city.storyCount(),10);
+console.log('Тайна фонаря: две ветви, отмена, неправильный маршрут, уникальные сюжеты, титул только на 10/10, прежняя экономика и репутация OK');
